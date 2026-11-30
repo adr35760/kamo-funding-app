@@ -11,6 +11,7 @@ import {
   CONSULT_MINUTES,
 } from '@/lib/seminar-info-content';
 import { trackMetaEvent } from '@/lib/meta-pixel';
+import { track } from '@/lib/analytics';
 import {
   CONSULT_AGE_MAX,
   CONSULT_AGE_MIN,
@@ -96,6 +97,14 @@ export default function ConsultForm() {
        *    - 同一ページ内の完了表示なので遷移先は無い
        */
       trackMetaEvent('Lead');
+      /**
+       * GA4 側の申込計測（2026-11-30 t iku依頼）。
+       *   GA4は広告別（UTM）の内訳を標準で持っているので、申込も同じ名前で送れば
+       *   「どの広告から来た人が申込まで進んだか」をGA4で分けて見られる。
+       *   /consult だけ GA4 イベントが無かったため、既存の命名（form_submit）に合わせる。
+       *   入力値は載せない。
+       */
+      track('form_submit', { form: 'consult' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setErrors(['通信エラーで送信できませんでした。電波の良い場所でもう一度お試しください']);
