@@ -60,8 +60,11 @@ a {
 /* フッターの問い合わせ導線（/contact）。
    法務リンクと同じ行に並ぶが、こちらは**行き先のある導線**なので少し強く見せる */
 .legal-footer-links .footer-contact-link {
-  font-weight: 700;
+  /* 2026-12-01 t iku指示③: 最下部の問い合わせ導線の文字を少し大きく目立たせる */
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--kamo-red);
   opacity: 1;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }

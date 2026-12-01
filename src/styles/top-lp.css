@@ -1545,8 +1545,9 @@
   min-height: 56px;
   padding: 11px 20px;
   border-radius: 4px;
-  background: linear-gradient(135deg, #f7d27a 0%, #e0ac2e 55%, #c8901a 100%);
-  color: #0b1d3a !important;
+  /* 白抜きにしたぶん、文字が乗る左側を濃い金にして読みやすさを確保（右へ明るくなる） */
+  background: linear-gradient(135deg, #b57f10 0%, #d19c22 48%, #edc35a 100%);
+  color: #fff !important;
   font-size: 13.5px;
   line-height: 1.5;
   text-decoration: none;
@@ -1562,8 +1563,12 @@
   outline-offset: 3px;
 }
 .tlp-hero-eventbanner-text {
+  /* 2026-12-01 t iku指示②: 中の文字は白抜き */
+  color: #fff;
   font-weight: 900;
   letter-spacing: 0.01em;
+  /* 金地に白文字は沈むため、細い影で縁を立てる（色・面は指示どおり金のまま） */
+  text-shadow: 0 1px 2px rgba(90, 55, 0, 0.45);
 }
 .tlp-hero-eventbanner-cta {
   display: inline-flex;
@@ -3088,4 +3093,17 @@
 @media (max-width: 389px) {
   .kamo-stats-banner.tlp-stats-banner .kamo-stats-banner__value { font-size: 19px; }
   .kamo-stats-banner.tlp-stats-banner .kamo-stats-banner__label { font-size: 10px; }
+}
+
+/* ===== 2026-12-01 t iku指示②: トップのヘッダーCTAを青地＋白抜きに =====
+   「事業資金づくり診断を予約」ボタン。トップページだけの指定なので .tlp-page 配下に限定
+   （他ページのヘッダーは赤のまま）。
+   🔴 文字は白のまま（site-header-cta の color: #fff !important を踏襲）。 */
+.tlp-page .site-header-cta {
+  background: linear-gradient(135deg, #2c64ea 0%, #2456d6 55%, #1c46b8 100%);
+  color: #fff !important;
+  box-shadow: 0 4px 14px -6px rgba(36, 86, 214, 0.75);
+}
+.tlp-page .site-header-cta:hover {
+  background: linear-gradient(135deg, #2456d6 0%, #1c46b8 100%);
 }
