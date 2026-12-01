@@ -118,17 +118,15 @@ function formatOku(amount: number): string {
 }
 
 /**
- * 代表プロフィールに載せる実績（2026-12-01 t iku指示でサイト上部の共通バナーから
- * プロフィールへ移した「旧実績」）。
+ * 代表プロフィールに載せる実績（2026-12-01 t iku指示）。
  *
- * 🔴 上部バナーの 443件・約16.68億円（2026年10月31日現在・KAMOファンディング単独）とは
- *    **別基準**。こちらは 577件・約19.5億円（KAMOファンディング＋未来の扉の合算）。
- *    2つを混ぜない・合算しない。数値はこの1箇所だけに持つ。
- * 🔴 93.7% だけは KAMOファンディング単独の目標達成率（注記で必ず明示する）。
+ * 🔴 2026-12-01 t iku指示「実績をすべて下記の数字に」に従い、サイト上部のバナーと
+ *    同じ **KAMOファンディング単独（443件・約16.68億円・93.7%／2026年10月31日現在）**。
+ *    旧「577件・約19.5億円（両サービス合算）」は使わない。
  */
 export const REPRESENTATIVE_STATS = {
-  projects: 577,
-  totalRaised: 1_950_000_000,
+  projects: 443,
+  totalRaised: 1_668_000_000,
   achievementRate: 93.7,
 } as const;
 
@@ -139,7 +137,5 @@ export const REPRESENTATIVE_STATS_RATE = `${REPRESENTATIVE_STATS.achievementRate
 
 /** 実績ストリップ直下の注記（集計期間・合算の範囲・内訳・93.7%の対象を1文で明示） */
 export const REPRESENTATIVE_STATS_NOTE =
-  '※集計期間は直近5年間。' +
-  `${REPRESENTATIVE_STATS_PROJECTS}・${REPRESENTATIVE_STATS_TOTAL}は` +
-  'KAMOファンディングと未来の扉（サポート案件）の合算、' +
-  `${REPRESENTATIVE_STATS_RATE}はKAMOファンディング単独の目標達成率です。`;
+  `※2026年10月31日現在。${REPRESENTATIVE_STATS_PROJECTS}・${REPRESENTATIVE_STATS_TOTAL}・` +
+  `${REPRESENTATIVE_STATS_RATE}はいずれもKAMOファンディング単独の実績です（金額は概数）。`;

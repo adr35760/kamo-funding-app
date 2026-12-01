@@ -247,7 +247,8 @@
   .kamo-stats-banner__grid {
     /* 3列を保つ。約19.5億円（中列）と「KAMOファンディングの目標達成率」（右列）が
        長いので、その2列を広く取る（390pxで数値が折り返さない配分） */
-    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.39fr) minmax(0, 1.12fr);
+    /* 2026-12-01: 金額が「約16.68億円」と長くなったため中列を広げる */
+    grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.6fr) minmax(0, 1.06fr);
     margin-top: 4px;
   }
 
@@ -256,10 +257,10 @@
   }
 
   .kamo-stats-banner__value {
-    font-size: 26px;
+    font-size: 22px;
     line-height: 1.1;
-    /* 390pxで「577件｜約19.5億円」が窮屈にならないよう、ほんの少しだけ詰める */
-    letter-spacing: -0.02em;
+    /* 390pxで「443件｜約16.68億円｜93.7%」が収まるよう、少し詰める */
+    letter-spacing: -0.03em;
   }
 
   .kamo-stats-banner__label {

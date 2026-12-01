@@ -44,7 +44,7 @@ const CASE_INDEX = SUCCESS_CATEGORIES.flatMap(category =>
 const META_DESCRIPTION =
   `KAMOファンディングで実現した挑戦の記録。初めてのクラウドファンディング、新サービスの立ち上げ、` +
   `店舗・出版・地域活動。${CASE_COUNT}件の事例を、挑戦の背景・企画内容・支援の工夫・結果・成功のポイントで紹介します。` +
-  `累計支援総額は${TOTAL_RAISED_LABEL}（両サービス合計）。`;
+  `累計支援総額は${TOTAL_RAISED_LABEL}（KAMOファンディング単独・2026年10月31日現在）。`;
 
 export const metadata: Metadata = {
   title: '成功事例 | KAMOファンディング',

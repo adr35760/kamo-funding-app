@@ -459,8 +459,8 @@ export const REAL_SEMINAR: SeminarConfig = {
   heroCatch: 'クラファン成功のプロに直接学び、サイト運営者とつながる特別な1日。',
   ctaLabel: '参加枠を確認して申し込む',
   heroStats: [
-    { value: SUPPORTED_PROJECTS_LABEL, label: '累計支援件数', note: '両サービス合計' },
-    { value: TOTAL_RAISED_LABEL, label: '累計支援総額', note: '両サービス合計' },
+    { value: SUPPORTED_PROJECTS_LABEL, label: '累計案件数', note: 'KAMOファンディング単独' },
+    { value: TOTAL_RAISED_LABEL, label: '累計支援金額', note: 'KAMOファンディング単独' },
     // 93.7%だけはKAMO単独。数値の直下に必ず明記する（他ページのバナーと同じ扱い）
     { value: ACHIEVEMENT_RATE_LABEL, label: '目標達成率', note: 'KAMOファンディング単独' },
   ],

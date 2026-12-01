@@ -23,7 +23,8 @@ export default function StatsBanner({
   className?: string;
   id?: string;
 }) {
-  const { heading, items, breakdown, source } = STATS_BANNER;
+  // 🔴 内訳（breakdown）は 2026-12-01 に廃止（KAMO単独表示になり不要）。
+  const { heading, items, source } = STATS_BANNER;
 
   return (
     <section
@@ -44,22 +45,6 @@ export default function StatsBanner({
             <p className={`kamo-stats-banner__note${item.emphasis ? ' is-strong' : ''}`}>{item.note}</p>
           </div>
         ))}
-      </div>
-
-      <div className="kamo-stats-banner__breakdown">
-        <span className="kamo-stats-banner__breakdown-title">{breakdown.heading}</span>
-        <ul className="kamo-stats-banner__breakdown-list">
-          {breakdown.items.map((item) => (
-            <li className="kamo-stats-banner__breakdown-item" key={item.label}>
-              <span className="kamo-stats-banner__breakdown-label">{item.label}</span>
-              <span className="kamo-stats-banner__breakdown-value">{item.value}</span>
-            </li>
-          ))}
-          <li className="kamo-stats-banner__breakdown-item is-total">
-            <span className="kamo-stats-banner__breakdown-label">{breakdown.total.label}</span>
-            <span className="kamo-stats-banner__breakdown-value">{breakdown.total.value}</span>
-          </li>
-        </ul>
       </div>
 
       <p className="kamo-stats-banner__source">{source}</p>

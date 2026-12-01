@@ -205,7 +205,6 @@ export {
   SUPPORTED_PROJECTS,
   TOTAL_RAISED_ALL,
   ACHIEVEMENT_RATE,
-  RAISED_BREAKDOWN,
   SUPPORTED_PROJECTS_LABEL,
   TOTAL_RAISED_LABEL,
   ACHIEVEMENT_RATE_LABEL,
@@ -214,14 +213,14 @@ export {
 
 // ===== Z4 信頼性 =====
 export const LP_TRUST = {
-  /** 2026-11-21 t iku指示: 下部の実績欄も新数値（577件／約19.5億円／93.7%）に統一 */
+  /** 2026-12-01 t iku指示: 実績はKAMOファンディング単独（443件／約16.68億円／93.7%）に統一 */
   countLabel: SUPPORTED_PROJECTS_LABEL,
-  countNote: '5年間の支援実績（両サービス合計）',
+  countNote: '2026年10月31日現在（KAMOファンディング単独）',
   rateLabel: ACHIEVEMENT_RATE_LABEL,
   // 2026-11-22 t iku指示: 93.7%はKAMOファンディング単独。平均とは書かない
   rateNote: 'KAMOファンディングの目標達成率',
   raisedLabel: TOTAL_RAISED_LABEL,
-  raisedNote: '両サービスの累計支援総額',
+  raisedNote: 'KAMOファンディングの累計支援金額',
   /**
    * 2026-11-08 t iku指示: 実績数値には定義を添え、確認済みの値だけを載せる。
    *   未確定の「伴走プロジェクト数」は表示しない（実績準備中も置かない）。
