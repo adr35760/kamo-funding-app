@@ -3084,11 +3084,45 @@
   font-size: 60px;
   line-height: 1.02;
   letter-spacing: 0.01em;
-  background: linear-gradient(180deg, #FFF3D0 0%, #E7C574 42%, #C8901A 100%);
+  /* 2026-12-01 t iku指示: 数字がキラッと光る。
+     下地＝これまでどおりの金（縦のグラデーション）、上に白い光の帯を1本重ねて流す。 */
+  background-image:
+    linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 45.5%,
+      rgba(255, 255, 255, 0.7) 48%,
+      rgba(255, 255, 255, 1) 50%,
+      rgba(255, 255, 255, 0.7) 52%,
+      rgba(255, 255, 255, 0) 54.5%
+    ),
+    linear-gradient(180deg, #fff3d0 0%, #e7c574 42%, #c8901a 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  background-position: 0% 0, 0 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 2px 10px rgba(200, 144, 26, 0.22));
+  animation: tlp-stats-shine 5.2s ease-in-out infinite;
+}
+/* 光は「通る→止まる」の繰り返し。止まっている間は通常の金色に戻る */
+@keyframes tlp-stats-shine {
+  0% {
+    background-position: 0% 0, 0 0;
+  }
+  30% {
+    background-position: -100% 0, 0 0;
+  }
+  /* 残りは停止（常に動かすと安っぽく見えるため、数秒おきに1回だけ光らせる） */
+  100% {
+    background-position: -100% 0, 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kamo-stats-banner.tlp-stats-banner .kamo-stats-banner__value {
+    animation: none;
+    background-position: -100% 0, 0 0;
+  }
 }
 
 .kamo-stats-banner.tlp-stats-banner .kamo-stats-banner__label {
