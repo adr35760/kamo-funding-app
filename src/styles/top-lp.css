@@ -3098,7 +3098,7 @@
     linear-gradient(180deg, #fff3d0 0%, #e7c574 42%, #c8901a 100%);
   background-size: 300% 100%, 100% 100%;
   background-repeat: no-repeat, no-repeat;
-  background-position: 0% 0, 0 0;
+  background-position: 100% 0, 0 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -3108,20 +3108,20 @@
 /* 光は「通る→止まる」の繰り返し。止まっている間は通常の金色に戻る */
 @keyframes tlp-stats-shine {
   0% {
-    background-position: 0% 0, 0 0;
+    background-position: 100% 0, 0 0;
   }
   30% {
-    background-position: -100% 0, 0 0;
+    background-position: 0% 0, 0 0;
   }
   /* 残りは停止（常に動かすと安っぽく見えるため、数秒おきに1回だけ光らせる） */
   100% {
-    background-position: -100% 0, 0 0;
+    background-position: 0% 0, 0 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .kamo-stats-banner.tlp-stats-banner .kamo-stats-banner__value {
     animation: none;
-    background-position: -100% 0, 0 0;
+    background-position: 0% 0, 0 0;
   }
 }
 

@@ -79,6 +79,51 @@
   font-variant-numeric: tabular-nums;
   /* 数値は折り返さない */
   white-space: nowrap;
+  /* 2026-12-01 t iku指示: 数字がキラッと光る（白カード版）。
+     下地＝これまでどおりの緑、上に白い光の帯を1本重ねて流す。
+     🔴 トップのダーク版は top-lp.css が金で上書きする（特異性で勝つ）。 */
+  background-image:
+    linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 45.5%,
+      rgba(255, 255, 255, 0.7) 48%,
+      rgba(255, 255, 255, 1) 50%,
+      rgba(255, 255, 255, 0.7) 52%,
+      rgba(255, 255, 255, 0) 54.5%
+    ),
+    linear-gradient(180deg, #17924a 0%, var(--ksb-green) 55%, #0b5f30 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  background-position: 100% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: ksb-shine 5.2s ease-in-out infinite;
+}
+@keyframes ksb-shine {
+  0% {
+    background-position: 100% 0, 0 0;
+  }
+  30% {
+    background-position: 0% 0, 0 0;
+  }
+  100% {
+    background-position: 0% 0, 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kamo-stats-banner__value {
+    animation: none;
+    background-position: 0% 0, 0 0;
+  }
+}
+@media (forced-colors: active) {
+  .kamo-stats-banner__value {
+    background: none;
+    color: var(--ksb-green);
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 .kamo-stats-banner__label {
