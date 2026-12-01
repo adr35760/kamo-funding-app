@@ -3204,3 +3204,11 @@
 .tlp-page .site-header-cta:hover {
   background: linear-gradient(135deg, #2456d6 0%, #1c46b8 100%);
 }
+
+/* 2026-12-01 t iku指示②: トップのドロワー主CTAもヘッダーと同じ青に */
+@media (max-width: 768px) {
+  .tlp-page .site-header-drawer-cta {
+    background: linear-gradient(135deg, #2c64ea 0%, #1c46b8 100%);
+    border-bottom-color: #1c46b8;
+  }
+}

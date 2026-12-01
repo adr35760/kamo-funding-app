@@ -1,21 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { nextInfoSessionLabel } from '@/lib/info-sessions';
+import { useState } from 'react';
 import '@/styles/site-header.css';
 
-interface NavItem { href: string; label: string; banner?: boolean }
+interface NavItem { href: string; label: string; frame?: 'red' }
 
+/**
+ * ナビの並び（2026-12-01 t iku指示で再構成）。
+ *   左から: 事業資金づくり診断（主CTA）→ 成功事例 → 掲載申し込み → AIツール（赤枠）→ パートナー系
+ * 🔴 旧「事業資金づくり診断」テキストリンクと「掲載説明会」バナー（次回日付）は指示の並びに無いため外した。
+ */
 const NAV_ITEMS: NavItem[] = [
-  // 2026-10-26: 主導線を事業資金づくり診断へ切り替え（ラベルのみ変更・リンク先は /seminar-info のまま＝
-  // そのページは既に事業資金づくり診断メインの構成）
-  { href: '/seminar-info', label: '事業資金づくり診断' },
-  // 2026-11-02 t iku 指示: 「事業資金づくり診断」と「パートナーシップ」の間に掲載説明会のバナーを置く
-  { href: '/seminar-info#schedule', label: '掲載説明会', banner: true },
+  { href: '/ai-tool', label: 'AIツール', frame: 'red' },
   { href: '/partner-session-announce', label: 'パートナーシップ' },
   { href: '/partners', label: 'パートナー登録' },
   { href: '/supporters', label: 'サポーター登録' },
-  { href: '/ai-tool', label: 'AIツール' },
 ];
 
 const DEFAULT_CTA: SiteHeaderLink = { href: '/lp', label: '日程を確認する' };
@@ -68,9 +67,6 @@ interface SiteHeaderProps {
  */
 export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
-  // SSRとクライアントで日付がズレないよう、マウント後に計算する
-  const [nextSession, setNextSession] = useState<string | null>(null);
-  useEffect(() => { setNextSession(nextInfoSessionLabel()); }, []);
   const actionCta = cta ?? DEFAULT_CTA;
   const extras = pageLinks ?? [];
 
@@ -87,29 +83,26 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
             {extras.map(item => (
               <a key={item.href} href={item.href} className="is-page-link">{item.label}</a>
             ))}
-            {NAV_ITEMS.map(item => (
-              <a
-                key={item.href}
-                href={item.href}
-                className={[current === item.href ? 'is-current' : '', item.banner ? 'is-banner' : ''].filter(Boolean).join(' ') || undefined}
-              >
-                {item.banner ? (
-                  <>
-                    <span className="is-banner-label">{item.label}</span>
-                    {nextSession && <span className="is-banner-date">次回 {nextSession}</span>}
-                  </>
-                ) : (
-                  item.label
-                )}
-              </a>
-            ))}
-            <a href={SECONDARY_CTA.href} className="site-header-cta-secondary">{SECONDARY_CTA.label}</a>
+            {/* 2026-12-01 t iku指示: 主CTA（青）を左端に置き、そのあとに各導線を並べる */}
             <a
               href={actionCta.href}
               className="site-header-cta"
               {...(actionCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >{actionCta.label}</a>
+            <a href={SECONDARY_CTA.href} className="site-header-cta-secondary">{SECONDARY_CTA.label}</a>
             <a href={APPLY_CTA.href} className="site-header-cta-apply">{APPLY_CTA.label}</a>
+            {NAV_ITEMS.map(item => (
+              <a
+                key={item.href}
+                href={item.href}
+                className={[
+                  current === item.href ? 'is-current' : '',
+                  item.frame === 'red' ? 'is-frame-red' : '',
+                ].filter(Boolean).join(' ') || undefined}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           {/* スマホ: CTAは常時表示し、その他はハンバーガーへ */}
@@ -136,13 +129,14 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
         {/* スマホ用ドロワー */}
         {open && (
           <nav className="site-header-drawer">
-            {/* 🔴 スマホではヘッダーに3つ並べられないため、掲載申込はドロワー最上段に置く */}
+            {/* 2026-12-01 t iku指示: PCと同じ並び（診断→成功事例→掲載申し込み→AIツール→パートナー系） */}
             <a
-              href={APPLY_CTA.href}
-              className="site-header-drawer-apply"
+              href={actionCta.href}
+              className="site-header-drawer-cta"
               onClick={() => setOpen(false)}
+              {...(actionCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              {APPLY_CTA.label}
+              {actionCta.label}
             </a>
             {SECONDARY_IN_DRAWER_ONLY && (
               <a
@@ -153,6 +147,13 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
                 {SECONDARY_CTA.label}
               </a>
             )}
+            <a
+              href={APPLY_CTA.href}
+              className="site-header-drawer-apply"
+              onClick={() => setOpen(false)}
+            >
+              {APPLY_CTA.label}
+            </a>
             {extras.map(item => (
               <a key={item.href} href={item.href} className="is-page-link" onClick={() => setOpen(false)}>
                 {item.label}
@@ -162,17 +163,13 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
               <a
                 key={item.href}
                 href={item.href}
-                className={[current === item.href ? 'is-current' : '', item.banner ? 'is-banner' : ''].filter(Boolean).join(' ') || undefined}
+                className={[
+                  current === item.href ? 'is-current' : '',
+                  item.frame === 'red' ? 'is-frame-red' : '',
+                ].filter(Boolean).join(' ') || undefined}
                 onClick={() => setOpen(false)}
               >
-                {item.banner ? (
-                  <>
-                    <span className="is-banner-label">{item.label}</span>
-                    {nextSession && <span className="is-banner-date">次回 {nextSession}</span>}
-                  </>
-                ) : (
-                  item.label
-                )}
+                {item.label}
               </a>
             ))}
           </nav>

@@ -236,3 +236,41 @@
   color: #fff !important;
   text-shadow: 0 1px 2px rgba(60, 35, 0, 0.5);
 }
+
+/* ===== 2026-12-01 t iku指示: AIツールのナビを赤枠で囲む =====
+   青の主CTA・金の成功事例・紺の掲載申し込みの横に並ぶため、塗らずに枠だけの赤にして
+   「別枠のツール」であることを示す。 */
+.site-header-nav a.is-frame-red {
+  padding: 7px 14px;
+  border: 1.5px solid var(--kamo-red);
+  border-radius: 100px;
+  color: var(--kamo-red);
+  font-weight: 700;
+}
+.site-header-nav a.is-frame-red:hover,
+.site-header-nav a.is-frame-red.is-current {
+  background: #fff2f2;
+  color: var(--kamo-red);
+}
+
+/* 2026-12-01 t iku指示: スマホのドロワーも同じ並び（診断→成功事例→掲載申し込み→…） */
+.site-header-drawer-cta { display: none; }
+@media (max-width: 768px) {
+  .site-header-drawer-cta {
+    display: block;
+    padding: 15px 20px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--kamo-white) !important;
+    background: var(--kamo-red);
+    border-bottom: 1px solid var(--kamo-red-dark);
+  }
+  .site-header-drawer a.is-frame-red {
+    margin: 10px 16px;
+    border: 1.5px solid var(--kamo-red);
+    border-radius: 100px;
+    color: var(--kamo-red);
+    font-weight: 700;
+    text-align: center;
+  }
+}
