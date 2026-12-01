@@ -20,6 +20,7 @@ export default function LegalFooter({ className }: { className?: string }) {
       <a href="/contact" className="footer-contact-link">
         質問・問い合わせ・取材依頼はこちら
       </a>
+      <a href="/menu">サービスメニュー</a>
       <a href="/company">運営会社</a>
       {published
         ? LEGAL_LINKS.map(l => (
