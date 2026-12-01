@@ -889,7 +889,9 @@
   padding: 14px 26px;
   border-radius: 999px;
   background: var(--cta-primary);
-  color: #fff !important;
+  /* 🔴 !important は付けない（付けると反転アニメで color を動かせない）。
+     色は下の .tlp-page .tlp-follow-link が特異性で担保する。 */
+  color: #fff;
   font-size: 15px;
   font-weight: 700;
   box-shadow: 0 10px 26px rgba(36, 86, 214, 0.36);
@@ -2841,15 +2843,117 @@
   color: var(--ink-note);
 }
 
-/* ===== 追従CTA：赤（主CTAと同じ） ===== */
+/* ===== 追従CTA：赤（主CTAと同じ） =====
+   2026-12-01 t iku指示: 目立たせる（文字がスライド・光る・一瞬反転）。
+   7秒周期で「光が通る → 反転して文字が入れ替わる → 戻る」を繰り返す。 */
 .tlp-page .tlp-follow-link {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--red);
+  color: #fff;
   border-radius: 4px;
-  box-shadow: 0 12px 28px -10px rgba(230, 0, 18, 0.7);
   letter-spacing: 0.04em;
+  animation:
+    tlp-follow-glow 3.5s ease-in-out infinite,
+    tlp-follow-invert 7s steps(1, end) infinite;
 }
 .tlp-page .tlp-follow-link:hover {
   background: var(--red-dark);
+  animation-play-state: paused;
+}
+/* 文字の上を光が横切る */
+.tlp-page .tlp-follow-link::after {
+  content: '';
+  position: absolute;
+  top: -45%;
+  bottom: -45%;
+  left: -70%;
+  width: 42%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: tlp-follow-shine 7s ease-in-out infinite;
+}
+.tlp-page .tlp-follow-link .tlp-follow-pc,
+.tlp-page .tlp-follow-link .tlp-follow-sp {
+  position: relative;
+  z-index: 1;
+  animation: tlp-follow-slide 7s ease-in-out infinite;
+}
+/* 外側がゆっくり脈打つように光る */
+@keyframes tlp-follow-glow {
+  0%,
+  100% {
+    box-shadow: 0 12px 28px -10px rgba(230, 0, 18, 0.7);
+  }
+  50% {
+    box-shadow:
+      0 14px 36px -8px rgba(230, 0, 18, 0.95),
+      0 0 0 6px rgba(230, 0, 18, 0.12);
+  }
+}
+@keyframes tlp-follow-shine {
+  0% {
+    left: -70%;
+  }
+  16% {
+    left: 130%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+/* 一瞬だけ白地に赤文字（反転）。文字は右へ抜けて左から入り直す */
+@keyframes tlp-follow-invert {
+  0%,
+  50% {
+    background-color: var(--red);
+    color: #fff;
+  }
+  51%,
+  59% {
+    background-color: #fff;
+    color: var(--red);
+  }
+  60%,
+  100% {
+    background-color: var(--red);
+    color: #fff;
+  }
+}
+@keyframes tlp-follow-slide {
+  0%,
+  50% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  51.5% {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  53.5% {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  57%,
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tlp-page .tlp-follow-link,
+  .tlp-page .tlp-follow-link::after,
+  .tlp-page .tlp-follow-link .tlp-follow-pc,
+  .tlp-page .tlp-follow-link .tlp-follow-sp {
+    animation: none;
+  }
 }
 
 /* ===== フッター：白地＋金の細い罫線 ===== */
