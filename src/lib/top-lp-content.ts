@@ -58,7 +58,8 @@ export const LP_HERO = {
   sub: `目標金額・リターン・公開までの準備を、${CONSULT_MINUTES}分の無料診断で整理します。`,
   description:
     '資金だけでなく、あなたの企画を応援してくれるお客様とのつながりをつくるために。KAMOファンディングの担当者が企画を伺い、実施に向けた準備と費用の見通しをご案内します。',
-  cta: `自分の企画を無料で診断する｜${CONSULT_MINUTES}分`,
+  // 2026-12-01 t iku指示: ヘッダーの青CTAと文言を統一
+  cta: `自分の企画で資金がつくれるのか？個別相談応募（${CONSULT_MINUTES}分）`,
   /** 2026-11-24 t iku指示: 相談CTAはすべて予約前アンケート（CONSULT_URL=/consult）に統一 */
   ctaHref: CONSULT_URL,
   /** 補助導線（説明会LPへ） */

@@ -203,7 +203,11 @@ export default function TopLandingPage() {
       {/* ヘッダーCTAは現行のまま（PM指示） */}
       <SiteHeader
         current="/"
-        cta={{ href: CONSULT_URL, label: '事業資金づくり診断を予約' }}
+        cta={{
+          href: CONSULT_URL,
+          // 2026-12-01 t iku指示: FVの赤CTAと同じ文言。ヘッダーでは2行に折り返す（\n は pre-line で改行）
+          label: `自分の企画で資金がつくれるのか？\n個別相談応募（${CONSULT_MINUTES}分）`,
+        }}
       />
 
       <main>
@@ -235,7 +239,8 @@ export default function TopLandingPage() {
                   rel="noopener noreferrer"
                   onClick={trackCta('fv')}
                 >
-                  {LP_HERO.cta}
+                  {/* 2026-12-01: 光のスイープを文字の下に敷くためラベルを1つの箱にまとめる */}
+                  <span className="tlp-hero-cta-label">{LP_HERO.cta}</span>
                 </a>
                 {/* 2026-12-01 t iku指示: 45分診断CTAのすぐ下にリアルセミナー告知バナー */}
                 <a

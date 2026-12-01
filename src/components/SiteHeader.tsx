@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import '@/styles/site-header.css';
+import { nextInfoSessionLabel } from '@/lib/info-sessions';
 
 interface NavItem { href: string; label: string; frame?: 'red' }
 
@@ -67,6 +68,11 @@ interface SiteHeaderProps {
  */
 export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
+  // 掲載説明会バナーの「次回◯◯」。SSRとクライアントでズレないようマウント後に計算する
+  const [nextSession, setNextSession] = useState<string | null>(null);
+  useEffect(() => {
+    setNextSession(nextInfoSessionLabel());
+  }, []);
   const actionCta = cta ?? DEFAULT_CTA;
   const extras = pageLinks ?? [];
 
@@ -89,6 +95,11 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
               className="site-header-cta"
               {...(actionCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >{actionCta.label}</a>
+            {/* 2026-12-01 t iku指示: 「事業資金づくり診断の横にあった掲載説明会」を復活 */}
+            <a href="/seminar-info#schedule" className="is-banner">
+              <span className="is-banner-label">掲載説明会</span>
+              {nextSession && <span className="is-banner-date">次回 {nextSession}</span>}
+            </a>
             <a href={SECONDARY_CTA.href} className="site-header-cta-secondary">{SECONDARY_CTA.label}</a>
             <a href={APPLY_CTA.href} className="site-header-cta-apply">{APPLY_CTA.label}</a>
             {NAV_ITEMS.map(item => (
@@ -137,6 +148,14 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
               {...(actionCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
               {actionCta.label}
+            </a>
+            <a
+              href="/seminar-info#schedule"
+              className="is-banner"
+              onClick={() => setOpen(false)}
+            >
+              <span className="is-banner-label">掲載説明会</span>
+              {nextSession && <span className="is-banner-date">次回 {nextSession}</span>}
             </a>
             {SECONDARY_IN_DRAWER_ONLY && (
               <a

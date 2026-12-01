@@ -2411,11 +2411,64 @@
 }
 /* 主CTA=赤、副導線=金の枠（同じ高さで並べる） */
 .tlp-hero .tlp-hero-cta-main {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(135deg, #f4182a 0%, var(--red) 55%, var(--red-dark) 100%);
   box-shadow: 0 10px 26px -10px rgba(230, 0, 18, 0.75);
-  animation: none;
+  /* 2026-12-01 t iku指示: FVの赤バナーも目立たせる（光が通る＋ゆっくり発光） */
+  animation: tlp-fv-cta-glow 3s ease-in-out infinite;
   border-radius: 4px;
   letter-spacing: 0.04em;
+}
+.tlp-hero-cta-label {
+  position: relative;
+  z-index: 1;
+}
+.tlp-hero .tlp-hero-cta-main::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -60%;
+  width: 38%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: tlp-fv-cta-shine 6s ease-in-out infinite;
+}
+@keyframes tlp-fv-cta-glow {
+  0%,
+  100% {
+    box-shadow: 0 10px 26px -10px rgba(230, 0, 18, 0.75);
+  }
+  50% {
+    box-shadow:
+      0 12px 32px -8px rgba(230, 0, 18, 0.95),
+      0 0 0 5px rgba(230, 0, 18, 0.1);
+  }
+}
+@keyframes tlp-fv-cta-shine {
+  0% {
+    left: -60%;
+  }
+  22% {
+    left: 130%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tlp-hero .tlp-hero-cta-main,
+  .tlp-hero .tlp-hero-cta-main::after {
+    animation: none;
+  }
 }
 .tlp-hero .tlp-hero-cta-main:hover {
   background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
@@ -3338,9 +3391,50 @@
   background: linear-gradient(135deg, #2c64ea 0%, #2456d6 55%, #1c46b8 100%);
   color: #fff !important;
   box-shadow: 0 4px 14px -6px rgba(36, 86, 214, 0.75);
+  /* 2026-12-01 t iku指示の文言は長いので、2行に折り返して収める */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 232px;
+  min-height: 44px;
+  padding: 5px 10px;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: pre-line;
 }
 .tlp-page .site-header-cta:hover {
   background: linear-gradient(135deg, #2456d6 0%, #1c46b8 100%);
+}
+
+/* トップのヘッダーは文言が長いぶん、ナビ全体を少しだけ詰める（他ページはそのまま） */
+.tlp-page .site-header-nav a {
+  font-size: 12px;
+}
+
+
+/* 2026-12-01 t iku指示: ヘッダーの文言が長いぶん、トップだけヘッダーを広く使う
+   （本文コンテナは 1080px のまま。ヘッダーだけ 1280px まで広げる） */
+.tlp-page .site-header-inner {
+  max-width: 1280px;
+}
+.tlp-page .site-header-nav {
+  gap: 12px;
+}
+/* 狭いデスクトップ（769〜1279）では2段に折り返して、文字を切らない */
+@media (min-width: 769px) and (max-width: 1279px) {
+  .tlp-page .site-header-nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .tlp-page .site-header-nav a {
+    font-size: 11.5px;
+  }
+  .tlp-page .site-header-spacer {
+    height: 104px;
+  }
 }
 
 /* 2026-12-01 t iku指示②: トップのドロワー主CTAもヘッダーと同じ青に */
