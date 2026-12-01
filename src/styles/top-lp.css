@@ -1531,6 +1531,75 @@
   }
 }
 
+/* ===== 2026-12-01 t iku指示: 45分診断CTA直下のリアルセミナー告知バナー =====
+   赤CTA（主）と金枠の説明会導線（副）の間に挟まるため、
+   赤・金枠のどちらとも被らない「金の面＋赤いチップ」で作る。
+   🔴 文言は top-lp-content.ts の LP_HERO.realSeminarBanner が正。 */
+.tlp-hero-eventbanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 11px 20px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #f7d27a 0%, #e0ac2e 55%, #c8901a 100%);
+  color: #0b1d3a !important;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-decoration: none;
+  box-shadow: 0 10px 26px -12px rgba(200, 144, 26, 0.9);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.tlp-hero-eventbanner:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.tlp-hero-eventbanner:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.tlp-hero-eventbanner-text {
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+.tlp-hero-eventbanner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #e60012;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.tlp-hero-eventbanner-arrow {
+  font-weight: 900;
+  transition: transform 0.2s ease;
+}
+.tlp-hero-eventbanner:hover .tlp-hero-eventbanner-arrow {
+  transform: translateX(3px);
+}
+@media (max-width: 767px) {
+  .tlp-hero-eventbanner {
+    min-height: 0;
+    padding: 10px 14px;
+    gap: 6px 8px;
+  }
+  .tlp-hero-eventbanner-text {
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .tlp-hero-eventbanner-cta {
+    padding: 2px 10px;
+    font-size: 11.5px;
+  }
+}
+
 /* ===== Z3.6 支援内容・掲載までの流れ・費用（2026-11-22 t iku承認） ===== */
 .tlp-support {
   padding: var(--space-section) 0 0;

@@ -14,6 +14,7 @@
  *   form_start   { entrance }（/）／{ form: 'seminar-info' | 'lp' }
  *   form_submit  { entrance }（/）／{ form: 'seminar-info' | 'lp' }
  *   scroll_depth { percent: 25 | 50 | 75 | 100 }
+ *   real_seminar_banner_click { position: 'fv' }（/ のFV・リアルセミナー告知バナー）
  *
  * 🔴 入力値（氏名・メール・電話・本文）はイベントに載せない。
  */

@@ -237,6 +237,22 @@ export default function TopLandingPage() {
                 >
                   {LP_HERO.cta}
                 </a>
+                {/* 2026-12-01 t iku指示: 45分診断CTAのすぐ下にリアルセミナー告知バナー */}
+                <a
+                  className="tlp-hero-eventbanner"
+                  href={LP_HERO.realSeminarBanner.href}
+                  onClick={() => track('real_seminar_banner_click', { position: 'fv' })}
+                >
+                  <span className="tlp-hero-eventbanner-text">
+                    {LP_HERO.realSeminarBanner.text}
+                  </span>
+                  <span className="tlp-hero-eventbanner-cta">
+                    {LP_HERO.realSeminarBanner.cta}
+                    <span className="tlp-hero-eventbanner-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                </a>
                 {/* 2026-11-19 t iku指示: 説明会導線は赤バナーで目立たせる */}
                 <a className="tlp-hero-redbanner" href={LP_HERO.subCtaHref}>
                   <span className="tlp-hero-redbanner-lead">{LP_HERO.subCtaLead}</span>

@@ -66,3 +66,64 @@
   color: var(--kamo-red-dark);
   font-weight: 700;
 }
+
+/* ===== 2026-12-01 t iku指示: 予約前アンケートの上・リアルセミナー告知バナー =====
+   白いフォームカードの上に置くため、トップFVの告知バナーと同じ「金の面」で揃える。
+   文言は ConsultForm.tsx に直書き（指示どおりの3行）。 */
+.consult-real-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #f7d27a 0%, #e0ac2e 55%, #c8901a 100%);
+  color: #0b1d3a !important;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 8px 22px -12px rgba(200, 144, 26, 0.85);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.consult-real-banner:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.consult-real-banner:focus-visible {
+  outline: 3px solid #0b1d3a;
+  outline-offset: 3px;
+}
+.consult-real-banner-line1 {
+  font-size: 16.5px;
+  font-weight: 900;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+.consult-real-banner-line2 {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+.consult-real-banner-line3 {
+  margin-top: 2px;
+  color: var(--kamo-red);
+  font-size: 15.5px;
+  font-weight: 900;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 768px) {
+  .consult-real-banner {
+    padding: 14px 12px;
+    gap: 2px;
+  }
+  .consult-real-banner-line1 {
+    font-size: 14.5px;
+  }
+  .consult-real-banner-line2 {
+    font-size: 13px;
+  }
+  .consult-real-banner-line3 {
+    font-size: 14px;
+  }
+}

@@ -181,6 +181,19 @@ export default function ConsultForm() {
               </div>
             ) : (
               <>
+                {/* 2026-12-01 t iku指示: 予約前アンケートの上にリアルセミナー告知バナー。
+                    🔴 文言は指示どおりの3行をそのまま使う（表記は変えない）。 */}
+                <a
+                  className="consult-real-banner"
+                  href="/real-seminar"
+                  onClick={() => track('real_seminar_banner_click', { position: 'consult' })}
+                >
+                  <span className="consult-real-banner-line1">
+                    ちょっと日程確認を！鴨頭特別参加会のお知らせ！
+                  </span>
+                  <span className="consult-real-banner-line2">このページが出た方！特別にご案内！</span>
+                  <span className="consult-real-banner-line3">★参加枠先着順です！★</span>
+                </a>
                 <h2>
                   予約前の<span className="gold">アンケート</span>
                 </h2>
