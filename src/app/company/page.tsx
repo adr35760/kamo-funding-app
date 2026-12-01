@@ -156,7 +156,12 @@ export default function CompanyPage() {
                   {REPRESENTATIVE_STATS.achievementRate}
                   <small>%</small>
                 </div>
-                <div className="lab">KAMOファンディングの目標達成率</div>
+                <div className="lab">
+                  <span className="lab-full">KAMOファンディングの目標達成率</span>
+                  <span className="lab-short">
+                    KAMO単独の<span className="lab-keep">目標達成率</span>
+                  </span>
+                </div>
               </div>
             </div>
             <p className="profile-stats-note">{REPRESENTATIVE_STATS_NOTE}</p>

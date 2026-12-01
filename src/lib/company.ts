@@ -130,10 +130,6 @@ export const REPRESENTATIVE_STATS = {
   projects: 577,
   totalRaised: 1_950_000_000,
   achievementRate: 93.7,
-  breakdown: [
-    { label: 'KAMOファンディング', amount: 1_688_000_000 },
-    { label: '未来の扉（サポート案件）', amount: 260_000_000 },
-  ],
 } as const;
 
 export const REPRESENTATIVE_STATS_PROJECTS = `${REPRESENTATIVE_STATS.projects}件`;
@@ -143,12 +139,7 @@ export const REPRESENTATIVE_STATS_RATE = `${REPRESENTATIVE_STATS.achievementRate
 
 /** 実績ストリップ直下の注記（集計期間・合算の範囲・内訳・93.7%の対象を1文で明示） */
 export const REPRESENTATIVE_STATS_NOTE =
-  '※集計期間は直近5年間です。' +
-  `${REPRESENTATIVE_STATS_PROJECTS}・${REPRESENTATIVE_STATS_TOTAL}は、` +
-  'KAMOファンディングおよび未来の扉のサポート案件を合算した実績です。' +
-  `累計支援総額の内訳は、${REPRESENTATIVE_STATS.breakdown[0].label}${formatOku(
-    REPRESENTATIVE_STATS.breakdown[0].amount,
-  )}億円、${REPRESENTATIVE_STATS.breakdown[1].label}${formatOku(
-    REPRESENTATIVE_STATS.breakdown[1].amount,
-  )}億円です。` +
+  '※集計期間は直近5年間。' +
+  `${REPRESENTATIVE_STATS_PROJECTS}・${REPRESENTATIVE_STATS_TOTAL}は` +
+  'KAMOファンディングと未来の扉（サポート案件）の合算、' +
   `${REPRESENTATIVE_STATS_RATE}はKAMOファンディング単独の目標達成率です。`;

@@ -305,6 +305,9 @@
   color: rgba(255, 255, 255, 0.72);
   margin-top: 5px;
 }
+.profile-stats .lab-short { display: none; }
+/* 狭いセルでも「KAMOファンディ／ング」のような語中折れにしない（「KAMO単独の」の後で折る） */
+.profile-stats .lab-keep { white-space: nowrap; }
 .profile-stats-note {
   font-size: 11px;
   line-height: 1.75;
@@ -316,6 +319,7 @@
    （12.5px以下なら390px幅で1行に収まる。11.5pxで実測） */
 @media (max-width: 600px) {
   .profile-badge {
+    width: fit-content; /* 帯いっぱいに広げない（文字幅に沿わせる） */
     font-size: 11.5px;
     padding: 5px 12px;
     margin-top: 0;
@@ -323,6 +327,9 @@
     margin-left: 0;
     letter-spacing: 0;
   }
+  /* 3列目は狭いので短いラベルに切り替える（9pxで1行に収まる） */
+  .profile-stats .lab-full { display: none; }
+  .profile-stats .lab-short { display: inline; }
 }
 
 @media (max-width: 768px) {
