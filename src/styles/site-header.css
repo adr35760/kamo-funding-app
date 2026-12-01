@@ -215,3 +215,24 @@
   .site-header-cta, .site-header-cta-apply, .site-header-cta-secondary { padding-left: 10px; padding-right: 10px; }
   .site-header-inner { gap: 10px; }
 }
+
+/* ===== 2026-12-01 t iku指示: 「成功事例を見る」を白抜きで目立たせる =====
+   金ベタ＋白文字。白が沈むので地の金を少し濃くし、細い影で縁を立てる。
+   （トップの告知バナーと同じ判断。色味は金のまま） */
+.site-header-nav a.site-header-cta-secondary {
+  background: linear-gradient(135deg, #c9901a 0%, #a9740c 55%, #8a5f08 100%);
+  border-color: #8a5f08;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(60, 35, 0, 0.5);
+}
+.site-header-nav a.site-header-cta-secondary:hover {
+  background: linear-gradient(135deg, #b8860b 0%, #96690a 55%, #7a5307 100%);
+  color: #fff !important;
+}
+/* スマホのドロワー版も同じ見た目に */
+.site-header-drawer-secondary {
+  background: linear-gradient(135deg, #c9901a 0%, #a9740c 55%, #8a5f08 100%) !important;
+  border-bottom-color: #8a5f08 !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(60, 35, 0, 0.5);
+}

@@ -243,8 +243,16 @@ export default function TopLandingPage() {
                   href={LP_HERO.realSeminarBanner.href}
                   onClick={() => track('real_seminar_banner_click', { position: 'fv' })}
                 >
-                  <span className="tlp-hero-eventbanner-text">
-                    {LP_HERO.realSeminarBanner.text}
+                  {/* 2026-12-01 t iku指示: 文字が横から流れる（同じ文字を2つ並べて継ぎ目なしでループ） */}
+                  <span className="tlp-hero-eventbanner-marquee">
+                    <span className="tlp-hero-eventbanner-track">
+                      <span className="tlp-hero-eventbanner-text">
+                        {LP_HERO.realSeminarBanner.text}
+                      </span>
+                      <span className="tlp-hero-eventbanner-text" aria-hidden="true">
+                        {LP_HERO.realSeminarBanner.text}
+                      </span>
+                    </span>
                   </span>
                   <span className="tlp-hero-eventbanner-cta">
                     {LP_HERO.realSeminarBanner.cta}

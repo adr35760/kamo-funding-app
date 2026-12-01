@@ -1536,12 +1536,14 @@
    赤・金枠のどちらとも被らない「金の面＋赤いチップ」で作る。
    🔴 文言は top-lp-content.ts の LP_HERO.realSeminarBanner が正。 */
 .tlp-hero-eventbanner {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 4px 12px;
   width: 100%;
+  overflow: hidden;
   min-height: 56px;
   padding: 11px 20px;
   border-radius: 4px;
@@ -1567,6 +1569,7 @@
   color: #fff;
   font-weight: 900;
   letter-spacing: 0.01em;
+  white-space: nowrap;
   /* 金地に白文字は沈むため、細い影で縁を立てる（色・面は指示どおり金のまま） */
   text-shadow: 0 1px 2px rgba(90, 55, 0, 0.45);
 }
@@ -1589,11 +1592,105 @@
 .tlp-hero-eventbanner:hover .tlp-hero-eventbanner-arrow {
   transform: translateX(3px);
 }
+/* 2026-12-01 t iku指示: 文字の上を光が横に流れる（赤CTAと同じ演出を金バナーにも） */
+.tlp-hero-eventbanner::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -70%;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.18) 35%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(255, 255, 255, 0.18) 65%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: tlp-event-banner-shine 4.2s ease-in-out infinite;
+}
+/* 光は文字の背面に敷く（文字・チップを前面に） */
+.tlp-hero-eventbanner-marquee,
+.tlp-hero-eventbanner-cta {
+  position: relative;
+  z-index: 1;
+}
+
+/* 2026-12-01 t iku指示: 文字が横から流れる */
+.tlp-hero-eventbanner-marquee {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  /* 端で文字がプツンと切れないよう、左右をぼかす */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+}
+.tlp-hero-eventbanner-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: tlp-event-banner-marquee 7s linear infinite;
+}
+.tlp-hero-eventbanner-track .tlp-hero-eventbanner-text {
+  margin-right: 48px;
+}
+/* 指を乗せている間は止める（読みたいときに読める） */
+.tlp-hero-eventbanner:hover .tlp-hero-eventbanner-track,
+.tlp-hero-eventbanner:focus-visible .tlp-hero-eventbanner-track {
+  animation-play-state: paused;
+}
+@keyframes tlp-event-banner-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes tlp-event-banner-shine {
+  0% {
+    left: -70%;
+  }
+  55%,
+  100% {
+    left: 125%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tlp-hero-eventbanner::after {
+    animation: none;
+    opacity: 0;
+  }
+  /* 動きを止める設定のときは、流さず1つだけ見せる */
+  .tlp-hero-eventbanner-track {
+    animation: none;
+  }
+  .tlp-hero-eventbanner-track .tlp-hero-eventbanner-text:nth-child(2) {
+    display: none;
+  }
+}
 @media (max-width: 767px) {
   .tlp-hero-eventbanner {
     min-height: 0;
     padding: 10px 14px;
     gap: 6px 8px;
+  }
+  .tlp-hero-eventbanner-marquee {
+    flex: 1 1 100%;
   }
   .tlp-hero-eventbanner-text {
     font-size: 12.5px;
