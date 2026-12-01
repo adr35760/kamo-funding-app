@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import '@/styles/supporter-register.css';
 import '@/styles/listing-apply.css';
 import '@/styles/consult.css';
@@ -8,6 +8,7 @@ import SiteHeader from '@/components/SiteHeader';
 import LegalFooter from '@/components/LegalFooter';
 import {
   CONSULT_CALENDAR_URL,
+  CONSULT_CALENDAR_EMBED_URL,
   CONSULT_MINUTES,
 } from '@/lib/seminar-info-content';
 import { trackMetaEvent } from '@/lib/meta-pixel';
@@ -42,6 +43,11 @@ export default function ConsultForm() {
   const [status, setStatus] = useState('');
   /** 送信時の状況。実施中は予約カレンダーを出さない（無料診断の対象外） */
   const [submittedStatus, setSubmittedStatus] = useState('');
+  /** 保存できた申し込みのid（「予約しました」を記録するのに使う） */
+  const [bookingId, setBookingId] = useState<string | null>(null);
+  /** 完了画面で「予約しました」が押されたか */
+  const [booked, setBooked] = useState(false);
+  const [markingBooked, setMarkingBooked] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,7 +82,11 @@ export default function ConsultForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: string[] };
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        errors?: string[];
+        id?: string | null;
+      };
       if (!res.ok || !data.ok) {
         setErrors(
           data.errors && data.errors.length > 0
@@ -87,6 +97,7 @@ export default function ConsultForm() {
         return;
       }
       setSubmittedStatus(payload.status);
+      setBookingId(data.id ?? null);
       setSubmitted(true);
       /**
        * 🔴 Metaピクセルの Lead（2026-11-26 t iku指示）。
@@ -114,6 +125,43 @@ export default function ConsultForm() {
     }
   };
 
+  /**
+   * 2026-12-01 t iku依頼「日程を入れないと画面が閉じない工夫」。
+   * 送信後、「予約しました」を押すまでは、タブを閉じる／戻る操作に
+   * ブラウザ標準の確認ダイアログを挟む（消えた申込を減らす）。
+   * 🔴 有償案内の分岐はカレンダーを出さないので対象外。
+   */
+  useEffect(() => {
+    if (!submitted || booked || submittedStatus === CONSULT_PAID_STATUS) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [submitted, booked, submittedStatus]);
+
+  /** 完了画面の「予約しました」。押された時刻をDBに記録し、離脱の確認を解除する */
+  const handleBooked = async () => {
+    if (markingBooked) return;
+    setMarkingBooked(true);
+    try {
+      if (bookingId) {
+        await fetch('/api/consult-booking/booked', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: bookingId }),
+        });
+      }
+    } catch {
+      // 記録できなくても、申込者の完了操作は止めない
+    } finally {
+      setMarkingBooked(false);
+      setBooked(true);
+      track('consult_booked', { form: 'consult' });
+    }
+  };
+
   return (
     <div className="listing-apply consult-page">
       <SiteHeader cta={submitted ? undefined : { href: '#apply', label: '入力へ進む' }} />
@@ -134,7 +182,7 @@ export default function ConsultForm() {
 
       <section className="form-section" id="apply">
         <div className="container">
-          <div className="form-card">
+          <div className={`form-card${submitted ? ' consult-card-wide' : ''}`}>
             {submitted ? (
               <div className="success-state">
                 <div className="check"></div>
@@ -159,23 +207,43 @@ export default function ConsultForm() {
                       <br />
                       同じご案内を、ご入力のメールアドレスにもお送りしました。
                     </p>
-                    <p className="consult-calendar-wrap">
-                      <a
-                        className="consult-calendar-btn"
-                        href={CONSULT_CALENDAR_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        予約カレンダーを開く →
-                      </a>
+                    <p className="consult-calendar-lead">
+                      下のカレンダーから、ご希望の日時をお選びください。
                     </p>
+                    {/* 2026-12-01 t iku依頼: 別タブに飛ばさず、この画面で日時まで選べるようにする */}
+                    <div className="consult-calendar-embed">
+                      <iframe
+                        src={CONSULT_CALENDAR_EMBED_URL}
+                        title="予約カレンダー（事業資金づくり診断）"
+                        loading="lazy"
+                      />
+                    </div>
                     <p className="consult-calendar-note">
-                      カレンダーが開かない場合は
+                      カレンダーが表示されない場合は
                       <a href={CONSULT_CALENDAR_URL} target="_blank" rel="noopener noreferrer">
                         こちらのリンク
                       </a>
                       からお進みください。
                     </p>
+                    {booked ? (
+                      <p className="consult-booked-done" role="status">
+                        ご予約ありがとうございました。当日のご案内をメールでお送りします。
+                      </p>
+                    ) : (
+                      <div className="consult-booked-block">
+                        <p className="consult-booked-hint">
+                          日時を選び終えたら、下のボタンを押してください。
+                        </p>
+                        <button
+                          type="button"
+                          className="consult-booked-btn"
+                          onClick={handleBooked}
+                          disabled={markingBooked}
+                        >
+                          {markingBooked ? '送信中…' : '日時を選んで予約しました'}
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

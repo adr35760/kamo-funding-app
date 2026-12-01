@@ -39,6 +39,21 @@ export const NUM_JISSEKI_NOTE =
 export const CONSULT_CALENDAR_URL = 'https://calendar.app.google/ejvtBroV4bRErCPM7';
 
 /**
+ * 同じ予約ページを**サイト内に埋め込む**ためのURL（2026-12-01 t iku依頼）。
+ *
+ * 送信完了後に別タブへ飛ばすと、日時を選ばずに戻ってくる人が出るため、
+ * 完了画面にカレンダーをそのまま出す（iframe）。
+ * Googleカレンダーの予約ページは短縮URL（CONSULT_CALENDAR_URL）だと
+ * `?gv=true` がリダイレクトで落ちて埋め込めない。埋め込み用は実URL＋`gv=true`。
+ * 🔴 予約ページを作り直したら、下のスケジュールIDを差し替える（1箇所）。
+ */
+const CONSULT_CALENDAR_SCHEDULE_ID =
+  'AcZssZ04RGQ4E4EE9TsHK_Nwr0RLcNpTg3MxHbr34Mrwa-X_vVo7CpRUwcnCuXCGVFArBOSfv79ev41P';
+
+export const CONSULT_CALENDAR_EMBED_URL =
+  `https://calendar.google.com/calendar/appointments/schedules/${CONSULT_CALENDAR_SCHEDULE_ID}?gv=true&hl=ja`;
+
+/**
  * 事業資金づくり診断CTAの遷移先＝予約前アンケートの入力ページ。
  *
  * 2026-11-24 t iku指示: 予約スケジュールを入れる前にアンケート（氏名・性別・年齢・

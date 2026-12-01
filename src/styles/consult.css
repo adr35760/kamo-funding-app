@@ -127,3 +127,89 @@
     font-size: 14px;
   }
 }
+
+/* ===== 2026-12-01 t iku依頼: 完了画面にカレンダーを埋め込む =====
+   別タブに飛ばすと日時を選ばずに戻る人が出るため、この画面で予約まで完結させる。 */
+.consult-calendar-lead {
+  margin: 22px 0 10px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--kamo-dark, #1a2332);
+  text-align: center;
+}
+.consult-calendar-embed {
+  margin: 0 0 8px;
+  border: 1px solid var(--kamo-border, #e5e5e5);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+.consult-calendar-embed iframe {
+  display: block;
+  width: 100%;
+  height: 760px;
+  border: 0;
+}
+@media (max-width: 768px) {
+  /* スマホではカードの内側に収めるとGoogleの予約画面が縮んで切れるため、
+     画面幅いっぱいに出してネイティブのレイアウトで表示する */
+  .consult-calendar-embed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  .consult-calendar-embed iframe {
+    height: 700px;
+  }
+}
+
+/* 「予約しました」＝日時まで入った人の完了操作 */
+.consult-booked-block {
+  margin: 18px 0 4px;
+  text-align: center;
+}
+.consult-booked-hint {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--kamo-gray, #666);
+}
+.consult-booked-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 14px 30px;
+  background: var(--kamo-red);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.consult-booked-btn:hover {
+  background: var(--kamo-red-dark);
+}
+.consult-booked-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.consult-booked-done {
+  margin: 18px 0 4px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: #f1f8f2;
+  border: 1px solid #cfe8d3;
+  color: #1b5e20;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 送信後はカレンダーを広く見せる（Googleの予約画面は狭いと説明文が切れる） */
+.consult-page .form-card.consult-card-wide {
+  max-width: 860px;
+}

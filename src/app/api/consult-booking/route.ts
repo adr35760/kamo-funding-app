@@ -29,6 +29,8 @@ export const runtime = 'nodejs';
 
 interface SaveResult {
   saved: boolean;
+  /** 保存できた行のid（完了画面から「予約しました」を記録するのに使う） */
+  id?: string;
   error?: string;
 }
 
@@ -39,24 +41,28 @@ async function saveConsultBooking(
 ): Promise<SaveResult> {
   try {
     const supabase = getSupabaseAdmin();
-    const { error } = await supabase.from('consult_bookings').insert({
-      name: value.name,
-      gender: value.gender,
-      status: value.status,
-      age: value.age,
-      email: value.email,
-      idea: value.idea,
-      amount: value.amount,
-      source: value.source,
-      user_agent: meta.userAgent.slice(0, 500),
-      ip: meta.ip,
-    });
+    const { data, error } = await supabase
+      .from('consult_bookings')
+      .insert({
+        name: value.name,
+        gender: value.gender,
+        status: value.status,
+        age: value.age,
+        email: value.email,
+        idea: value.idea,
+        amount: value.amount,
+        source: value.source,
+        user_agent: meta.userAgent.slice(0, 500),
+        ip: meta.ip,
+      })
+      .select('id')
+      .single();
 
     if (error) {
       console.error('[api/consult-booking] DB保存に失敗（メール送信は継続）:', error.message);
       return { saved: false, error: error.message };
     }
-    return { saved: true };
+    return { saved: true, id: (data as { id?: string } | null)?.id };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error('[api/consult-booking] DB保存に失敗（メール送信は継続）:', message);
@@ -111,5 +117,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ ok: true });
+  // idは完了画面の「予約しました」記録に使う（保存できなかった場合は無し）
+  return NextResponse.json({ ok: true, id: save.id ?? null });
 }

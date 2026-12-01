@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import GeneratedPageDoc, { generatedDocStyles, type GeneratedPageData } from '@/components/GeneratedPageDoc';
+import ConsultBookingsPanel from '@/components/ConsultBookingsPanel';
 import {
   summarizeSurvey,
   buildSurveyCsv,
@@ -111,7 +112,15 @@ const partnerTypeLabels: Record<string, string> = {
 
 export default function AdminPage() {
   const [tab, setTab] = useState<
-    'events' | 'registrations' | 'partners' | 'referrals' | 'referral-links' | 'ai' | 'listing' | 'survey'
+    | 'events'
+    | 'registrations'
+    | 'partners'
+    | 'referrals'
+    | 'referral-links'
+    | 'ai'
+    | 'listing'
+    | 'survey'
+    | 'consult'
   >('events');
   const [events, setEvents] = useState<Event[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -516,6 +525,10 @@ export default function AdminPage() {
         </TabButton>
         <TabButton active={tab === 'survey'} onClick={() => setTab('survey')}>
           アンケート
+        </TabButton>
+        {/* 2026-12-01 t iku依頼: /consult の申し込みを管理画面でも見られるようにする */}
+        <TabButton active={tab === 'consult'} onClick={() => setTab('consult')}>
+          相談（/consult）
         </TabButton>
         {/* 2026-11-23 t iku指示: アクセス解析（GA4）への入口を管理画面のタブに置く */}
         <a
@@ -1035,6 +1048,7 @@ export default function AdminPage() {
 
           {/* 紹介リンクタブ（パートナー別の申込数） */}
           {tab === 'referral-links' && <ReferralLinksPanel />}
+          {tab === 'consult' && <ConsultBookingsPanel />}
 
           {/* AI生成結果タブ */}
           {tab === 'ai' && <AIGenerationsPanel />}
