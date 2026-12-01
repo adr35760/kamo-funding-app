@@ -247,6 +247,8 @@ export default function SuccessPage() {
           <h1 className="sc-hero-title">
             成功<span className="sc-gold">事例</span>
           </h1>
+          {/* 2026-12-01 t iku指示: ヒーローが寂しいので金の飾り罫を入れる */}
+          <span className="sc-hero-rule" aria-hidden="true" />
           <p className="sc-hero-lead">
             金額の大きさより、どう考えて、どう届けたか。
             <br />
