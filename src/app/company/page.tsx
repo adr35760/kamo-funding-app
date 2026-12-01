@@ -7,6 +7,10 @@ import {
   AGENCY_COMPANY,
   COMPANY_CONTACT_EMAIL,
   OPERATOR_COMPANY,
+  REPRESENTATIVE_BADGE,
+  REPRESENTATIVE_STATS,
+  REPRESENTATIVE_STATS_NOTE,
+  REPRESENTATIVE_STATS_TOTAL_OUKU,
 } from '@/lib/company';
 
 export const metadata: Metadata = {
@@ -116,12 +120,46 @@ export default function CompanyPage() {
               </div>
             </div>
 
+            {/* 肩書バッジはPCでは代表名の下（写真の右カラム）に揃え、スマホでは写真の下に全幅で出す
+                （写真の横に置くと、折り返せないピルがカード幅を押し広げて横スクロールになる） */}
+            <div className="profile-badge">
+              <span className="mark" aria-hidden="true">
+                ◆
+              </span>
+              {REPRESENTATIVE_BADGE}
+            </div>
+
             <p className="profile-lead">
               「社会から応援されるプロジェクトを創出する」をミッションに、
               2014年からクラウドファンディングの活用支援に取り組んでいます。
               現在はYouTube講演家の鴨頭嘉人さんとともにKAMOファンディングを運営し、
               起案者の想いを伝わる企画に変え、支援が集まるまでの道のりを伴走しています。
             </p>
+
+            <div className="profile-stats">
+              <div className="cell">
+                <div className="num">
+                  {REPRESENTATIVE_STATS.projects}
+                  <small>件</small>
+                </div>
+                <div className="lab">累計支援件数</div>
+              </div>
+              <div className="cell">
+                <div className="num">
+                  {REPRESENTATIVE_STATS_TOTAL_OUKU}
+                  <small>億円</small>
+                </div>
+                <div className="lab">累計支援総額</div>
+              </div>
+              <div className="cell">
+                <div className="num">
+                  {REPRESENTATIVE_STATS.achievementRate}
+                  <small>%</small>
+                </div>
+                <div className="lab">KAMOファンディングの目標達成率</div>
+              </div>
+            </div>
+            <p className="profile-stats-note">{REPRESENTATIVE_STATS_NOTE}</p>
 
             <h3 className="company-biz-title">略歴</h3>
             <ul className="profile-history">

@@ -248,3 +248,87 @@
   .profile-history li { font-size: 14px; }
   .profile-year { display: block; min-width: 0; }
 }
+
+/* ===== 代表プロフィール：肩書バッジ＋実績ストリップ（2026-12-01 t iku指示・案B） =====
+   実績はプロフィール専用の「旧実績」（577件／約19.5億円＝KAMO＋未来の扉の合算）。
+   上部バナーの443件・約16.68億円（KAMO単独）とは別基準なので混ぜない。 */
+.profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  background: #fff;
+  border: 2px solid var(--kamo-gold);
+  border-radius: 999px;
+  color: var(--kamo-navy);
+  font-weight: 900;
+  font-size: 14.5px;
+  padding: 7px 17px 7px 14px;
+  margin-top: -10px; /* 上の .profile-head の margin-bottom 22px と合わせて肩書2行の下12pxに */
+  margin-bottom: 12px;
+  margin-left: 196px; /* 写真168px＋gap28px。代表名のカラム左端に揃える */
+}
+.profile-badge .mark {
+  color: var(--kamo-gold);
+  font-size: 12px;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--kamo-navy);
+  border-radius: 12px;
+  padding: 16px 8px;
+  margin-top: 22px;
+}
+.profile-stats .cell {
+  text-align: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.13);
+  padding: 2px 8px;
+}
+.profile-stats .cell:first-child { border-left: none; }
+.profile-stats .num {
+  font-family: var(--font-en);
+  font-weight: 900;
+  font-size: 27px;
+  color: var(--kamo-gold-light);
+  line-height: 1.1;
+}
+.profile-stats .num small {
+  font-family: var(--font-jp);
+  font-size: 14px;
+  font-weight: 900;
+  margin-left: 2px;
+}
+.profile-stats .lab {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.72);
+  margin-top: 5px;
+}
+.profile-stats-note {
+  font-size: 11px;
+  line-height: 1.75;
+  color: #6e7681;
+  margin-top: 10px;
+}
+
+/* ピルは写真の横に置くと折り返せないため、狭い画面では写真の下に全幅で出す
+   （12.5px以下なら390px幅で1行に収まる。11.5pxで実測） */
+@media (max-width: 600px) {
+  .profile-badge {
+    font-size: 11.5px;
+    padding: 5px 12px;
+    margin-top: 0;
+    margin-bottom: 10px;
+    margin-left: 0;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-stats { padding: 12px 2px; margin-top: 14px; }
+  .profile-stats .num { font-size: 19px; }
+  .profile-stats .num small { font-size: 11px; }
+  .profile-stats .lab { font-size: 9px; }
+  .profile-stats-note { font-size: 10px; }
+}
