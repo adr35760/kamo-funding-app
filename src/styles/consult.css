@@ -213,3 +213,53 @@
 .consult-page .form-card.consult-card-wide {
   max-width: 860px;
 }
+
+/* ===== 2026-12-02 t iku指示: 「実施中」の横のバナー =====
+   注意書き（.consult-notice）と横並びにする。スマホは縦積み。 */
+.consult-page .consult-notice-row {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  margin: -6px 0 20px;
+}
+.consult-page .consult-notice-row .consult-notice {
+  flex: 1 1 auto;
+  margin: 0;
+}
+.consult-page .consult-active-banner {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--kamo-red) 0%, var(--kamo-red-dark) 100%);
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 8px 20px -10px rgba(230, 0, 18, 0.8);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.consult-page .consult-active-banner:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+.consult-page .consult-active-banner-arrow {
+  font-size: 17px;
+  line-height: 1;
+}
+@media (max-width: 768px) {
+  .consult-page .consult-notice-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .consult-page .consult-active-banner {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 14.5px;
+  }
+}

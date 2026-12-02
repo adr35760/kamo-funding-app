@@ -265,11 +265,20 @@ export default function ConsultForm() {
                 <h2>
                   予約前の<span className="gold">アンケート</span>
                 </h2>
-                <p className="consult-notice">
-                  無料診断はこれから挑戦したい方のみです！
-                  <br />
-                  「実施中の方は有償です」
-                </p>
+                {/* 2026-12-02 t iku指示: 「実施中」の横に「実施中の方はこちら！」バナー */}
+                <div className="consult-notice-row">
+                  <p className="consult-notice">
+                    無料診断はこれから挑戦したい方のみです！
+                    <br />
+                    「実施中の方は有償です」
+                  </p>
+                  <a className="consult-active-banner" href="/menu">
+                    実施中の方はこちら！
+                    <span className="consult-active-banner-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </a>
+                </div>
                 <p className="form-sub">
                   すべて必須項目です。所要時間は約2分です。
                 </p>
