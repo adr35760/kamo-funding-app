@@ -17,9 +17,12 @@ export const DETAIL_SHEET_FEE = 3300;
 /** スポットコンサルの料金（上位プラン変更時に控除する額） */
 export const SPOT_PLAN_PRICE = 33000;
 
-/** 掲載・決済費用の率（支援総額に対して）。税の扱いで2通り出す */
+/**
+ * 掲載・決済費用の率（支援総額に対して）。
+ * 2026-12-02 t iku指示「決済費用は一律20％で計算なので枠は必要ありません」
+ * → シミュレーションでは税の扱いの選択を廃止し、常に20%で計算する。
+ */
 export const PLATFORM_FEE_RATE = 0.2;
-export const PLATFORM_FEE_RATE_WITH_TAX = 0.22;
 
 export interface ConsultPlan {
   name: string;
@@ -158,6 +161,15 @@ export const PRICING_OPTIONS: { label: string; value: string }[] = [
   { label: 'BASEショップ制作', value: '175,000円' },
   { label: 'Facebook広告運用', value: '広告実費＋運用費20％' },
 ];
+
+/**
+ * シミュレーションの「オプション追加1〜3」で選べる項目。
+ * 下の「その他の制作・運用費用」表のうち金額が固定のものから選ぶ
+ * （明細作成は明細作成費として常に加算、Facebook広告運用は実費＋運用費のため除外）。
+ */
+export const SIMULATION_OPTIONS: { label: string; price: number }[] = PRICING_OPTIONS
+  .filter((o) => o.label !== '明細作成' && o.label !== 'Facebook広告運用')
+  .map((o) => ({ label: o.label, price: Number(o.value.replace(/[^0-9]/g, '')) }));
 
 export const PRICING_FAQ: { q: string; a: string }[] = [
   {

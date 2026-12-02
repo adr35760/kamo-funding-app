@@ -184,7 +184,11 @@ export default function MenuPage() {
             <div className="heading">
               <div className="eyebrow">SIMULATION</div>
               <h2>費用シミュレーション</h2>
-              <p>目標支援額とプランを選び、概算費用を確認できます。</p>
+              <p>
+                目標金額とプランを選び、概算費用を確認できます。
+                <br />
+                コンサルを入れることで成功確率は格段に上がります。払ってでもプラスになれば検討価値ありです（達成率93％）
+              </p>
             </div>
             <PricingCalculator />
           </div>
