@@ -1,13 +1,21 @@
 /**
  * 料金・サポートプラン（/menu）の表示データ。
  *
- * 2026-12-02 t iku がチャットに添付した原稿（kamo-pricing.html）を正とする。
+ * 2026-12-02 t iku がチャットに添付した原稿（kamo-pricing-v2.html）を正とする。
  * 🔴 金額・条件を直すときは **このファイルだけ** を書き換える
  *    （ページ・比較表・シミュレーションの3か所がここを参照している）。
+ *
+ * v2での変更点（2026-12-02）:
+ *  - スポットコンサル 55,000円 → 33,000円（AIツール提供を追加）
+ *  - エンタープライズプラン（個別見積）を追加 → プランは4つ
+ *  - スポットからフル以上へ変更時に33,000円を控除（シミュレーションにも反映）
  */
 
 /** 明細作成費（固定）。シミュレーションにも同じ値を加算する */
 export const DETAIL_SHEET_FEE = 3300;
+
+/** スポットコンサルの料金（上位プラン変更時に控除する額） */
+export const SPOT_PLAN_PRICE = 33000;
 
 /** 掲載・決済費用の率（支援総額に対して）。税の扱いで2通り出す */
 export const PLATFORM_FEE_RATE = 0.2;
@@ -15,22 +23,28 @@ export const PLATFORM_FEE_RATE_WITH_TAX = 0.22;
 
 export interface ConsultPlan {
   name: string;
-  price: number;
+  /** null = 個別見積 */
+  price: number | null;
   /** 料金の下に出る補足（掲載・決済費用の別途表記など） */
   sub: string;
   /** 誰向けかのひとこと */
   tagline: string;
   features: string[];
   featured?: boolean;
+  /** エンタープライズ（紺の枠・個別見積） */
+  enterprise?: boolean;
+  /** カード内の注記（スポットの控除案内） */
+  creditNote?: string;
 }
 
 export const CONSULT_PLANS: ConsultPlan[] = [
   {
     name: 'スポットコンサル',
-    price: 55000,
-    sub: '90分の個別相談',
+    price: SPOT_PLAN_PRICE,
+    sub: 'オンライン個別相談',
     tagline: '課題をピンポイントで相談',
-    features: ['オンライン・電話相談', '企画や集客に関する助言'],
+    features: ['クラファンページ作成AIツールを提供', 'オンライン面談', '企画・集客・VIP設計の助言'],
+    creditNote: 'フルサポートプラン以上に変更の場合、33,000円を差し引き控除します。',
   },
   {
     name: 'セルフプラン',
@@ -53,6 +67,23 @@ export const CONSULT_PLANS: ConsultPlan[] = [
       '経営者との交流・専門家紹介',
     ],
     featured: true,
+  },
+  {
+    name: 'エンタープライズプラン',
+    price: null,
+    sub: '個別見積',
+    tagline: '1,000万円以上を目指したい事業者専用プラン',
+    features: [
+      '企画・商品戦略',
+      'ページ下書き・リターン設計',
+      'VIP設計ミーティング',
+      '毎週の個別MTG（生島担当）',
+      '公開前後の戦略支援',
+      'LIVE登壇・Voicy紹介',
+      'PR TIMESプレスリリース1回配信',
+      '経営者との交流・専門家紹介（17名）',
+    ],
+    enterprise: true,
   },
 ];
 
@@ -84,17 +115,30 @@ export const OFFICE_PLANS: OfficePlan[] = [
   },
 ];
 
-/** プラン比較表（横並び3列） */
-export const COMPARISON_ROWS: { label: string; values: [string, string, string] }[] = [
-  { label: '税込料金', values: ['55,000円', '220,000円', '385,000円'] },
-  { label: '面談', values: ['90分×1回', '原則2回', '最低5回'] },
-  { label: 'ページ下書き支援', values: ['—', '○', '○'] },
-  { label: 'リターン企画', values: ['個別相談', '○', '○'] },
-  { label: '公開前後の戦略面談', values: ['—', '—', '○'] },
-  { label: 'LIVE・Voicy紹介、専門家紹介', values: ['—', '—', '○'] },
+/** プラン比較表（横並び4列） */
+export const COMPARISON_HEAD = ['サポート内容', 'スポット', 'セルフ', 'フル', 'エンタープライズ'];
+
+export const COMPARISON_ROWS: { label: string; values: [string, string, string, string] }[] = [
+  { label: '税込料金', values: ['33,000円', '220,000円', '385,000円', '個別見積'] },
+  { label: '対象', values: ['個別相談', '自主運営', '伴走支援', '1,000万円以上を目指す事業者'] },
+  { label: '面談', values: ['オンライン面談', '原則2回', '最低5回', '毎週（生島担当）'] },
+  { label: 'クラファンページ作成AIツール', values: ['提供', '—', '—', '—'] },
+  { label: 'ページ下書き・リターン設計', values: ['企画の助言', '○', '○', '○'] },
+  { label: 'VIP設計', values: ['助言', '—', '—', 'ミーティング'] },
+  { label: '公開前後の戦略支援', values: ['—', '—', '○', '○'] },
+  { label: 'LIVE登壇・Voicy紹介', values: ['—', '—', '○', '○'] },
+  { label: 'PR TIMESプレスリリース', values: ['—', '—', '—', '1回配信'] },
+  { label: '経営者との交流・専門家紹介', values: ['—', '—', '○', '○（17名の専門家）'] },
 ];
 
-export const COMPARISON_HEAD = ['サポート内容', 'スポット', 'セルフ', 'フル'];
+export const COMPARISON_NOTE =
+  '「—」は当該プランで明記していない内容です。エンタープライズの掲載・決済費用は個別見積時にご確認ください。' +
+  '掲載のみの利用も相談可能です。掲載のみの料金は個別にご確認ください。セルフ・フルプランの掲載・決済費用は支援総額の20％です。';
+
+/** シミュレーションの注記（原稿の文面） */
+export const SIMULATION_NOTE =
+  '原価・送料・広告・カード決済等の追加費用は含みません。実際の請求額とは異なる場合があります。' +
+  'スポット費用の控除は支払済み分を今後の費用から差し引くもので、既払費用は概算残額に含めていません。';
 
 /** その他の制作・運用費用 */
 export const PRICING_OPTIONS: { label: string; value: string }[] = [
@@ -119,6 +163,10 @@ export const PRICING_FAQ: { q: string; a: string }[] = [
   {
     q: '初めてでも相談できますか？',
     a: '初回相談は無料です。相談後に実施の有無を決めていただけます。',
+  },
+  {
+    q: 'スポットコンサルから上位プランに変更できますか？',
+    a: 'フルサポートプランまたはエンタープライズプランに変更する場合は、支払済みの33,000円を差し引き控除します。',
   },
   {
     q: '目標金額は保証されますか？',

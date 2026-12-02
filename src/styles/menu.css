@@ -354,3 +354,55 @@
     font-size: 26px;
   }
 }
+
+/* ===== v2（2026-12-02）: コンサル4プラン／エンタープライズ ===== */
+.pricing-page .grid.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pricing-page #consultCards .card {
+  padding: 20px;
+}
+.pricing-page #consultCards .price {
+  font-size: 28px;
+}
+.pricing-page #consultCards .enterprise {
+  border: 2px solid var(--ink);
+}
+.pricing-page #consultCards .enterprise .btn {
+  background: var(--ink);
+}
+.pricing-page .credit {
+  background: #fff2f2;
+  color: #922033;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 15px;
+}
+.pricing-page .creditField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+.pricing-page .creditField input {
+  width: auto;
+  margin: 0;
+}
+.pricing-page .creditField input:disabled + * {
+  opacity: 0.5;
+}
+
+@media (max-width: 1000px) {
+  .pricing-page .grid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .pricing-page .grid.four {
+    grid-template-columns: 1fr;
+  }
+}

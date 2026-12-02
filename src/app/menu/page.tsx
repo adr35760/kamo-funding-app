@@ -5,6 +5,7 @@ import LegalFooter from '@/components/LegalFooter';
 import PricingCalculator from '@/components/PricingCalculator';
 import {
   COMPARISON_HEAD,
+  COMPARISON_NOTE,
   COMPARISON_ROWS,
   CONSULT_PLANS,
   OFFICE_PLANS,
@@ -16,17 +17,19 @@ import {
 export const metadata: Metadata = {
   title: '料金・サポートプラン｜KAMOファンディング',
   description:
-    'KAMOファンディングのコンサルティングプラン（スポット55,000円／セルフ220,000円／フルサポート385,000円）、事務局サポート、その他の制作・運用費用をまとめています。目標支援額から概算費用を試算できます。',
+    'KAMOファンディングのコンサルティングプラン（スポット33,000円／セルフ220,000円／フルサポート385,000円／エンタープライズ個別見積）、事務局サポート、その他の制作・運用費用をまとめています。目標支援額から概算費用を試算できます。',
 };
 
 /**
  * /menu — 料金・サポートプラン（メニュー）ページ
  *
- * 2026-12-02 t iku が添付した原稿（kamo-pricing.html）を、サイト内のページとして実装。
+ * 2026-12-02 t iku が添付した原稿（kamo-pricing-v2.html）を、サイト内のページとして実装。
  * デザイン・文言・金額・計算式は原稿どおり。ヘッダー／フッターだけサイト共通のものに差し替えている。
  *
+ * v2の変更点: スポット33,000円＋AIツール提供／エンタープライズ（個別見積）を追加＝4プラン／
+ * スポット支払済みの33,000円控除を比較表・シミュレーション・FAQに反映。
+ *
  * 🔴 金額・条件は src/lib/pricing-plans.ts の1箇所が正（ページに直書きしない）。
- * 🔴 計算式（掲載・決済費用＝目標額×率／明細作成費3,300円を加算）は PricingCalculator と共通。
  */
 export default function MenuPage() {
   return (
@@ -73,32 +76,48 @@ export default function MenuPage() {
             <div className="heading">
               <div className="eyebrow">CONSULTING</div>
               <h2>コンサルティングプラン</h2>
-              <p>取り組み方に合わせて、3つのプランからお選びください。</p>
+              <p>取り組み方に合わせて、4つのプランからお選びください。</p>
             </div>
 
-            <div className="grid">
-              {CONSULT_PLANS.map((plan) => (
-                <article className={`card${plan.featured ? ' featured' : ''}`} key={plan.name}>
-                  <span className="tag">{plan.tagline}</span>
-                  <h3>{plan.name}</h3>
-                  <div className="price">
-                    {yen(plan.price)} <small>税込</small>
-                  </div>
-                  <div className="sub">{plan.sub}</div>
-                  <ul>
-                    {plan.features.map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                  <a
-                    className="btn"
-                    href={plan.price < 200000 ? '/consult' : '#calc'}
-                    {...(plan.price < 200000 ? {} : { 'data-plan-price': plan.price })}
+            <div className="grid four" id="consultCards">
+              {CONSULT_PLANS.map((plan) => {
+                const isEnterprise = Boolean(plan.enterprise);
+                const isSpot = plan.price !== null && plan.price < 200000;
+                return (
+                  <article
+                    className={`card${plan.featured ? ' featured' : ''}${isEnterprise ? ' enterprise' : ''}`}
+                    key={plan.name}
                   >
-                    {plan.price < 200000 ? '相談する' : 'このプランで試算'}
-                  </a>
-                </article>
-              ))}
+                    <span className="tag">{plan.tagline}</span>
+                    <h3>{plan.name}</h3>
+                    <div className="price">
+                      {plan.price === null ? (
+                        '個別見積'
+                      ) : (
+                        <>
+                          {yen(plan.price)} <small>税込</small>
+                        </>
+                      )}
+                    </div>
+                    <div className="sub">{plan.sub}</div>
+                    <ul>
+                      {plan.features.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                    {plan.creditNote ? <p className="credit">{plan.creditNote}</p> : null}
+                    {isSpot || isEnterprise ? (
+                      <a className="btn" href="/consult">
+                        {isEnterprise ? '個別見積を相談する' : '相談する'}
+                      </a>
+                    ) : (
+                      <a className="btn" href="#calc" data-plan-price={plan.price ?? undefined}>
+                        このプランで試算
+                      </a>
+                    )}
+                  </article>
+                );
+              })}
             </div>
 
             <div className="tablewrap">
@@ -123,9 +142,7 @@ export default function MenuPage() {
               </table>
             </div>
 
-            <p className="note">
-              掲載のみの利用も相談可能です。掲載のみの料金は個別にご確認ください。セルフ・フルプランの掲載・決済費用は支援総額の20％です。
-            </p>
+            <p className="note">{COMPARISON_NOTE}</p>
           </div>
         </section>
 
