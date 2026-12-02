@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import '@/styles/site-header.css';
 import { nextInfoSessionLabel } from '@/lib/info-sessions';
 
-interface NavItem { href: string; label: string; frame?: 'red' }
+interface NavItem { href: string; label: string; frame?: 'red'; wideOnly?: boolean }
 
 /**
  * ナビの並び（2026-12-01 t iku指示で再構成）。
@@ -13,6 +13,8 @@ interface NavItem { href: string; label: string; frame?: 'red' }
  */
 const NAV_ITEMS: NavItem[] = [
   { href: '/ai-tool', label: 'AIツール', frame: 'red' },
+  // 2026-12-02 t iku指示: 料金・サポートプラン（/menu）をヘッダーにも出す
+  { href: '/menu', label: '料金メニュー', wideOnly: true },
   { href: '/partner-session-announce', label: 'パートナーシップ' },
   { href: '/partners', label: 'パートナー登録' },
   { href: '/supporters', label: 'サポーター登録' },
@@ -109,6 +111,7 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
                 className={[
                   current === item.href ? 'is-current' : '',
                   item.frame === 'red' ? 'is-frame-red' : '',
+                  item.wideOnly ? 'is-wide-only' : '',
                 ].filter(Boolean).join(' ') || undefined}
               >
                 {item.label}
@@ -185,6 +188,7 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
                 className={[
                   current === item.href ? 'is-current' : '',
                   item.frame === 'red' ? 'is-frame-red' : '',
+                  item.wideOnly ? 'is-wide-only' : '',
                 ].filter(Boolean).join(' ') || undefined}
                 onClick={() => setOpen(false)}
               >

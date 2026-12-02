@@ -16,7 +16,7 @@
 .site-header-logo-link { flex-shrink: 0; display: block; }
 .site-header-logo { height: 40px; width: auto; display: block; }
 
-.site-header-nav { display: flex; gap: 16px; align-items: center; flex-wrap: nowrap; }
+.site-header-nav { display: flex; gap: 12px; align-items: center; flex-wrap: nowrap; }
 .site-header-nav a { font-size: 13px; font-weight: 500; color: var(--kamo-dark); transition: color 0.2s; white-space: nowrap; }
 .site-header-nav a:hover { color: var(--kamo-red); }
 .site-header-nav a.is-current { color: var(--kamo-red); font-weight: 700; }
@@ -207,13 +207,19 @@
 }
 
 /* 1024px前後でナビがはみ出さないよう、狭いPC幅では間隔と文字を詰める
-   （2026-11-02 掲載説明会バナー追加に伴う調整） */
-@media (min-width: 769px) and (max-width: 1279px) {
+   （2026-11-02 掲載説明会バナー追加に伴う調整／2026-12-02 料金メニュー追加で
+   1399pxまでに拡大し、1100px以下はさらに詰める） */
+@media (min-width: 769px) and (max-width: 1399px) {
   .site-header-nav { gap: 10px; }
   .site-header-nav a { font-size: 12px; }
   .site-header-nav a.is-banner { padding: 6px 10px; }
   .site-header-cta, .site-header-cta-apply, .site-header-cta-secondary { padding-left: 10px; padding-right: 10px; }
   .site-header-inner { gap: 10px; }
+}
+/* 1100px以下は横幅が足りず、料金メニューを出すと右端が切れる。
+   ヘッダーからは外し、フッターのリンク（全ページ）で辿れるようにしておく。 */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .site-header-nav a.is-wide-only { display: none; }
 }
 
 /* ===== 2026-12-01 t iku指示: 「成功事例を見る」を白抜きで目立たせる =====
