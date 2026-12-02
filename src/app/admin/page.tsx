@@ -1223,11 +1223,19 @@ function AIGenerationsPanel() {
             <div>
               <h2 style={{ fontSize: 20, margin: '0 0 4px' }}>{detail.title}</h2>
               <p style={{ color: '#666', fontSize: 14, margin: '0 0 4px' }}>{detail.subtitle}</p>
-              <p style={{ color: '#999', fontSize: 13, margin: '0 0 16px' }}>
-                送信日時: {formatJst(detail.created_at)} ／ 起案者: {detail.creator_name || '—'}
-                {detail.organization ? `（${detail.organization}）` : ''}
-                {detail.goal_amount ? ` ／ 目標金額: ¥${Number(detail.goal_amount).toLocaleString()}` : ''}
-              </p>
+              <div style={{ marginBottom: 16 }}>
+                <p style={{ color: '#999', fontSize: 13, margin: '0 0 4px' }}>
+                  送信日時: {formatJst(detail.created_at)} ／ 起案者: {detail.creator_name || '—'}
+                  {detail.organization ? `（${detail.organization}）` : ''}
+                  {detail.goal_amount ? ` ／ 目標金額: ¥${Number(detail.goal_amount).toLocaleString()}` : ''}
+                  {` ／ フォロー: ${detail.followup_sent_at ? formatJst(detail.followup_sent_at) : '未送信'}`}
+                </p>
+                {detail.followup_error && (
+                  <p style={{ color: '#C0392B', fontSize: 12, margin: 0 }}>
+                    フォロー送信の直近の失敗: {detail.followup_error}
+                  </p>
+                )}
+              </div>
               {detail.bank_account && (
                 <div style={{
                   background: '#FFF8E1', border: '1px solid #E6D9A8', borderRadius: 8,
@@ -1426,6 +1434,10 @@ interface AIGenerationDetail extends AIGenerationRow {
   contact_phone?: string | null;
   /** 起案者住所（2026-09-25 追加）。過去データには無いので null 許容 */
   contact_address?: string | null;
+  /** 提出後のフォロー（リマインド）メール送信日時（2026-12-02 追加）。未送信は null */
+  followup_sent_at?: string | null;
+  /** フォローメールの直近の失敗理由（成功時 null） */
+  followup_error?: string | null;
 }
 
 /** UTC の ISO 文字列を日本時間の表記に変換する */

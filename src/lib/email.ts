@@ -973,6 +973,87 @@ export async function sendAiGenerationNotifyEmail(
   }
 }
 
+/**
+ * AIシート提出後のフォロー（リマインド）メール — 2026-12-02 t iku依頼。
+ *
+ * 位置づけ:
+ *  - **AIツール（/ai-tool）でシートを送信した本人**に送る。事務局宛の生成通知
+ *    （sendAiGenerationNotifyEmail）とは別物。
+ *  - すぐには送らず、提出から3日後の朝（JST 9:00 のcron）に1通だけ送る。
+ *    提出直後は本人がまだ内容を読み返していないため、少し置いてから
+ *    「書いてみて迷いが出たところは？」と聞く（t iku方針 2026-12-02）。
+ *  - 文面は t iku が初谷さん向けに書いた返信パターンを、単独メール用に
+ *    整えたもの。**実施時期の話はしない**（プレッシャーをかけない）。
+ *  - 事務局が既に診断予約を受けている相手には送らない（cron側で除外）。
+ */
+export const AI_SHEET_FOLLOWUP_SUBJECT =
+  '【KAMOファンディング】AIシートのご提出ありがとうございました';
+
+export function aiSheetFollowUpHtml(params: {
+  /** 起案者名（ヒアリングの入力値）。空なら「ご担当者」 */
+  name?: string;
+  /** 生成された案件名。あれば1行だけ添える */
+  title?: string;
+}): string {
+  const rawName = (params.name || '').trim();
+  const safeName = escapeHtml(rawName || 'ご担当者');
+  const rawTitle = (params.title || '').trim();
+  const titleLine = rawTitle
+    ? `<p>「${escapeHtml(rawTitle)}」の内容を、事務局で確認しております。</p>`
+    : '';
+  return `
+    <div style="font-family: 'Noto Sans JP', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="background: #E60012; color: #fff; padding: 20px; border-radius: 8px 8px 0 0;">
+        <h1 style="margin: 0; font-size: 22px;">KAMOファンディング</h1>
+        <p style="margin: 6px 0 0; font-size: 13px;">AIクラファンページ作成ツール</p>
+      </div>
+      <div style="background: #f9f9f9; padding: 24px; border: 1px solid #eee; border-radius: 0 0 8px 8px;">
+        <p>${safeName}様</p>
+        <p>KAMOファンディング事務局です。<br />
+        先日は、AIクラファンページのシートをご提出いただきありがとうございました。</p>
+        ${titleLine}
+
+        <div style="margin: 20px 0; padding: 16px; background: #FFF5F5; border: 1px solid #FFD6D6; border-radius: 8px;">
+          <p style="margin: 0 0 8px; font-weight: 700; color: #E60012;">1点だけ伺わせてください。</p>
+          <p style="margin: 0; font-size: 16px; font-weight: 700;">
+            シートを書いてみて、逆に迷いが出たところはありましたか？
+          </p>
+        </div>
+
+        <p>もしよろしければ、ご提出いただいた内容をもとに、いま一番整理したい点と、
+        次に何を確かめると前に進めそうかを、15分ほどオンラインで一緒に整理しませんか。<br />
+        クラファンの実施時期は、そのあとで考えていただければ大丈夫です。</p>
+
+        <p>ご都合のよい日時を2つ3つ、このメールに返信で教えてください。</p>
+
+        <p style="margin-top: 20px;">KAMOファンディング事務局</p>
+
+        <p style="margin-top: 20px; font-size: 12px; color: #999;">
+          KAMO FUNDING — 共犯者を集め、夢を叶える場所<br />
+          ${SITE_ORIGIN}/
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * AIシート提出者へのフォロー（リマインド）メールを送る。
+ * 例外は投げず、成否を返すだけ（cronを止めない）。
+ */
+export async function sendAiSheetFollowUpEmail(
+  email: string,
+  params: { name?: string; title?: string }
+): Promise<EmailResult> {
+  try {
+    return await sendEmail(email, AI_SHEET_FOLLOWUP_SUBJECT, aiSheetFollowUpHtml(params));
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    console.error('AIシートのフォロー（リマインド）メール送信に失敗:', error);
+    return { success: false, error };
+  }
+}
+
 /** 掲載申込書（Web申込）の事務局への通知先 */
 export const LISTING_APPLICATION_NOTIFY_EMAIL = 'info@local-creation.com';
 
