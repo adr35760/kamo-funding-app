@@ -979,15 +979,18 @@ export async function sendAiGenerationNotifyEmail(
  * 位置づけ:
  *  - **AIツール（/ai-tool）でシートを送信した本人**に送る。事務局宛の生成通知
  *    （sendAiGenerationNotifyEmail）とは別物。
- *  - すぐには送らず、提出から3日後の朝（JST 9:00 のcron）に1通だけ送る。
- *    提出直後は本人がまだ内容を読み返していないため、少し置いてから
- *    「書いてみて迷いが出たところは？」と聞く（t iku方針 2026-12-02）。
- *  - 文面は t iku が初谷さん向けに書いた返信パターンを、単独メール用に
- *    整えたもの。**実施時期の話はしない**（プレッシャーをかけない）。
- *  - 事務局が既に診断予約を受けている相手には送らない（cron側で除外）。
+ *  - 提出から1日後に「承認待ち」を作り、**管理画面で生島さん（事務局）が承認してから**
+ *    送る（t iku指示 2026-12-02）。このファイルは本文の組み立てと送信だけを持つ。
+ *  - 文面は t iku が初谷さん向けに書いた返信パターンを、単独メール用に整えたもの。
+ *    30分の整理面談に招く。実施時期の話はしない（プレッシャーをかけない）。
+ *  - 予約リンクは今ある無料診断のカレンダー（CONSULT_CALENDAR_URL）を使う。
+ *    30分専用のリンクができたら、この1箇所を差し替える。
  */
 export const AI_SHEET_FOLLOWUP_SUBJECT =
   '【KAMOファンディング】AIシートのご提出ありがとうございました';
+
+/** フォロー文面の予約リンク（30分面談用の専用リンクができたらここを差し替える） */
+export const AI_FOLLOWUP_BOOKING_URL = CONSULT_CALENDAR_URL;
 
 export function aiSheetFollowUpHtml(params: {
   /** 起案者名（ヒアリングの入力値）。空なら「ご担当者」 */
@@ -1016,15 +1019,22 @@ export function aiSheetFollowUpHtml(params: {
         <div style="margin: 20px 0; padding: 16px; background: #FFF5F5; border: 1px solid #FFD6D6; border-radius: 8px;">
           <p style="margin: 0 0 8px; font-weight: 700; color: #E60012;">1点だけ伺わせてください。</p>
           <p style="margin: 0; font-size: 16px; font-weight: 700;">
-            シートを書いてみて、逆に迷いが出たところはありましたか？
+            シートを書いてみて、迷いが出たところや、ご不安なところはありましたか？
           </p>
         </div>
 
-        <p>もしよろしければ、ご提出いただいた内容をもとに、いま一番整理したい点と、
-        次に何を確かめると前に進めそうかを、15分ほどオンラインで一緒に整理しませんか。<br />
-        クラファンの実施時期は、そのあとで考えていただければ大丈夫です。</p>
+        <p>もしございましたら、ご提出いただいた内容をもとに、いま一番整理したい点と、
+        前に進めるために何を確認していくかを、30分ほどオンラインで一緒に整理しませんか。</p>
 
-        <p>ご都合のよい日時を2つ3つ、このメールに返信で教えてください。</p>
+        <p style="margin: 20px 0;">
+          <a href="${AI_FOLLOWUP_BOOKING_URL}" style="display: inline-block; background: #E60012; color: #fff; padding: 12px 22px; border-radius: 6px; font-weight: 700; text-decoration: none;">面談の日時を選ぶ →</a>
+        </p>
+        <p style="margin: 0 0 8px; word-break: break-all; font-size: 12px; color: #666;">
+          ボタンが開かない場合は、こちらのURLをブラウザに貼り付けてください：<br />
+          <a href="${AI_FOLLOWUP_BOOKING_URL}" style="color: #1A73E8;">${AI_FOLLOWUP_BOOKING_URL}</a>
+        </p>
+
+        <p>クラファンの実施時期などは、後ほど考えていただければ大丈夫です。</p>
 
         <p style="margin-top: 20px;">KAMOファンディング事務局</p>
 
@@ -1050,6 +1060,87 @@ export async function sendAiSheetFollowUpEmail(
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     console.error('AIシートのフォロー（リマインド）メール送信に失敗:', error);
+    return { success: false, error };
+  }
+}
+
+/**
+ * フォロー送信の **承認依頼** を事務局（生島さん）へ送る。
+ * t iku指示 2026-12-02「送信する前に必ず生島まで確認」。
+ * 宛先は事務局の共有アドレス。個別の宛先が決まったらここを差し替える。
+ */
+export const AI_FOLLOWUP_APPROVER_EMAIL = 'info@local-creation.com';
+
+export interface AiFollowupApprovalItem {
+  name?: string | null;
+  title?: string | null;
+  email: string;
+  submittedAt: string;
+}
+
+export function aiFollowupApprovalSubject(count: number): string {
+  return `【要確認】AIシートのフォロー送信 ${count}件（管理画面で承認してください）`;
+}
+
+export function aiFollowupApprovalHtml(items: AiFollowupApprovalItem[]): string {
+  const rows = items
+    .map(
+      (it, i) => `<tr>
+        <td style="padding:8px 10px;border-bottom:1px solid #eee;">${i + 1}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #eee;">${escapeHtml(it.name || '—')}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #eee;">${escapeHtml(it.title || '—')}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #eee;word-break:break-all;">${escapeHtml(it.email)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #eee;white-space:nowrap;">${escapeHtml(it.submittedAt)}</td>
+      </tr>`
+    )
+    .join('');
+  return `
+    <div style="font-family: 'Noto Sans JP', sans-serif; max-width: 680px; margin: 0 auto; padding: 20px;">
+      <div style="background:#E60012;color:#fff;padding:16px 20px;border-radius:8px 8px 0 0;">
+        <h1 style="margin:0;font-size:18px;">AIシートのフォロー送信 — 承認待ち ${items.length}件</h1>
+      </div>
+      <div style="border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px;padding:20px;font-size:14px;">
+        <p style="margin:0 0 12px;">AIシートをご提出いただいた方へのフォローメールが、送信待ちになっています。<br />
+        <strong>送信する前に、内容と宛先をご確認ください。</strong>（自動では送られません）</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#f7f7f7;text-align:left;">
+              <th style="padding:8px 10px;">#</th>
+              <th style="padding:8px 10px;">起案者</th>
+              <th style="padding:8px 10px;">案件名</th>
+              <th style="padding:8px 10px;">宛先</th>
+              <th style="padding:8px 10px;">提出日時</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p style="margin:20px 0 8px;">
+          <a href="${SITE_ORIGIN}/admin" style="display:inline-block;background:#E60012;color:#fff;padding:12px 22px;border-radius:6px;font-weight:700;text-decoration:none;">管理画面で確認・承認する →</a>
+        </p>
+        <p style="margin:0 0 8px;word-break:break-all;font-size:12px;color:#666;">
+          ${SITE_ORIGIN}/admin<br />
+          「AI生成結果」タブの上に承認待ちの一覧が出ます。承認すると1通ずつ送信されます。
+        </p>
+        <p style="margin:12px 0 0;font-size:12px;color:#666;">
+          ※ このメールはフォロー送信の対象が新しく出た日だけ届きます（毎日ではありません）。
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+export async function sendAiFollowupApprovalRequestEmail(
+  items: AiFollowupApprovalItem[]
+): Promise<EmailResult> {
+  try {
+    return await sendEmail(
+      AI_FOLLOWUP_APPROVER_EMAIL,
+      aiFollowupApprovalSubject(items.length),
+      aiFollowupApprovalHtml(items)
+    );
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    console.error('フォロー承認依頼メールの送信に失敗:', error);
     return { success: false, error };
   }
 }

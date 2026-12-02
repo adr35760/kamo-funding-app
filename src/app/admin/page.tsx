@@ -1127,21 +1127,30 @@ function AIGenerationsPanel() {
   const [copied, setCopied] = useState(false);
   // 削除処理中の行id（ボタンの二度押し防止）
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  // フォロー承認の処理中id（二度押し防止）と結果メッセージ
+  const [followupBusy, setFollowupBusy] = useState<string | null>(null);
+  const [followupMsg, setFollowupMsg] = useState('');
+  const [pendingFollowups, setPendingFollowups] = useState<AiFollowupPending[]>([]);
+  const [followupPreview, setFollowupPreview] = useState<{ subject: string; html: string } | null>(null);
+
+  const loadRows = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/ai-generations');
+      const data = await res.json();
+      setRows(data.generations ?? []);
+      if (data.needsMigration) setNotice(data.error || '保存先テーブルが未作成です');
+      else if (data.followupColumnMissing) setNotice('フォロー機能のSQL（migration-ai-sheet-followup-2026-12-02.sql）が未実行です');
+      else setNotice('');
+    } catch {
+      setNotice('取得に失敗しました');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        const res = await fetch('/api/admin/ai-generations');
-        const data = await res.json();
-        setRows(data.generations ?? []);
-        if (data.needsMigration) setNotice(data.error || '保存先テーブルが未作成です');
-      } catch {
-        setNotice('取得に失敗しました');
-      } finally {
-        setLoading(false);
-      }
-    })();
+    void loadRows();
   }, []);
 
   const openDetail = async (id: string) => {
@@ -1189,6 +1198,58 @@ function AIGenerationsPanel() {
     }
   };
 
+  /**
+   * フォロー（リマインド）の承認・見送り。
+   * 🔴 2026-12-02 t iku指示: 自動送信はせず、ここで内容と宛先を確認してから送る。
+   */
+  const handleFollowup = async (row: AiFollowupPending, action: 'approve' | 'skip') => {
+    if (action === 'approve') {
+      const ok = window.confirm(
+        `この宛先にフォロー（リマインド）メールを送信しますか？\n\n` +
+        `宛先: ${row.contact_email || '（メールなし）'}\n` +
+        `案件名: ${row.title || '（案件名なし）'}\n\n` +
+        `送信後は取り消せません。`
+      );
+      if (!ok) return;
+    }
+    setFollowupBusy(row.id);
+    setFollowupMsg('');
+    try {
+      const res = await fetch('/api/admin/ai-followups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: row.id, action }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert(data.error || '処理に失敗しました');
+        if (data.needsMigration) setNotice('フォロー機能のSQLが未実行です');
+        return;
+      }
+      setFollowupMsg(action === 'approve' ? '送信しました' : '見送りにしました');
+      await loadRows();
+    } catch {
+      alert('通信エラーが発生しました');
+    } finally {
+      setFollowupBusy(null);
+    }
+  };
+
+  /** 承認前に送信文面を確認する */
+  const openFollowupPreview = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/ai-followups?id=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert(data.error || '文面の取得に失敗しました');
+        return;
+      }
+      setFollowupPreview({ subject: data.subject, html: data.html });
+    } catch {
+      alert('通信エラーが発生しました');
+    }
+  };
+
   const copyDetailJSON = async () => {
     if (!detail) return;
     await navigator.clipboard.writeText(JSON.stringify(detail.page, null, 2));
@@ -1206,6 +1267,83 @@ function AIGenerationsPanel() {
           padding: 16, marginBottom: 16, fontSize: 13,
         }}>
           ⚠️ {notice}
+        </div>
+      )}
+
+      {!detail && pendingFollowups.length > 0 && (
+        <div style={{
+          background: '#FFF8E1', border: '1px solid #E6D9A8', borderRadius: 8,
+          padding: 16, marginBottom: 16,
+        }}>
+          <div style={{ fontWeight: 'bold', fontSize: 15, marginBottom: 4 }}>
+            フォロー送信の承認待ち {pendingFollowups.length}件
+          </div>
+          <p style={{ fontSize: 12, color: '#8A6D1F', margin: '0 0 12px' }}>
+            自動では送信されません。宛先を確認し、承認すると1通ずつ送信します（見送る場合は送りません）。
+          </p>
+          {followupMsg && (
+            <p style={{ color: '#27AE60', fontWeight: 'bold', fontSize: 13, margin: '0 0 8px' }}>{followupMsg}</p>
+          )}
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, background: '#fff' }}>
+              <thead style={{ background: '#FFFDF0', textAlign: 'left' }}>
+                <tr>
+                  <Th>提出日時</Th>
+                  <Th>起案者</Th>
+                  <Th>案件名</Th>
+                  <Th>宛先</Th>
+                  <Th>操作</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingFollowups.map(r => (
+                  <tr key={r.id} style={{ borderTop: '1px solid #eee' }}>
+                    <Td>{formatJst(r.created_at)}</Td>
+                    <Td>{r.creator_name || '—'}</Td>
+                    <Td>{r.title || '—'}</Td>
+                    <Td>{r.contact_email || '—'}</Td>
+                    <Td>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <button
+                          onClick={() => openFollowupPreview(r.id)}
+                          style={{
+                            padding: '6px 12px', borderRadius: 6, border: '1px solid #E6D9A8',
+                            background: '#fff', color: '#8A6D1F', fontSize: 12, cursor: 'pointer',
+                          }}
+                        >
+                          文面を見る
+                        </button>
+                        <button
+                          onClick={() => handleFollowup(r, 'approve')}
+                          disabled={followupBusy === r.id}
+                          style={{
+                            padding: '6px 12px', borderRadius: 6, border: 'none',
+                            background: '#E60012', color: '#fff', fontSize: 12,
+                            cursor: followupBusy === r.id ? 'default' : 'pointer',
+                            opacity: followupBusy === r.id ? 0.6 : 1,
+                          }}
+                        >
+                          承認して送信
+                        </button>
+                        <button
+                          onClick={() => handleFollowup(r, 'skip')}
+                          disabled={followupBusy === r.id}
+                          style={{
+                            padding: '6px 12px', borderRadius: 6, border: '1px solid #ddd',
+                            background: '#fff', color: '#666', fontSize: 12,
+                            cursor: followupBusy === r.id ? 'default' : 'pointer',
+                            opacity: followupBusy === r.id ? 0.6 : 1,
+                          }}
+                        >
+                          見送る
+                        </button>
+                      </div>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -1228,7 +1366,15 @@ function AIGenerationsPanel() {
                   送信日時: {formatJst(detail.created_at)} ／ 起案者: {detail.creator_name || '—'}
                   {detail.organization ? `（${detail.organization}）` : ''}
                   {detail.goal_amount ? ` ／ 目標金額: ¥${Number(detail.goal_amount).toLocaleString()}` : ''}
-                  {` ／ フォロー: ${detail.followup_sent_at ? formatJst(detail.followup_sent_at) : '未送信'}`}
+                  {` ／ フォロー: ${
+                    detail.followup_status === 'pending'
+                      ? '承認待ち'
+                      : detail.followup_status === 'skipped'
+                        ? '見送り'
+                        : detail.followup_sent_at
+                          ? `送信済み ${formatJst(detail.followup_sent_at)}`
+                          : '未処理'
+                  }`}
                 </p>
                 {detail.followup_error && (
                   <p style={{ color: '#C0392B', fontSize: 12, margin: 0 }}>
@@ -1399,6 +1545,41 @@ function AIGenerationsPanel() {
           </table>
         </div>
       )}
+
+      {followupPreview && (
+        <div
+          onClick={() => setFollowupPreview(null)}
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000,
+            padding: 20, overflow: 'auto',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: 720, margin: '40px auto', background: '#fff', borderRadius: 8,
+              padding: 20, boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+              <div>
+                <div style={{ fontSize: 12, color: '#999' }}>送信するメール</div>
+                <div style={{ fontWeight: 'bold', fontSize: 15 }}>{followupPreview.subject}</div>
+              </div>
+              <button
+                onClick={() => setFollowupPreview(null)}
+                style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #ddd', background: '#fff', cursor: 'pointer' }}
+              >
+                閉じる
+              </button>
+            </div>
+            <div
+              style={{ marginTop: 12, border: '1px solid #eee', borderRadius: 6, maxHeight: '65vh', overflow: 'auto', background: '#fff' }}
+              dangerouslySetInnerHTML={{ __html: followupPreview.html }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1414,6 +1595,19 @@ interface AIGenerationRow {
   created_at: string;
   /** 一覧では口座は「銀行名 ****下4桁」のマスク文字列のみ受け取る */
   bank_masked?: string | null;
+  /** 提出後フォローの状態（2026-12-02）。NULL=未処理 / pending / sent / skipped */
+  followup_status?: string | null;
+  followup_pending_at?: string | null;
+}
+
+/** フォロー承認待ちの1件（/api/admin/ai-followups） */
+interface AiFollowupPending {
+  id: string;
+  title: string | null;
+  creator_name: string | null;
+  contact_email: string | null;
+  created_at: string;
+  followup_pending_at: string | null;
 }
 
 interface BankAccount {

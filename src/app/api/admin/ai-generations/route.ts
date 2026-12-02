@@ -30,25 +30,41 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ generation: data });
     }
 
-    const { data, error } = await supabase
-      .from('ai_generations')
-      // 一覧では口座は下4桁マスクに使う分だけ取得する
-      .select('id, title, subtitle, creator_name, organization, goal_amount, generation_mode, created_at, bank_account')
-      .order('created_at', { ascending: false })
-      .limit(200);
-    if (error) {
-      // bank_account 列が未追加でも一覧は出す（口座なしで再取得）
-      if (isMissingBankColumn(error)) {
-        const retry = await supabase
-          .from('ai_generations')
-          .select('id, title, subtitle, creator_name, organization, goal_amount, generation_mode, created_at')
-          .order('created_at', { ascending: false })
-          .limit(200);
-        if (retry.error) return handleError(retry.error);
-        return NextResponse.json({ generations: retry.data ?? [], bankColumnMissing: true });
-      }
-      return handleError(error);
+    // 一覧の列。未追加の列（マイグレーション未実行）があっても一覧は出す。
+    const BASE_COLUMNS =
+      'id, title, subtitle, creator_name, organization, goal_amount, generation_mode, created_at';
+    const selectList = (columns: string) =>
+      supabase
+        .from('ai_generations')
+        .select(columns)
+        .order('created_at', { ascending: false })
+        .limit(200);
+
+    let bankColumnMissing = false;
+    let followupColumnMissing = false;
+
+    type ListResult = {
+      data: Record<string, unknown>[] | null;
+      error: { code?: string; message?: string } | null;
+    };
+    let result = (await selectList(
+      `${BASE_COLUMNS}, bank_account, followup_status, followup_pending_at`
+    )) as unknown as ListResult;
+    if (result.error && isMissingColumn(result.error, 'bank_account')) {
+      bankColumnMissing = true;
+      result = (await selectList(
+        `${BASE_COLUMNS}, followup_status, followup_pending_at`
+      )) as unknown as ListResult;
     }
+    if (result.error && isMissingColumn(result.error, 'followup_status')) {
+      followupColumnMissing = true;
+      result = (await selectList(
+        bankColumnMissing ? BASE_COLUMNS : `${BASE_COLUMNS}, bank_account`
+      )) as unknown as ListResult;
+    }
+    if (result.error) return handleError(result.error);
+    const data = result.data;
+
     // 一覧に口座の全体は返さない（銀行名＋下4桁のみ）
     const generations = (data ?? []).map((row) => {
       const { bank_account: bank, ...rest } = row as Record<string, unknown> & {
@@ -61,7 +77,11 @@ export async function GET(request: NextRequest) {
           : null,
       };
     });
-    return NextResponse.json({ generations });
+    return NextResponse.json({
+      generations,
+      ...(bankColumnMissing ? { bankColumnMissing: true } : {}),
+      ...(followupColumnMissing ? { followupColumnMissing: true } : {}),
+    });
   } catch (err) {
     console.error('API /admin/ai-generations error:', err);
     return NextResponse.json({ error: '取得に失敗しました' }, { status: 500 });
@@ -122,13 +142,13 @@ export async function DELETE(request: NextRequest) {
   }
 }
 
-/** bank_account 列が未追加（migration-ai-bank-account.sql 未実行）かを判定する */
-function isMissingBankColumn(error: { code?: string; message?: string }): boolean {
+/** 指定した列が未追加（マイグレーション未実行）かを判定する */
+function isMissingColumn(error: { code?: string; message?: string }, column: string): boolean {
   const msg = error.message || '';
   return (
-    error.code === 'PGRST204' ||
     error.code === '42703' ||
-    (/bank_account/.test(msg) && /column|could not find|does not exist/i.test(msg))
+    error.code === 'PGRST204' ||
+    (msg.includes(column) && /column|could not find|does not exist/i.test(msg))
   );
 }
 
