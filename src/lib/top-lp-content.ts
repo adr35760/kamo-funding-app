@@ -15,6 +15,7 @@
 
 import { CONSULT_URL, CONSULT_MINUTES } from './seminar-info-content';
 import { REWARD_CONFIG } from './reward-calc';
+import { SPOT_PLAN_PRICE } from './pricing-plans';
 import {
   SUPPORTED_PROJECTS_LABEL,
   TOTAL_RAISED_LABEL,
@@ -77,8 +78,8 @@ export const LP_HERO = {
     cta: '今すぐチェック',
     href: '/real-seminar',
   },
-  // 2026-11-22 t iku回答: 手数料は公開（20%に決済手数料5%を含む）。有償サポートは個別見積もり
-  note: `※診断は無料です。掲載手数料は${PLATFORM_FEE_SHORT}。有償サポートは個別にお見積もりします。`,
+  // 2026-11-22 t iku回答: 手数料は公開（20%に決済手数料5%を含む）。※有償サポートの表記は2026-12-03に料金メニュー基準へ変更
+  note: `※診断は無料です。掲載手数料は${PLATFORM_FEE_SHORT}。有償サポートは料金メニューのプランから選べます。`,
 } as const;
 
 // ===== Z1.5 3ステップ（クラファン→商品化→メンター支援） =====
@@ -293,7 +294,7 @@ export const LP_SECTION_LABELS = {
 /**
  * 🔴 掲載手数料・期間は src/lib/site-fees.ts の定数から組み立てる（直書き禁止）。
  *    手数料は利用規約 第4条と一致（総支援金額の20%・税別・その他の費用は無料）。
- *    有償サポートは「支援内容に応じて個別にお見積もり」。
+ *    有償サポートは料金メニュー（/menu）のプランから選ぶ（価格の正は pricing-plans.ts）。
  *    決済手数料5%は掲載手数料20%に含まれる（別途上乗せの書き方はしない）。
  */
 export const LP_SUPPORT = {
@@ -370,8 +371,10 @@ export const LP_SUPPORT = {
     },
     {
       label: '有償サポート',
-      value: '支援内容に応じて個別にお見積もり',
-      note: '必要な場合のみ。無理におすすめはしません。',
+      // 2026-12-03 t iku指示: 料金メニュー（/menu）で価格が決まったので「個別にお見積もり」を廃止
+      value: `料金メニューのプランから選択（${SPOT_PLAN_PRICE.toLocaleString('ja-JP')}円〜）`,
+      note: '必要な場合のみ。プランごとの料金と内容は料金メニューに掲載しています。',
+      href: '/menu',
     },
     {
       label: '無料診断・無料説明会',

@@ -244,7 +244,7 @@ export default function SeminarInfoClient({
               </TrackedLink>
             </div>
             <p className="hero-note">オンライン開催・診断無料</p>
-            <p className="hero-note">※掲載手数料は{PLATFORM_FEE_SHORT}。有償サポートは個別にお見積もりします。</p>
+            <p className="hero-note">※掲載手数料は{PLATFORM_FEE_SHORT}。有償サポートは料金メニューのプランから選べます。</p>
           </div>
         </div>
       </section>
@@ -275,7 +275,7 @@ export default function SeminarInfoClient({
             </TrackedLink>
           </div>
           <p className="learn-note">オンライン開催・診断無料</p>
-          <p className="learn-note">※掲載手数料は{PLATFORM_FEE_SHORT}。有償サポートは個別にお見積もりします。</p>
+          <p className="learn-note">※掲載手数料は{PLATFORM_FEE_SHORT}。有償サポートは料金メニューのプランから選べます。</p>
         </div>
       </section>
 

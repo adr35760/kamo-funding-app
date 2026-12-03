@@ -1866,6 +1866,26 @@
   line-height: 1.6;
   color: var(--cta-primary);
 }
+/* 2026-12-03 t iku指示: 料金メニューに価格がある項目は、その行から /menu へ飛べる */
+.tlp-support-fee-value.is-link {
+  display: inline;
+  color: var(--cta-primary) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(230, 0, 18, 0.45);
+  text-underline-offset: 4px;
+}
+.tlp-support-fee-value.is-link:hover {
+  color: #1c46b8 !important;
+}
+.tlp-support-fee-arrow {
+  margin-left: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.tlp-support-fee-value.is-link:hover .tlp-support-fee-arrow {
+  transform: translateX(3px);
+}
 .tlp-support-fee-note {
   display: block;
   margin-top: 2px;

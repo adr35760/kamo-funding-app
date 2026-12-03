@@ -401,15 +401,28 @@ export default function TopLandingPage() {
                 </a>
               </div>
               <dl className="tlp-support-fees">
-                {LP_SUPPORT.fees.map(fee => (
-                  <div className="tlp-support-fee" key={fee.label}>
-                    <dt>{fee.label}</dt>
-                    <dd>
-                      <span className="tlp-support-fee-value">{fee.value}</span>
-                      <span className="tlp-support-fee-note">{fee.note}</span>
-                    </dd>
-                  </div>
-                ))}
+                {LP_SUPPORT.fees.map(fee => {
+                  /* 2026-12-03 t iku指示: 料金メニューで価格が決まった項目は、その場から /menu へ飛べる */
+                  const href = 'href' in fee ? fee.href : undefined;
+                  return (
+                    <div className="tlp-support-fee" key={fee.label}>
+                      <dt>{fee.label}</dt>
+                      <dd>
+                        {href ? (
+                          <a className="tlp-support-fee-value is-link" href={href}>
+                            {fee.value}
+                            <span className="tlp-support-fee-arrow" aria-hidden="true">
+                              →
+                            </span>
+                          </a>
+                        ) : (
+                          <span className="tlp-support-fee-value">{fee.value}</span>
+                        )}
+                        <span className="tlp-support-fee-note">{fee.note}</span>
+                      </dd>
+                    </div>
+                  );
+                })}
               </dl>
 
               {/* 2026-11-22 t iku指示: 費用の下に交流会の告知を追記（黒×金） */}

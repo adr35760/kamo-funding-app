@@ -473,7 +473,7 @@ export default function LPClient({
                 参加費はかかりますか？
               </div>
               <div className="faq-answer"><div className="faq-answer-inner">
-                この掲載説明会は参加費無料です。事業資金づくり診断も無料です。有償サポートは必要な場合のみ、個別にお見積もりします。
+                この掲載説明会は参加費無料です。事業資金づくり診断も無料です。有償サポートは料金メニューのプランから選べます。
               </div></div>
             </div>
             <div className="faq-item">
