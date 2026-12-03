@@ -1731,6 +1731,41 @@
   line-height: 1.5;
   color: var(--text);
 }
+/* 2026-12-03 t iku指示: 費用の見出し横に料金メニューへの導線 */
+.tlp-support-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.tlp-support-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border: 1.5px solid rgba(36, 86, 214, 0.4);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cta-primary) !important;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.tlp-support-detail-link:hover {
+  background: #eef3ff;
+  border-color: var(--cta-primary);
+  transform: translateY(-1px);
+}
+.tlp-support-detail-arrow {
+  transition: transform 0.2s ease;
+}
+.tlp-support-detail-link:hover .tlp-support-detail-arrow {
+  transform: translateX(3px);
+}
 .tlp-support-services {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

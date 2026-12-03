@@ -389,8 +389,17 @@ export default function TopLandingPage() {
               <p className="tlp-support-note">{LP_SUPPORT.flowNote}</p>
             </div>
 
-            <div className="tlp-support-block">
-              <h3 className="tlp-support-title">{LP_SUPPORT.feeHeading}</h3>
+            <div className="tlp-support-block" id="fee">
+              <div className="tlp-support-title-row">
+                <h3 className="tlp-support-title">{LP_SUPPORT.feeHeading}</h3>
+                {/* 2026-12-03 t iku指示: 費用の箇所から料金メニューへ */}
+                <a className="tlp-support-detail-link" href={LP_SUPPORT.feeLink.href}>
+                  {LP_SUPPORT.feeLink.label}
+                  <span className="tlp-support-detail-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </div>
               <dl className="tlp-support-fees">
                 {LP_SUPPORT.fees.map(fee => (
                   <div className="tlp-support-fee" key={fee.label}>

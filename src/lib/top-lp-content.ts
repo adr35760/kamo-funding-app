@@ -355,6 +355,8 @@ export const LP_SUPPORT = {
   ],
   flowNote: '※正式掲載には無料掲載説明会への参加が必要です。',
   feeHeading: '費用',
+  /** 2026-12-03 t iku指示: 費用の箇所から料金メニュー（/menu）へ飛べるようにする */
+  feeLink: { label: '料金メニューで詳しく見る', href: '/menu' },
   fees: [
     {
       label: '掲載手数料',
