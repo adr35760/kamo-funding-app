@@ -108,12 +108,17 @@ export default function MentorsSection() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span className="tlp-mentors-expo-text">
-            サポートメンターに一度に会える毎月のオンライン面談は
-            <br className="tlp-mentors-br" />
-            スタートアップEXPOに登録を
+          <span className="tlp-mentors-expo-media">
+            <img src="/lp/card4-expo.jpg" alt="スタートアップEXPO" width={344} height={192} loading="lazy" />
           </span>
-          <span className="tlp-mentors-expo-arrow" aria-hidden="true">→</span>
+          <span className="tlp-mentors-expo-body">
+            <span className="tlp-mentors-expo-text">
+              サポートメンターに一度に会える毎月のオンライン面談は
+              <br className="tlp-mentors-br" />
+              スタートアップEXPOに登録を
+            </span>
+            <span className="tlp-mentors-expo-arrow" aria-hidden="true">→</span>
+          </span>
         </a>
 
         {/* 2026-12-04 t iku指示: サポートメンター募集の導線（問い合わせへ） */}
