@@ -852,3 +852,60 @@
   .contact-mentors-filter { padding: 6px 11px; font-size: 10.5px; }
   .contact-mentor-option { padding: 11px 12px; }
 }
+
+/* ===== サポートメンター募集（2026-12-04 t iku指示） ===== */
+.tlp-mentors-recruit {
+  margin: 44px auto 0;
+  max-width: 760px;
+  padding: 26px 28px 28px;
+  text-align: center;
+  border: 2px solid var(--mentor-gold-light);
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(232, 179, 58, 0.16) 0%, rgba(7, 21, 40, 0.9) 45%, rgba(7, 21, 40, 0.86) 100%);
+  box-shadow: 0 0 0 4px rgba(232, 179, 58, 0.12);
+}
+.tlp-mentors-recruit-label {
+  margin: 0;
+  color: var(--mentor-gold-light);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+.tlp-mentors-recruit-title {
+  margin: 8px 0 0;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.tlp-mentors-recruit-lead {
+  margin: 6px 0 0;
+  color: var(--mentor-gold-light);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tlp-mentors-recruit-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 13px 30px;
+  border-radius: 3px;
+  background: #e60012;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 12px 24px -14px rgba(230, 0, 18, 0.9);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.tlp-mentors-recruit-cta:hover {
+  background: #c20010;
+  transform: translateY(-1px);
+}
+.tlp-mentors-recruit-arrow { font-size: 15px; }
+@media (max-width: 767px) {
+  .tlp-mentors-recruit { padding: 22px 18px 24px; }
+  .tlp-mentors-recruit-title { font-size: 20px; }
+  .tlp-mentors-recruit-cta { width: 100%; justify-content: center; }
+}

@@ -51,7 +51,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: '弁護士',
     affiliation: '弁護士／かもめ総合法律事務所代表',
     profile: '契約書・知財・資金調達の法務を支援。リスクを先回りで整理します。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-01.jpg',
     area: '法務・許認可',
   },
   {
@@ -61,7 +61,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: '弁理士',
     affiliation: '弁理士／あおぞら特許事務所所長',
     profile: '商標・特許の出願から活用まで。商品名と技術を守る戦略を設計。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-02.jpg',
     area: '法務・許認可',
   },
   {
@@ -71,7 +71,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: '補助金・助成金',
     affiliation: '補助金活用アドバイザー／中小企業診断士',
     profile: '補助金・助成金の申請書づくりを伴走。採択後の実績報告まで支援します。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-03.jpg',
     area: '資金調達',
   },
   {
@@ -81,7 +81,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: '融資関連',
     affiliation: '融資コンサルタント／元地方銀行 融資担当',
     profile: '銀行・公庫への融資打診を支援。資金計画づくりも伴走します。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-04.jpg',
     area: '資金調達',
   },
   {
@@ -91,7 +91,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: 'LPデザイン',
     affiliation: 'Webデザイナー／LPディレクター',
     profile: '応援されるLPを、写真とコピーから設計します。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-05.jpg',
     area: '販売・集客',
   },
   {
@@ -101,7 +101,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: 'AI導入',
     affiliation: 'AI活用コンサルタント',
     profile: '企画づくりや業務の自動化にAIを活用。小さく試して定着させます。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-06.jpg',
     area: 'AI・デジタル',
   },
   {
@@ -111,7 +111,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: 'LINE構築',
     affiliation: 'LINE公式アカウント構築／ステップ配信認定',
     profile: 'LINEを支援者との関係づくりに。友だち追加から案内までの導線を構築。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-07.jpg',
     area: '販売・集客',
   },
   {
@@ -121,7 +121,7 @@ export const MAIN_MENTORS: Mentor[] = [
     title: 'WEB導線設計',
     affiliation: 'Webマーケター／導線設計',
     profile: '広告・SNS・LP・決済の導線を整理。離脱を減らす改善を提案します。',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-08.jpg',
     area: 'AI・デジタル',
   },
 ];
@@ -135,7 +135,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '司法書士',
     affiliation: '司法書士／会社設立支援',
     profile: '会社設立・登記を最短で',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-09.jpg',
     area: '法務・許認可',
   },
   {
@@ -145,7 +145,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '税理士',
     affiliation: '税理士／みなと税理士事務所',
     profile: 'クラファン収益の税務処理',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-10.jpg',
     area: '経営管理',
   },
   {
@@ -155,7 +155,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '中小企業診断士',
     affiliation: '中小企業診断士',
     profile: '事業計画の数字を固める',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-11.jpg',
     area: '経営管理',
   },
   {
@@ -165,7 +165,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '社会保険労務士',
     affiliation: '社会保険労務士',
     profile: '雇用・労務の不安を解消',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-12.jpg',
     area: '経営管理',
   },
   {
@@ -175,7 +175,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '公認会計士',
     affiliation: '公認会計士',
     profile: '資金繰り表の見える化',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-13.jpg',
     area: '資金調達',
   },
   {
@@ -185,7 +185,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '行政書士',
     affiliation: '行政書士',
     profile: '許認可申請をスムーズに',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-14.jpg',
     area: '法務・許認可',
   },
   {
@@ -195,7 +195,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: 'Web広告運用',
     affiliation: 'Web広告運用',
     profile: '少額予算で集客テスト',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-15.jpg',
     area: '販売・集客',
   },
   {
@@ -205,7 +205,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '写真・動画制作',
     affiliation: '写真・動画制作',
     profile: '想いが伝わる写真と動画',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-16.jpg',
     area: '販売・集客',
   },
   {
@@ -215,7 +215,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: 'プレスリリース・広報',
     affiliation: 'プレスリリース・広報',
     profile: 'メディア掲載を狙う発信',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-17.jpg',
     area: '販売・集客',
   },
   {
@@ -225,7 +225,7 @@ export const SUB_MENTORS: Mentor[] = [
     title: '商品開発・食品表示',
     affiliation: '商品開発・食品表示',
     profile: '商品化と食品表示の確認',
-    photo: PLACEHOLDER_PHOTO,
+    photo: '/mentors/dummy-18.jpg',
     area: '販売・集客',
   },
 ];

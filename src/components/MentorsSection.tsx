@@ -101,6 +101,17 @@ export default function MentorsSection() {
           </ul>
         </div>
 
+        {/* 2026-12-04 t iku指示: サポートメンター募集の導線（問い合わせへ） */}
+        <div className="tlp-mentors-recruit">
+          <p className="tlp-mentors-recruit-label">RECRUIT</p>
+          <p className="tlp-mentors-recruit-title">サポートメンター募集中</p>
+          <p className="tlp-mentors-recruit-lead">ご興味ある方はこちらに！</p>
+          <a className="tlp-mentors-recruit-cta" href="/contact?topic=mentor-recruit">
+            お問い合わせはこちら
+            <span className="tlp-mentors-recruit-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
         <div className="tlp-mentors-footer">
           <ol className="tlp-mentors-steps">
             <li className="tlp-mentors-step">
