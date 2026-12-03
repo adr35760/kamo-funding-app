@@ -1,0 +1,204 @@
+/* 読み取り専用の閲覧ページ（2026-12-04 t iku 指示）
+   PC幅とスマホ幅（390px）の両方で読めること。
+   画面幅 640px 以下では表を1件1カードの縦並びに切り替える。 */
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.head h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.head p {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.7;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f0f0f0;
+  color: #555;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.section {
+  margin-top: 32px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.sectionHead h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.count {
+  font-size: 13px;
+  color: #666;
+}
+
+.note {
+  font-size: 12px;
+  color: #777;
+  margin-bottom: 14px;
+}
+
+.notice {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.missing {
+  background: #fff8e1;
+  border: 1px solid #f0d68a;
+  color: #7a5b00;
+}
+
+.error {
+  background: #fdecea;
+  border: 1px solid #f5b5ae;
+  color: #8a1c12;
+}
+
+.empty {
+  padding: 24px 0;
+  font-size: 13px;
+  color: #888;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid #e5e5e5;
+  background: #fafafa;
+}
+
+.table td {
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  vertical-align: top;
+  border-bottom: 1px solid #f0f0f0;
+  overflow-wrap: anywhere;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.long {
+  min-width: 240px;
+  max-width: 420px;
+  white-space: pre-wrap;
+}
+
+.muted {
+  color: #999;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 20px 14px 48px;
+  }
+
+  .section {
+    padding: 16px 14px;
+  }
+
+  .tableWrap {
+    overflow-x: visible;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+
+  .table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .table td {
+    display: flex;
+    gap: 10px;
+    padding: 3px 0;
+    border-bottom: none;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    flex: 0 0 92px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #777;
+    line-height: 1.8;
+  }
+
+  .table td > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .long {
+    min-width: 0;
+    max-width: none;
+  }
+}

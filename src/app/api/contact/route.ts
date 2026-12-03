@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { sendContactConfirmationEmail, sendContactAdminNotification } from '@/lib/email';
-import { validateContact, type ContactInput } from '@/lib/contact-shared';
+import { validateContact, type ContactInput, type ContactValue } from '@/lib/contact-shared';
 
 /**
  * POST /api/contact
@@ -10,15 +11,56 @@ import { validateContact, type ContactInput } from '@/lib/contact-shared';
  * 🔴 設計方針（/api/consult と同じ）:
  *   1. **サーバー側でも必須検証する**。ブラウザの required は外せるので、
  *      クライアントの検証だけでは「必須」の意味が無い。
- *   2. **DBは用意しない**。問い合わせは件数が読めず、テーブル未作成のまま
- *      本番で受けられなくなるリスクを取りたくない。控えメール（申込者）＋
- *      社内アラート（info@）のメール2系統だけで完結させる。
+ *   2. **メールが主、DB保存はベストエフォート**（2026-12-04 追加）。
+ *      保存先（contact_inquiries）が未作成でもメールは必ず送る。保存失敗で
+ *      問い合わせを落とさない（エラーはログに残す）。
  *   3. 両方のメールが失敗した時だけエラーを返す（＝問い合わせが消えたことを
  *      黙って成功にしない）。
  */
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+
+interface SaveResult {
+  saved: boolean;
+  error?: string;
+}
+
+/**
+ * contact_inquiries への保存。**失敗しても例外を投げない**。
+ * テーブル未作成・環境変数未設定・接続障害のいずれも「保存できなかった」として扱い、
+ * 呼び出し側はメール送信へ進む（/api/consult-booking と同じ設計）。
+ */
+async function saveContactInquiry(
+  value: ContactValue,
+  meta: { userAgent: string; ip: string | null }
+): Promise<SaveResult> {
+  try {
+    const supabase = getSupabaseAdmin();
+    const { error } = await supabase.from('contact_inquiries').insert({
+      kind: value.kind,
+      name: value.name,
+      organization: value.organization || null,
+      email: value.email,
+      phone: value.phone || null,
+      message: value.message,
+      // メンター紹介依頼のときだけ、選択名を「、」区切りの1行にする
+      mentors: value.mentors.length > 0 ? value.mentors.join('、') : null,
+      user_agent: meta.userAgent.slice(0, 500),
+      ip: meta.ip,
+    });
+
+    if (error) {
+      console.error('[api/contact] DB保存に失敗（メール送信は継続）:', error.message);
+      return { saved: false, error: error.message };
+    }
+    return { saved: true };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error('[api/contact] DB保存に失敗（メール送信は継続）:', message);
+    return { saved: false, error: message };
+  }
+}
 
 export async function POST(request: NextRequest) {
   let body: Partial<ContactInput>;
@@ -38,7 +80,15 @@ export async function POST(request: NextRequest) {
   }
   const value = validated.value;
 
-  // 2) メール送信（控えメール＋社内アラート）
+  // 2) DB保存（ベストエフォート。失敗してもメール送信へ進む）
+  const userAgent = request.headers.get('user-agent') || '';
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    null;
+  await saveContactInquiry(value, { userAgent, ip });
+
+  // 3) メール送信（控えメール＋社内アラート）
   const receivedAt = new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' });
   const mailInput = {
     kind: value.kind,

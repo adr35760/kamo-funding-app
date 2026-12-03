@@ -14,6 +14,9 @@ const DEFAULT_GA_ID = 'G-DPL8W2ZH4X';
 
 export default function GoogleAnalytics() {
   useEffect(() => {
+    // パスワードなしの閲覧ページ（/lite-…）は個人情報を表示するため、
+    // 推測できないURLを含めて外部（GA4）に送らない。2026-12-04
+    if (window.location.pathname.startsWith('/lite-')) return;
     initAnalytics(process.env.NEXT_PUBLIC_GA_ID || DEFAULT_GA_ID);
   }, []);
   return null;

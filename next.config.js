@@ -57,6 +57,16 @@ const nextConfig = {
         ],
       },
       {
+        // パスワードなしの閲覧ページ（2026-12-04）。
+        // 個人情報を表示するので検索結果に出さず、キャッシュにも残さない。
+        // 🔴 robots.txt には書かない（書くと「推測できないパス」が公開される）
+        source: '/lite-2a2fbdd72682cb24a6239c113a8ed59f',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Cache-Control', value: 'no-store, max-age=0, must-revalidate' },
+        ],
+      },
+      {
         // APIの応答は一切キャッシュしない
         source: '/api/:path*',
         headers: [{ key: 'Cache-Control', value: 'no-store, max-age=0' }],

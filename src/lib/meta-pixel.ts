@@ -18,12 +18,13 @@ export const META_PIXEL_ID = '1153335503882062';
  * - /admin   管理画面（Basic認証）
  * - /work    社内の業務管理システム
  * - /ai-tool 自社ツール（社内利用）
+ * - /lite-   パスワードなしの閲覧ページ（推測できないパス。URL自体を外部に送らない）
  *
  * 🔴 **パスの先頭一致**で判定する（/admin/xxx のような下位パスも除外）。
  *    判定の正はこの1箇所だけ。layout のベースコードにも同じ配列を渡す。
  * 🔴 除外ページでは init も PageView も撃たない（fbq 自体を読み込まない）。
  */
-export const META_PIXEL_EXCLUDED_PREFIXES = ['/admin', '/work', '/ai-tool'] as const;
+export const META_PIXEL_EXCLUDED_PREFIXES = ['/admin', '/work', '/ai-tool', '/lite-'] as const;
 
 /** このパスが計測除外（内部業務ページ）かどうか */
 export function isMetaPixelExcludedPath(pathname: string): boolean {
