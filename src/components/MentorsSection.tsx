@@ -60,11 +60,11 @@ export default function MentorsSection() {
   return (
     <section className="tlp-mentors" id="mentors" aria-label="挑戦者サポートメンター一覧">
       <div className="tlp-inner">
-        <p className="tlp-eyebrow tlp-mentors-eyebrow">ご紹介できる専門家</p>
+        <p className="tlp-eyebrow tlp-mentors-eyebrow">MENTORS</p>
         <h2 className="tlp-h2 tlp-mentors-h2">挑戦者サポートメンター一覧</h2>
         <p className="tlp-mentors-sub">
           <span className="tlp-mentors-sub-dot" aria-hidden="true">・</span>
-          MENTORS
+          ご紹介できる専門家
           <span className="tlp-mentors-sub-dot" aria-hidden="true">・</span>
         </p>
         <p className="tlp-mentors-lead">
