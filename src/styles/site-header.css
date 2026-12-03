@@ -102,6 +102,8 @@
 }
 .site-header-cta-apply:hover { background: #2A3548; }
 
+.nav-label-short { display: none; }
+
 /* スマホ用の塊はPCでは隠す */
 .site-header-mobile { display: none; }
 .site-header-drawer { display: none; }
@@ -111,7 +113,7 @@
 /* 本文がヘッダーに隠れないための余白。ページ側の padding-top に依存しない */
 .site-header-spacer { height: 61px; }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .site-header-inner { padding: 8px 16px; gap: 10px; }
   .site-header-logo { height: 30px; }
 
@@ -170,7 +172,9 @@
     background: rgba(0,0,0,0.35);
   }
 
-  .site-header-spacer { height: 47px; }
+  /* 実際のヘッダー高（ロゴ30＋余白16＋主CTA44＋罫線1＝61px）に合わせる。
+     47px だと本文の頭がヘッダーに隠れる（2026-12-03 実測で修正） */
+  .site-header-spacer { height: 61px; }
 }
 
 /* ===== 掲載説明会バナー（2026-11-02 t iku 指示：個別相談とパートナーシップの間） ===== */
@@ -209,7 +213,7 @@
 /* 1024px前後でナビがはみ出さないよう、狭いPC幅では間隔と文字を詰める
    （2026-11-02 掲載説明会バナー追加に伴う調整／2026-12-02 料金メニュー追加で
    1399pxまでに拡大し、1100px以下はさらに詰める） */
-@media (min-width: 769px) and (max-width: 1399px) {
+@media (min-width: 1024px) and (max-width: 1399px) {
   .site-header-nav { gap: 10px; }
   .site-header-nav a { font-size: 12px; }
   .site-header-nav a.is-banner { padding: 6px 10px; }
@@ -218,7 +222,7 @@
 }
 /* 1100px以下は横幅が足りず、料金メニューを出すと右端が切れる。
    ヘッダーからは外し、フッターのリンク（全ページ）で辿れるようにしておく。 */
-@media (min-width: 769px) and (max-width: 1100px) {
+@media (min-width: 1024px) and (max-width: 1100px) {
   .site-header-nav a.is-wide-only { display: none; }
 }
 
@@ -261,7 +265,7 @@
 
 /* 2026-12-01 t iku指示: スマホのドロワーも同じ並び（診断→成功事例→掲載申し込み→…） */
 .site-header-drawer-cta { display: none; }
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .site-header-drawer-cta {
     display: block;
     padding: 15px 20px;

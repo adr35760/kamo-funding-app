@@ -26,15 +26,24 @@ const DEFAULT_CTA: SiteHeaderLink = { href: '/lp', label: '日程を確認する
  * 主CTA（日程を確認する）の**右横**に置くボタン（t iku 指定 2026-09-17）。
  * 掲載申込フォームへの導線。全ページのヘッダーに出る。
  */
-const APPLY_CTA: SiteHeaderLink = { href: '/apply-listing', label: '掲載申し込みをする' };
+const APPLY_CTA: SiteHeaderLink = {
+  href: '/apply-listing',
+  label: '掲載申し込みをする',
+  shortLabel: '掲載申し込み',
+};
 
 /**
  * 主CTA（日程を確認する）の左横に置く副ボタン。
  * 位置や文言の変更はこの定数と SECONDARY_IN_DRAWER_ONLY だけで完結する。
  */
-const SECONDARY_CTA: SiteHeaderLink = { href: '/success', label: '成功事例を見る →' };
+const SECONDARY_CTA: SiteHeaderLink = {
+  href: '/success',
+  label: '成功事例を見る →',
+  // ナビを1段に保つため、狭い幅（1024〜1279）では短い文言に切り替える（2026-12-03）
+  shortLabel: '成功事例',
+};
 /**
- * true にすると、狭い画面（768px以下）では副ボタンをヘッダーに出さず
+ * true にすると、狭い画面（1023px以下）では副ボタンをヘッダーに出さず
  * ドロワーの先頭に入れる。390pxで主CTAと並べると窮屈なため既定で有効。
  */
 const SECONDARY_IN_DRAWER_ONLY = true;
@@ -42,6 +51,8 @@ const SECONDARY_IN_DRAWER_ONLY = true;
 export interface SiteHeaderLink {
   href: string;
   label: string;
+  /** 狭い幅（1024〜1279）でナビを1段に保つための短い文言（任意） */
+  shortLabel?: string;
   /** 外部サイト（カレンダー予約ページ等）へ飛ばす場合に true。新しいタブで開く */
   external?: boolean;
 }
@@ -65,8 +76,8 @@ interface SiteHeaderProps {
  * 全ページ共通のヘッダー。
  * 各ページで個別実装せず、このコンポーネントを使う。
  *
- * - 769px以上: リンクを横並びで表示
- * - 768px以下: ハンバーガーメニューに格納（全項目にアクセス可能）／CTAは常時表示
+ * - 1024px以上: リンクを横並びで表示（トップは1024〜1279を1段に詰める＝top-lp.css）
+ * - 1023px以下: ハンバーガーメニューに格納（全項目にアクセス可能）／CTAは常時表示
  */
 export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
@@ -102,8 +113,22 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
               <span className="is-banner-label">掲載説明会</span>
               {nextSession && <span className="is-banner-date">次回 {nextSession}</span>}
             </a>
-            <a href={SECONDARY_CTA.href} className="site-header-cta-secondary">{SECONDARY_CTA.label}</a>
-            <a href={APPLY_CTA.href} className="site-header-cta-apply">{APPLY_CTA.label}</a>
+            <a href={SECONDARY_CTA.href} className="site-header-cta-secondary">
+              {SECONDARY_CTA.shortLabel ? (
+                <>
+                  <span className="nav-label-full">{SECONDARY_CTA.label}</span>
+                  <span className="nav-label-short">{SECONDARY_CTA.shortLabel}</span>
+                </>
+              ) : SECONDARY_CTA.label}
+            </a>
+            <a href={APPLY_CTA.href} className="site-header-cta-apply">
+              {APPLY_CTA.shortLabel ? (
+                <>
+                  <span className="nav-label-full">{APPLY_CTA.label}</span>
+                  <span className="nav-label-short">{APPLY_CTA.shortLabel}</span>
+                </>
+              ) : APPLY_CTA.label}
+            </a>
             {NAV_ITEMS.map(item => (
               <a
                 key={item.href}
