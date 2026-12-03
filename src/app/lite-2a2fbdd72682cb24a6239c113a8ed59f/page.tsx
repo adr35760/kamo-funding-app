@@ -30,6 +30,9 @@ type ConsultRow = {
   age: number | null;
   amount: string | null;
   idea: string | null;
+  /** 2026-12-04〜 */
+  category: string | null;
+  other: string | null;
   booked_at?: string | null;
 };
 
@@ -153,7 +156,7 @@ export default async function InquiryViewerPage() {
           <h2>相談（/consult）の申し込み</h2>
           {consult.state === 'ok' && <span className={styles.count}>{consultRows.length}件</span>}
         </div>
-        <p className={styles.note}>日時・氏名・メール・状況・年齢・希望金額・企画内容・予約済みか</p>
+        <p className={styles.note}>日時・氏名・メール・カテゴリー・年齢・希望金額・企画内容・その他・予約済みか</p>
 
         {consult.state !== 'ok' && <StateNotice table="consult_bookings" result={consult} />}
 
@@ -175,10 +178,11 @@ export default async function InquiryViewerPage() {
                     <th>日時</th>
                     <th>氏名</th>
                     <th>メール</th>
-                    <th>状況</th>
+                    <th>カテゴリー</th>
                     <th>年齢</th>
                     <th>希望金額</th>
                     <th>企画内容</th>
+                    <th>その他</th>
                     <th>予約</th>
                   </tr>
                 </thead>
@@ -194,8 +198,8 @@ export default async function InquiryViewerPage() {
                       <td data-label="メール">
                         <span>{text(row.email)}</span>
                       </td>
-                      <td data-label="状況">
-                        <span>{text(row.status)}</span>
+                      <td data-label="カテゴリー">
+                        <span>{text(row.category)}</span>
                       </td>
                       <td data-label="年齢">
                         <span>{row.age ?? '—'}</span>
@@ -205,6 +209,9 @@ export default async function InquiryViewerPage() {
                       </td>
                       <td data-label="企画内容">
                         <span className={styles.long}>{text(row.idea)}</span>
+                      </td>
+                      <td data-label="その他">
+                        <span className={styles.long}>{text(row.other)}</span>
                       </td>
                       <td data-label="予約">
                         <span className={row.booked_at ? undefined : styles.muted}>

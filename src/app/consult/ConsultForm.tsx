@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '@/styles/supporter-register.css';
 import '@/styles/listing-apply.css';
 import '@/styles/consult.css';
@@ -17,15 +17,21 @@ import {
   CONSULT_AGE_MAX,
   CONSULT_AGE_MIN,
   CONSULT_AMOUNT_MAX,
+  CONSULT_DEFAULT_STATUS,
   CONSULT_GENDERS,
+  CONSULT_IDEA_CATEGORIES,
   CONSULT_IDEA_MAX,
+  CONSULT_OTHER_MAX,
   CONSULT_PAID_STATUS,
-  CONSULT_STATUSES,
   validateConsultBooking,
 } from '@/lib/consult-booking-shared';
 
 /**
- * 事業資金づくり診断の予約前アンケート。
+ * クラファン事業資金づくり診断の予約前アンケート。
+ *
+ * 2026-12-04 t iku指示「申し込みの心理的ハードルを下げる」:
+ *   必須は お名前・メールアドレス・カテゴリー の3つだけ。
+ *   企画／希望金額／その他の相談事項／年齢／性別は任意（未入力のまま送信できる）。
  *
  * 🔴 このフォームを送信するまで、予約カレンダーのURLは画面に出さない
  *    （2026-11-24 t iku指示: アンケート未入力では予約できないようにする）。
@@ -33,14 +39,19 @@ import {
  *
  * 🔴 検証は共有モジュール（validateConsultBooking）を使う。
  *    サーバー（/api/consult-booking）も同じ関数で検証している。
+ *
+ * 計測（GA4・PIIは送らない）:
+ *   consult_form_view   … フォーム到達（ページ表示）
+ *   consult_form_start  … 入力開始（最初の欄に触れたとき1回）
+ *   consult_form_submit … 送信完了
+ *   form_submit         … 従来からの申込イベント（比較用に継続）
+ *   consult_booked      … 完了画面で「予約しました」を押した
  */
 export default function ConsultForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [ideaLength, setIdeaLength] = useState(0);
-  /** 現在の状況（ラジオの選択状態で枠色を変えるため値を持つ） */
-  const [status, setStatus] = useState('');
   /** 送信時の状況。実施中は予約カレンダーを出さない（無料診断の対象外） */
   const [submittedStatus, setSubmittedStatus] = useState('');
   /** 保存できた申し込みのid（「予約しました」を記録するのに使う） */
@@ -48,6 +59,22 @@ export default function ConsultForm() {
   /** 完了画面で「予約しました」が押されたか */
   const [booked, setBooked] = useState(false);
   const [markingBooked, setMarkingBooked] = useState(false);
+
+  /** 入力開始の計測は1回だけ送る */
+  const startedRef = useRef(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
+
+  /** フォーム到達（=離脱率の分母）。マウント時に1回だけ */
+  useEffect(() => {
+    track('consult_form_view', { form: 'consult' });
+  }, []);
+
+  /** 最初の欄に触れたら1回だけ「入力開始」を送る */
+  const handleFormStart = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    track('consult_form_start', { form: 'consult' });
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,12 +84,15 @@ export default function ConsultForm() {
     const get = (k: string) => String(fd.get(k) ?? '').trim();
     const payload = {
       name: get('name'),
-      gender: get('gender'),
-      status: get('status'),
-      age: get('age'),
       email: get('email'),
+      category: get('category'),
+      // 任意項目（未入力は空文字のまま送る）
       idea: get('idea'),
       amount: get('amount'),
+      other: get('other'),
+      gender: get('gender'),
+      age: get('age'),
+      status: CONSULT_DEFAULT_STATUS,
       agree: fd.get('agree') === 'on',
       source: 'consult',
     };
@@ -103,19 +133,17 @@ export default function ConsultForm() {
        * 🔴 Metaピクセルの Lead（2026-11-26 t iku指示）。
        *    - 送信成功（res.ok かつ data.ok）の後、完了表示に切り替えた直後に1回だけ撃つ
        *    - ボタンクリック時・入力エラー・通信エラー・res.ok でない場合は撃たない
-       *    - 「実施中（有償）」は完了画面にカレンダーを出さない分岐だが、
-       *      送信自体は完了している＝リードとして数える（両分岐とも1回）
        *    - 同一ページ内の完了表示なので遷移先は無い
        */
       trackMetaEvent('Lead');
       /**
-       * GA4 側の申込計測（2026-11-30 t iku依頼）。
-       *   GA4は広告別（UTM）の内訳を標準で持っているので、申込も同じ名前で送れば
-       *   「どの広告から来た人が申込まで進んだか」をGA4で分けて見られる。
-       *   /consult だけ GA4 イベントが無かったため、既存の命名（form_submit）に合わせる。
-       *   入力値は載せない。
+       * GA4 側の申込計測。
+       *   - form_submit … 2026-11-30 から継続している既存イベント（改修前後で同じ名前）
+       *   - consult_form_submit … 2026-12-04 追加。consult_form_view と対で完了率を出す
+       *   入力値（氏名・メール・本文）は載せない。
        */
       track('form_submit', { form: 'consult' });
+      track('consult_form_submit', { form: 'consult' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setErrors(['通信エラーで送信できませんでした。電波の良い場所でもう一度お試しください']);
@@ -168,14 +196,18 @@ export default function ConsultForm() {
 
       <section className="hero">
         <div className="container">
-          <div className="hero-badge">クラファン事業資金づくり診断（無料{CONSULT_MINUTES}分）</div>
+          <div className="hero-badge">
+            クラファン事業資金づくり診断（無料{CONSULT_MINUTES}分・オンライン）
+          </div>
           <h1>
-            事業資金づくり診断の<span className="gold">お申し込み</span>
+            あなたの企画で、どんな可能性があるか
+            <br className="consult-hero-break" />
+            一緒に考えませんか？
           </h1>
           <p>
-            ご予約の前に、以下の項目にお答えください。
+            まだアイデア段階でも大丈夫です。
             <br />
-            送信後、無料診断の対象の方は予約カレンダーから日時をお選びいただけます。
+            クラウドファンディングが初めての方も、お気軽にご相談ください。
           </p>
         </div>
       </section>
@@ -263,7 +295,7 @@ export default function ConsultForm() {
                   <span className="consult-real-banner-line3">★参加枠先着順です！★</span>
                 </a>
                 <h2>
-                  予約前の<span className="gold">アンケート</span>
+                  無料診断の<span className="gold">お申し込み</span>
                 </h2>
                 {/* 2026-12-02 t iku指示: 「実施中」の横に「実施中の方はこちら！」バナー */}
                 <div className="consult-notice-row">
@@ -280,7 +312,7 @@ export default function ConsultForm() {
                   </a>
                 </div>
                 <p className="form-sub">
-                  すべて必須項目です。所要時間は約2分です。
+                  必須は<span className="consult-required-count">3つだけ</span>です。所要時間は約1分です。
                 </p>
 
                 {errors.length > 0 && (
@@ -291,10 +323,16 @@ export default function ConsultForm() {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} noValidate>
+                <form
+                  ref={formRef}
+                  onSubmit={handleSubmit}
+                  onFocus={handleFormStart}
+                  onChange={handleFormStart}
+                  noValidate
+                >
                   <div className="form-group">
                     <label htmlFor="consult-name">
-                      氏名 <span className="required">必須</span>
+                      お名前 <span className="required">必須</span>
                     </label>
                     <input
                       id="consult-name"
@@ -305,39 +343,6 @@ export default function ConsultForm() {
                       autoComplete="name"
                       placeholder="山田 太郎"
                     />
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label htmlFor="consult-gender">
-                        性別 <span className="required">必須</span>
-                      </label>
-                      <select id="consult-gender" name="gender" required defaultValue="">
-                        <option value="" disabled>
-                          選択してください
-                        </option>
-                        {CONSULT_GENDERS.map((g) => (
-                          <option key={g} value={g}>
-                            {g}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="form-group">
-                      <label htmlFor="consult-age">
-                        年齢 <span className="required">必須</span>
-                      </label>
-                      <input
-                        id="consult-age"
-                        type="number"
-                        name="age"
-                        required
-                        min={CONSULT_AGE_MIN}
-                        max={CONSULT_AGE_MAX}
-                        inputMode="numeric"
-                        placeholder="40"
-                      />
-                    </div>
                   </div>
 
                   <div className="form-group">
@@ -356,42 +361,35 @@ export default function ConsultForm() {
                   </div>
 
                   <div className="form-group">
-                    <label>
-                      現在の状況 <span className="required">必須</span>
+                    <label htmlFor="consult-category">
+                      挑戦したいことのカテゴリー <span className="required">必須</span>
                     </label>
-                    <div className="apply-radios">
-                      {CONSULT_STATUSES.map((v) => (
-                        <label key={v} className={`apply-radio${status === v ? ' is-checked' : ''}`}>
-                          <input
-                            type="radio"
-                            name="status"
-                            value={v}
-                            required
-                            checked={status === v}
-                            onChange={() => setStatus(v)}
-                          />
-                          {v}
-                        </label>
+                    <select id="consult-category" name="category" required defaultValue="">
+                      <option value="" disabled>
+                        選択してください
+                      </option>
+                      {CONSULT_IDEA_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
                       ))}
-                    </div>
-                    {status === CONSULT_PAID_STATUS && (
-                      <p className="consult-status-note">
-                        実施中の方は、担当者より有償のご相談をご案内します（無料診断の対象外です）。
-                      </p>
-                    )}
+                    </select>
+                  </div>
+
+                  <div className="consult-optional-head">
+                    <span>以下は任意です（空欄のままでも送信できます）</span>
                   </div>
 
                   <div className="form-group">
                     <label htmlFor="consult-idea">
-                      今考えているアイディアや企画 <span className="required">必須</span>
+                      現在考えている企画やアイデア <span className="optional">任意</span>
                     </label>
                     <textarea
                       id="consult-idea"
                       name="idea"
-                      required
                       maxLength={CONSULT_IDEA_MAX}
-                      rows={7}
-                      placeholder="例：地域の食材を使ったお弁当屋を開きたい。店舗の初期費用と厨房設備に資金が必要です。"
+                      rows={5}
+                      placeholder="例：地域の食材を使ったお弁当屋を開きたい。まだ漠然としています。"
                       onChange={(e) => setIdeaLength(e.target.value.length)}
                     ></textarea>
                     <p className="apply-count-line">
@@ -401,17 +399,62 @@ export default function ConsultForm() {
 
                   <div className="form-group">
                     <label htmlFor="consult-amount">
-                      集めたい希望金額は？ <span className="required">必須</span>
+                      希望する調達金額 <span className="optional">任意</span>
                     </label>
                     <input
                       id="consult-amount"
                       type="text"
                       name="amount"
-                      required
                       maxLength={CONSULT_AMOUNT_MAX}
-                      placeholder="例：100万円（未定の場合は「未定」とご記入ください）"
+                      placeholder="例：100万円（未定でも構いません）"
                     />
                   </div>
+
+                  <div className="form-group">
+                    <label htmlFor="consult-other">
+                      その他の相談事項 <span className="optional">任意</span>
+                    </label>
+                    <textarea
+                      id="consult-other"
+                      name="other"
+                      maxLength={CONSULT_OTHER_MAX}
+                      rows={4}
+                      placeholder="例：相談したい日程の希望、事前に伝えておきたいことなど"
+                    ></textarea>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label htmlFor="consult-age">
+                        年齢 <span className="optional">任意</span>
+                      </label>
+                      <input
+                        id="consult-age"
+                        type="number"
+                        name="age"
+                        min={CONSULT_AGE_MIN}
+                        max={CONSULT_AGE_MAX}
+                        inputMode="numeric"
+                        placeholder="40"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="consult-gender">
+                        性別 <span className="optional">任意</span>
+                      </label>
+                      <select id="consult-gender" name="gender" defaultValue="">
+                        <option value="">未回答</option>
+                        {CONSULT_GENDERS.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <p className="consult-privacy-note">
+                    ※ 年齢・性別は、ご相談の参考にさせていただくための任意項目です。差し支えなければご記入ください。
+                  </p>
 
                   <label className="apply-agree">
                     <input type="checkbox" name="agree" required />
@@ -424,8 +467,11 @@ export default function ConsultForm() {
                   </label>
 
                   <button type="submit" className="form-submit" disabled={submitting}>
-                    {submitting ? '送信中…' : 'この内容で送信し、予約へ進む'}
+                    {submitting ? '送信中…' : '無料診断の日時選択へ進む'}
                   </button>
+                  <p className="consult-cta-note">
+                    無料診断は<span className="consult-cta-strong">オンライン・{CONSULT_MINUTES}分</span>です。
+                  </p>
                   <p className="form-note">
                     送信後、このページと確認メールに予約カレンダーのご案内を表示します。
                   </p>

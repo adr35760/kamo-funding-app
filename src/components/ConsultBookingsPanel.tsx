@@ -15,12 +15,18 @@ interface ConsultBooking {
   id: string;
   created_at: string;
   name: string;
-  gender: string;
+  /** 2026-12-04〜任意（未入力は null） */
+  gender: string | null;
   status: string;
-  age: number;
+  /** 2026-12-04〜任意（未入力は null） */
+  age: number | null;
   email: string;
-  idea: string;
-  amount: string;
+  /** 挑戦したいことのカテゴリー（2026-12-04〜必須） */
+  category: string | null;
+  idea: string | null;
+  amount: string | null;
+  /** その他の相談事項（2026-12-04〜任意） */
+  other: string | null;
   source: string | null;
   booked_at: string | null;
 }
@@ -217,11 +223,12 @@ export default function ConsultBookingsPanel() {
                   <tr>
                     <th style={thStyle}>受信日時</th>
                     <th style={thStyle}>氏名</th>
-                    <th style={thStyle}>状況</th>
+                    <th style={thStyle}>カテゴリー</th>
                     <th style={thStyle}>年齢</th>
                     <th style={thStyle}>メール</th>
                     <th style={thStyle}>希望金額</th>
                     <th style={thStyle}>アイディア・企画</th>
+                    <th style={thStyle}>その他</th>
                     <th style={thStyle}>予約</th>
                   </tr>
                 </thead>
@@ -230,15 +237,16 @@ export default function ConsultBookingsPanel() {
                     <tr key={b.id}>
                       <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{formatJst(b.created_at)}</td>
                       <td style={{ ...tdStyle, fontWeight: 700, whiteSpace: 'nowrap' }}>{b.name}</td>
-                      <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{b.status}</td>
-                      <td style={tdStyle}>{b.age}</td>
+                      <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{b.category ?? '—'}</td>
+                      <td style={tdStyle}>{b.age ?? '—'}</td>
                       <td style={tdStyle}>
                         <a href={`mailto:${b.email}`} style={{ color: '#1A73E8' }}>
                           {b.email}
                         </a>
                       </td>
-                      <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{b.amount}</td>
-                      <td style={{ ...tdStyle, minWidth: 260, whiteSpace: 'pre-wrap' }}>{b.idea}</td>
+                      <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{b.amount || '—'}</td>
+                      <td style={{ ...tdStyle, minWidth: 260, whiteSpace: 'pre-wrap' }}>{b.idea || '—'}</td>
+                      <td style={{ ...tdStyle, minWidth: 200, whiteSpace: 'pre-wrap' }}>{b.other || '—'}</td>
                       <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
                         {b.booked_at ? (
                           <span style={{ color: '#2E7D32', fontWeight: 700 }}>済</span>

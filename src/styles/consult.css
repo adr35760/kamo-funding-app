@@ -263,3 +263,68 @@
     font-size: 14.5px;
   }
 }
+
+/* ===== 2026-12-04 t iku指示: 必須3項目・任意は空欄OK =====
+   「必須」は既存の赤バッジ。任意は控えめなグレーのバッジにして、
+   必須との差をひと目で分かるようにする。 */
+.consult-page .form-group label .optional {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef0f4;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.consult-page .form-sub .consult-required-count {
+  color: var(--kamo-red);
+  font-weight: 900;
+}
+
+/* 任意項目の区切り（ここから下は空欄でよい、と伝える） */
+.consult-page .consult-optional-head {
+  margin: 28px 0 18px;
+  padding: 10px 16px;
+  background: #f6f7f9;
+  border-radius: var(--radius);
+  color: #5b6472;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.consult-page .consult-privacy-note {
+  margin: -4px 0 22px;
+  color: var(--kamo-gray);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* CTA直下の「オンライン45分」明記 */
+.consult-page .consult-cta-note {
+  margin: 12px 0 4px;
+  text-align: center;
+  color: var(--kamo-dark, #1a2332);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.consult-page .consult-cta-strong {
+  color: var(--kamo-red);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+@media (max-width: 768px) {
+  .consult-page .consult-optional-head { font-size: 12.5px; padding: 9px 12px; }
+  .consult-page .consult-cta-note { font-size: 14px; }
+  .consult-page .consult-cta-strong { font-size: 15px; }
+}
+
+/* 見出しはPCで「どんな可能性があるか／一緒に考えませんか？」に分ける。
+   スマホは自然な折り返しに任せる（途中で改行すると読みにくいため）。 */
+@media (max-width: 768px) {
+  .consult-page .hero h1 .consult-hero-break { display: none; }
+}

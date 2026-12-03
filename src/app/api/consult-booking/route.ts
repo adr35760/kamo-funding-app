@@ -10,11 +10,12 @@ import { validateConsultBooking, type ConsultBookingInput, type ConsultBookingVa
  * POST /api/consult-booking
  *
  * 個別相談の予約前アンケート（/consult）の送信先。
- * 2026-11-24 t iku指示: アンケート（6項目）を入力しないと予約スケジュールへ
- * 進めない作りにしたため、その入力をここで受け、保存とメール送信を行う。
+ * 2026-11-24 t iku指示: アンケートを入力しないと予約スケジュールへ進めない作り。
+ * 2026-12-04 t iku指示: 必須は「お名前・メールアドレス・カテゴリー」の3つだけ。
+ *   年齢・性別・企画・希望金額・その他は任意（未入力のまま保存できる）。
  *
  * 🔴 既存の /api/consult（トップページの質問窓口）とは**別の入り口**として分ける。
- *    - 予約前アンケートは項目が違う（性別・年齢・希望金額を含む）
+ *    - 予約前アンケートは項目が違う（カテゴリー・希望金額を含む）
  *    - 送信後の案内が違う（予約カレンダーのリンクを返す）
  *
  * 設計方針は既存APIと揃える:
@@ -45,12 +46,16 @@ async function saveConsultBooking(
       .from('consult_bookings')
       .insert({
         name: value.name,
+        // 🔴 年齢・性別は任意。未入力は null を入れる
+        //    （consult_bookings 側の NOT NULL は migration-consult-form-optional-2026-12-04.sql で外す）
         gender: value.gender,
         status: value.status,
         age: value.age,
         email: value.email,
+        category: value.category,
         idea: value.idea,
         amount: value.amount,
+        other: value.other,
         source: value.source,
         user_agent: meta.userAgent.slice(0, 500),
         ip: meta.ip,
@@ -96,9 +101,21 @@ export async function POST(request: NextRequest) {
 
   const receivedAt = new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' });
 
+  const mailInput = {
+    name: value.name,
+    gender: value.gender ?? '',
+    status: value.status,
+    age: value.age,
+    email: value.email,
+    category: value.category,
+    idea: value.idea,
+    amount: value.amount,
+    other: value.other,
+    source: value.source,
+  };
   const [confirmation, notification] = await Promise.all([
-    sendConsultBookingConfirmationEmail(value),
-    sendConsultBookingAdminNotification(value, receivedAt),
+    sendConsultBookingConfirmationEmail(mailInput),
+    sendConsultBookingAdminNotification(mailInput, receivedAt),
   ]);
 
   if (!confirmation.success) {

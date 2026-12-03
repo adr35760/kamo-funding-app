@@ -12,9 +12,17 @@
  *   cta_click    { position: 'consult' | 'schedule' }（/seminar-info・/lp）
  *   case_select  { slug }（/success の事例一覧カード）
  *   form_start   { entrance }（/）／{ form: 'seminar-info' | 'lp' }
- *   form_submit  { entrance }（/）／{ form: 'seminar-info' | 'lp' }
+ *   form_submit  { entrance }（/）／{ form: 'seminar-info' | 'lp' | 'consult' }
  *   scroll_depth { percent: 25 | 50 | 75 | 100 }
  *   real_seminar_banner_click { position: 'fv' }（/ のFV・リアルセミナー告知バナー）
+ *
+ * /consult（2026-12-04 追加。改修前後の完了率を測るための3点セット）:
+ *   consult_form_view   { form: 'consult' } … フォーム到達（分母）
+ *   consult_form_start  { form: 'consult' } … 入力開始（最初の欄に触れた）
+ *   consult_form_submit { form: 'consult' } … 送信完了
+ *   consult_booked      { form: 'consult' } … 完了画面で「予約しました」
+ *   ※ form_submit { form: 'consult' } は2026-11-30から継続。改修前後で同じ名前なので、
+ *     「form_submit ÷ ページ表示」の比較にも使える。
  *
  * 🔴 入力値（氏名・メール・電話・本文）はイベントに載せない。
  */

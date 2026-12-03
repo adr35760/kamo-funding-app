@@ -1553,21 +1553,31 @@ export async function sendConsultAdminNotification(
 // ===== 事業資金づくり診断の予約前アンケート（/consult） — 2026-11-24 t iku指示 =====
 //
 // 位置づけ:
-//  - 予約スケジュールを入れる**前に**6項目（氏名・性別・年齢・メールアドレス・
-//    アイディア／企画・希望金額）を必須で受ける入り口。
+//  - 予約スケジュールを入れる**前に**アンケートを受け取る入り口。
+//    2026-12-04 t iku指示で必須を「お名前・メールアドレス・カテゴリー」の3つに絞り、
+//    企画・希望金額・その他の相談事項・年齢・性別は任意にした（未入力でも送れる）。
 //  - 申込者には**予約カレンダーのURLを本文に載せた**サンキューを送る
 //    （画面を閉じても、あとからメールから予約できるようにするため）。
-//  - 社内アラートは相談前に内容を把握できるよう、6項目すべてを載せる。
+//  - 社内アラートは相談前に内容を把握できるよう、入力された項目をすべて載せる。
+//    🔴 任意項目は「未入力」と明記する（空欄と未回答を取り違えない）。
 
 export interface ConsultBookingMailInput {
   name: string;
+  /** 任意（未入力は空文字） */
   gender: string;
   /** これから挑戦したい／実施中（実施中は無料診断の対象外＝有償のご案内） */
   status: string;
-  age: number;
+  /** 任意（未入力は null） */
+  age: number | null;
   email: string;
+  /** 挑戦したいことのカテゴリー（必須） */
+  category: string;
+  /** 任意（未入力は空文字） */
   idea: string;
+  /** 任意（未入力は空文字） */
   amount: string;
+  /** 任意：その他の相談事項（未入力は空文字） */
+  other: string;
   source: string;
 }
 
@@ -1578,8 +1588,26 @@ function consultBookingIdeaHtml(idea: string): string {
   return escapeHtml(idea).replace(/\r?\n/g, '<br />');
 }
 
+/** 任意項目の表示。未入力は「（未入力）」と出して、空欄と区別する */
+function consultBookingOptional(value: string): string {
+  const v = value.trim();
+  return v ? escapeHtml(v) : '<span style="color:#888;">（未入力）</span>';
+}
+
 /** 申込者への自動返信（サンキュー＋予約カレンダーの案内） */
 export function consultBookingConfirmationHtml(input: ConsultBookingMailInput): string {
+  const optionalLines = [
+    input.idea.trim()
+      ? `<p style="margin:0 0 6px;">現在考えている企画やアイデア：<br />${consultBookingIdeaHtml(input.idea)}</p>`
+      : '',
+    input.amount.trim()
+      ? `<p style="margin:0 0 6px;">希望する調達金額：<strong>${escapeHtml(input.amount)}</strong></p>`
+      : '',
+    input.other.trim()
+      ? `<p style="margin:0;">その他の相談事項：<br />${consultBookingIdeaHtml(input.other)}</p>`
+      : '',
+  ].join('');
+
   return `
     <div style="font-family:'Noto Sans JP',sans-serif;line-height:1.75;color:#1c1f26;font-size:15px;">
       <p>${escapeHtml(input.name)} 様</p>
@@ -1587,8 +1615,9 @@ export function consultBookingConfirmationHtml(input: ConsultBookingMailInput): 
       下記の内容で受け付けました。</p>
 
       <div style="margin:20px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
-        <p style="margin:0 0 6px;">ご希望金額：<strong>${escapeHtml(input.amount)}</strong></p>
-        <p style="margin:0;">アイディア・企画：<br />${consultBookingIdeaHtml(input.idea)}</p>
+        <p style="margin:0 0 6px;">挑戦したいことのカテゴリー：<strong>${escapeHtml(input.category)}</strong></p>
+        ${optionalLines}
+        ${optionalLines ? '' : '<p style="margin:0;color:#888;">（企画・希望金額・その他のご記入はありません）</p>'}
       </div>
 
       ${input.status === CONSULT_PAID_STATUS
@@ -1596,7 +1625,7 @@ export function consultBookingConfirmationHtml(input: ConsultBookingMailInput): 
              <p style="margin:0;font-weight:700;color:#B8000E;">実施中の方は有償のご相談となります。</p>
              <p style="margin:6px 0 0;font-size:14px;">無料診断の予約カレンダーはご案内しておりません。担当者より、ご相談の内容と費用をご連絡します。</p>
            </div>`
-        : `<p style="margin-top:24px;font-weight:700;">つづいて、ご希望の日時をお選びください（${CONSULT_MINUTES}分・無料）。</p>
+        : `<p style="margin-top:24px;font-weight:700;">つづいて、ご希望の日時をお選びください（オンライン${CONSULT_MINUTES}分・無料）。</p>
            <p style="margin-top:12px;text-align:center;">
              <a href="${CONSULT_CALENDAR_URL}"
                 style="display:inline-block;background:#E60012;color:#fff;font-weight:700;padding:16px 28px;border-radius:8px;text-decoration:none;">
@@ -1630,13 +1659,13 @@ export async function sendConsultBookingConfirmationEmail(
   }
 }
 
-/** 社内アラートの件名（性別・年齢で仕分けできるようにする） */
+/** 社内アラートの件名（カテゴリーで仕分けできるようにする） */
 export function consultBookingAdminNotificationSubject(input: ConsultBookingMailInput): string {
   const paid = input.status === CONSULT_PAID_STATUS ? '【実施中・有償】' : '';
-  return `【事業資金づくり診断】${paid}${input.name} 様（${input.gender}・${input.age}歳）`;
+  return `【事業資金づくり診断】${paid}${input.name} 様（${input.category}）`;
 }
 
-/** 社内アラート本文。入力された6項目をそのまま載せる */
+/** 社内アラート本文。入力された項目をすべて載せる（任意項目は未入力を明記） */
 export function consultBookingAdminNotificationHtml(
   input: ConsultBookingMailInput,
   receivedAt: string
@@ -1646,18 +1675,31 @@ export function consultBookingAdminNotificationHtml(
       <p style="margin:0 0 12px;font-weight:700;">事業資金づくり診断の予約前アンケートが送信されました。</p>
       <table style="border-collapse:collapse;font-size:14px;">
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">氏名</th><td>${escapeHtml(input.name)}</td></tr>
-        <tr><th style="text-align:left;padding:4px 16px 4px 0;">性別</th><td>${escapeHtml(input.gender)}</td></tr>
-        <tr><th style="text-align:left;padding:4px 16px 4px 0;">現在の状況</th><td><strong>${escapeHtml(input.status)}</strong>${input.status === CONSULT_PAID_STATUS ? '（無料診断の対象外・有償のご案内）' : ''}</td></tr>
-        <tr><th style="text-align:left;padding:4px 16px 4px 0;">年齢</th><td>${input.age}歳</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">メール</th><td>${escapeHtml(input.email)}</td></tr>
-        <tr><th style="text-align:left;padding:4px 16px 4px 0;">希望金額</th><td>${escapeHtml(input.amount)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">カテゴリー</th><td><strong>${escapeHtml(input.category)}</strong></td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">現在の状況</th><td><strong>${escapeHtml(input.status)}</strong>${input.status === CONSULT_PAID_STATUS ? '（無料診断の対象外・有償のご案内）' : ''}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">性別</th><td>${consultBookingOptional(input.gender)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">年齢</th><td>${input.age === null ? '<span style="color:#888;">（未入力）</span>' : `${input.age}歳`}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">希望金額</th><td>${consultBookingOptional(input.amount)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">流入</th><td>${escapeHtml(input.source)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">受信</th><td>${escapeHtml(receivedAt)}</td></tr>
       </table>
-      <div style="margin:16px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
-        <p style="margin:0;font-weight:700;">今考えているアイディアや企画</p>
-        <p style="margin:6px 0 0;">${consultBookingIdeaHtml(input.idea)}</p>
-      </div>
+
+      ${input.idea.trim()
+        ? `<div style="margin:16px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
+             <p style="margin:0;font-weight:700;">現在考えている企画やアイデア</p>
+             <p style="margin:6px 0 0;">${consultBookingIdeaHtml(input.idea)}</p>
+           </div>`
+        : ''}
+      ${input.other.trim()
+        ? `<div style="margin:16px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
+             <p style="margin:0;font-weight:700;">その他の相談事項</p>
+             <p style="margin:6px 0 0;">${consultBookingIdeaHtml(input.other)}</p>
+           </div>`
+        : ''}
+      ${!input.idea.trim() && !input.other.trim()
+        ? '<p style="margin:16px 0;font-size:13px;color:#888;">（企画・その他の相談事項の記入はありません）</p>'
+        : ''}
       <p style="margin:0;font-size:12px;color:#666;">※予約カレンダーは申込者への自動返信メールに記載しています。</p>
     </div>
   `;
