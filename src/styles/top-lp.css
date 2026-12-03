@@ -3617,3 +3617,231 @@
     border-bottom-color: #1c46b8;
   }
 }
+
+/* ==========================================================================
+   2026-12-03 t iku指示: FV刷新（申し込み率を上げる）
+   「未来の訴求＋実績3つ＋診断CTA」をFV内に収める。
+   🔴 文言・数値は src/lib/top-lp-content.ts の LP_HERO / LP_HERO_STATS が正。
+   🔴 1024px以上＝KV画像に重ね置き／1023px以下＝画像の下に縦積み（2026-12-03の修正を踏襲）。
+      文字量が増えたため、幅ごとに hero からの overflow を実測して収める。
+   ========================================================================== */
+
+/* 見出しは2行固定（JSX側で行を分けている） */
+.tlp-hero-h1-line {
+  display: block;
+}
+
+/* ---- 実績3つ（数字を大きく横並び） ---- */
+.tlp-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 520px;
+  margin-top: 18px;
+}
+.tlp-hero-stat {
+  text-align: center;
+}
+.tlp-hero-stat-value {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 14px rgba(6, 16, 38, 0.45);
+}
+.tlp-hero-stat-unit {
+  margin-left: 2px;
+  color: var(--gold-light);
+  font-size: 0.56em;
+  font-weight: 800;
+}
+.tlp-hero-stat-label {
+  margin: 5px 0 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.tlp-hero-stats-note {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+/* ---- 主CTA＝金の横長ボタン（紺文字） ---- */
+.tlp-hero-maincta {
+  width: 100%;
+  max-width: 560px;
+}
+.tlp-page .tlp-hero-cta-main {
+  gap: 10px;
+  background: linear-gradient(135deg, #c8901a 0%, #e8b33a 58%, #d9a52a 100%) !important;
+  color: #0b1d3a !important;
+  box-shadow: 0 10px 24px -10px rgba(200, 144, 26, 0.9);
+  animation-name: tlp-hero-gold-glow;
+}
+.tlp-page .tlp-hero-cta-main .tlp-hero-cta-label {
+  color: #0b1d3a;
+}
+.tlp-hero-cta-arrow {
+  font-weight: 900;
+  transition: transform 0.2s ease;
+}
+.tlp-hero-cta-main:hover .tlp-hero-cta-arrow {
+  transform: translateX(4px);
+}
+@keyframes tlp-hero-gold-glow {
+  0%,
+  100% {
+    box-shadow: 0 10px 24px -10px rgba(200, 144, 26, 0.9), 0 0 0 0 rgba(232, 179, 58, 0.5);
+  }
+  50% {
+    box-shadow: 0 12px 28px -10px rgba(200, 144, 26, 1), 0 0 0 8px rgba(232, 179, 58, 0);
+  }
+}
+.tlp-page .tlp-hero-cta-note {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ---- 1024px以上：KVの上に重ねる（高さは中身に合わせ、画像はcoverで追従） ---- */
+@media (min-width: 1024px) {
+  .tlp-page .tlp-hero-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(640px, 52vw, 820px);
+    overflow: hidden;
+  }
+  .tlp-page .tlp-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 72% center;
+  }
+  /* コピー帯が広がる分、左の紺スクリムも広げる（人物の顔は汚さない） */
+  .tlp-page .tlp-hero-frame::before {
+    width: 57%;
+  }
+  .tlp-page .tlp-hero-copy2 {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 54%;
+    max-width: 720px;
+    margin: 0 0 0 5.5%;
+    padding: 40px 0;
+  }
+  .tlp-page .tlp-hero-eyebrow {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .tlp-page .tlp-hero-h1 {
+    font-size: clamp(25px, 2.4vw, 34px);
+    line-height: 1.42;
+  }
+  .tlp-page .tlp-hero-h2 {
+    margin-top: 14px;
+    font-size: clamp(14px, 1.15vw, 17px);
+    line-height: 1.7;
+  }
+  .tlp-page .tlp-hero-stats {
+    margin-top: 20px;
+  }
+  .tlp-page .tlp-hero-ctas {
+    max-width: 560px;
+    margin-top: 18px;
+    gap: 10px;
+  }
+}
+
+/* ---- 768〜1023px：画像の下に縦積み（既存の2026-12-03対応を踏襲） ---- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tlp-page .tlp-hero-h1 {
+    font-size: 30px;
+  }
+  .tlp-page .tlp-hero-h2 {
+    font-size: 16px;
+  }
+  .tlp-page .tlp-hero-stat-value {
+    font-size: 34px;
+  }
+  .tlp-page .tlp-hero-stats {
+    max-width: 560px;
+  }
+  .tlp-page .tlp-hero-maincta {
+    max-width: none;
+  }
+}
+
+/* ---- スマホ：最初の画面で「価値・実績・CTA」が入るように詰める ---- */
+@media (max-width: 767px) {
+  .tlp-page .tlp-hero-copy2 {
+    padding: 16px 16px 22px;
+  }
+  .tlp-page .tlp-hero-eyebrow {
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .tlp-page .tlp-hero-h1 {
+    font-size: 24px;
+    line-height: 1.36;
+  }
+  .tlp-page .tlp-hero-h2 {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.72;
+  }
+  .tlp-page .tlp-hero-stats {
+    gap: 4px;
+    max-width: none;
+    margin-top: 14px;
+  }
+  .tlp-page .tlp-hero-stat-value {
+    font-size: 26px;
+  }
+  .tlp-page .tlp-hero-stat-label {
+    margin-top: 3px;
+    font-size: 10.5px;
+  }
+  .tlp-page .tlp-hero-stats-note {
+    margin-top: 6px;
+    font-size: 10px;
+    line-height: 1.55;
+  }
+  .tlp-page .tlp-hero-ctas {
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .tlp-page .tlp-hero-maincta {
+    max-width: none;
+  }
+  /* 長いCTA文言でも欠けないように、スマホだけ折り返しを許可する */
+  .tlp-page .tlp-hero-cta-main {
+    min-height: 54px;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .tlp-page .tlp-hero-cta-note {
+    margin-top: 7px;
+    font-size: 12px;
+  }
+  .tlp-page .tlp-hero-note {
+    margin-top: 10px;
+    font-size: 11px;
+  }
+}

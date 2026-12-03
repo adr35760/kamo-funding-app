@@ -213,9 +213,8 @@ export default function TopLandingPage() {
 
       <main>
         {/* ===== Z1 ファーストビュー =====
-            2026-11-13 t iku指示: 元のKV画像（文字焼き込み済み）をそのまま使い、
-            元の実装どおり下段の小さいコピーとCTAだけを重ねる。
-            大見出しは画像内の文字なので、読み上げ・SEO用に sr-only の h1 を置く。 */}
+            2026-12-03 t iku指示: 「未来の訴求＋実績3つ＋無料診断CTA」で作り直し。
+            見出しは画像に焼き込まず、この h1（HTML）が正。 */}
         <section className="tlp-hero" aria-label="KAMOファンディング">
           <div className="tlp-hero-frame">
             {/* KVはLCP。寸法を明示してレイアウトシフトを防ぐ */}
@@ -229,20 +228,45 @@ export default function TopLandingPage() {
             />
             <div className="tlp-hero-copy2">
               <p className="tlp-hero-eyebrow">{LP_HERO.eyebrow}</p>
-              <h1 className="tlp-hero-h1">{LP_HERO.title}</h1>
+              {/* 2026-12-03 t iku指示: 見出しは2行固定（改行位置をJSXで明示＝Safariの語中折れ回避） */}
+              <h1 className="tlp-hero-h1">
+                {LP_HERO.titleLines.map(line => (
+                  <span className="tlp-hero-h1-line" key={line}>
+                    {line}
+                  </span>
+                ))}
+              </h1>
               <p className="tlp-hero-h2">{LP_HERO.sub}</p>
-              <p className="tlp-hero-body">{LP_HERO.description}</p>
+              {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記） */}
+              <div className="tlp-hero-stats" aria-label="クラウドファンディング支援実績">
+                {LP_HERO.stats.items.map(item => (
+                  <div className="tlp-hero-stat" key={item.label}>
+                    <p className="tlp-hero-stat-value">
+                      {item.value}
+                      <span className="tlp-hero-stat-unit">{item.unit}</span>
+                    </p>
+                    <p className="tlp-hero-stat-label">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="tlp-hero-stats-note">{LP_HERO.stats.note}</p>
               <div className="tlp-hero-ctas">
-                <a
-                  className="tlp-btn tlp-btn-primary tlp-hero-cta tlp-hero-cta-main"
-                  href={LP_HERO.ctaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={trackCta('fv')}
-                >
-                  {/* 2026-12-01: 光のスイープを文字の下に敷くためラベルを1つの箱にまとめる */}
-                  <span className="tlp-hero-cta-label">{LP_HERO.cta}</span>
-                </a>
+                <div className="tlp-hero-maincta">
+                  <a
+                    className="tlp-btn tlp-btn-primary tlp-hero-cta tlp-hero-cta-main"
+                    href={LP_HERO.ctaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={trackCta('fv')}
+                  >
+                    {/* 2026-12-01: 光のスイープを文字の下に敷くためラベルを1つの箱にまとめる */}
+                    <span className="tlp-hero-cta-label">{LP_HERO.cta}</span>
+                    <span className="tlp-hero-cta-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </a>
+                  <p className="tlp-hero-cta-note">{LP_HERO.ctaNote}</p>
+                </div>
                 {/* 2026-12-01 t iku指示: 45分診断CTAのすぐ下にリアルセミナー告知バナー */}
                 <a
                   className="tlp-hero-eventbanner"
