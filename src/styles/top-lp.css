@@ -2474,30 +2474,60 @@
   background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
 }
 .tlp-hero-redbanner {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1.5px solid rgba(232, 179, 58, 0.85);
+  /* 2026-12-03 t iku指示「枠を目立たせて」: 金の二重罫＋金の面＋発光で、
+     同じ並びの赤CTA（診断）と役割を分けたまま十分に目を引く枠にする */
+  /* 写真の上でも文字が沈まないよう、紺を敷いた上に金を重ねる */
+  background:
+    linear-gradient(135deg, rgba(232, 179, 58, 0.30) 0%, rgba(11, 26, 51, 0.78) 38%, rgba(11, 26, 51, 0.72) 100%);
+  border: 2px solid var(--gold-light);
   border-radius: 4px;
-  box-shadow: none;
+  box-shadow:
+    0 0 0 1px rgba(255, 235, 190, 0.55) inset,
+    0 0 0 4px rgba(232, 179, 58, 0.16),
+    0 10px 26px -14px rgba(232, 179, 58, 0.85);
+  /* 文言が長いので、小さい行と大きい行（＋矢印）を上下2段に固定する */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  padding: 12px 18px 13px;
 }
 .tlp-hero-redbanner::after {
   animation: none;
   opacity: 0;
 }
 .tlp-hero-redbanner:hover {
-  background: rgba(232, 179, 58, 0.14);
-  border-color: var(--gold-light);
-  box-shadow: none;
+  background:
+    linear-gradient(135deg, rgba(232, 179, 58, 0.42) 0%, rgba(11, 26, 51, 0.82) 38%, rgba(11, 26, 51, 0.76) 100%);
+  border-color: #FFE9A8;
+  box-shadow:
+    0 0 0 1px rgba(255, 235, 190, 0.7) inset,
+    0 0 0 5px rgba(232, 179, 58, 0.2),
+    0 12px 28px -14px rgba(232, 179, 58, 0.95);
   filter: none;
 }
-.tlp-hero-redbanner-main {
-  color: #fff;
-  text-decoration: none;
-}
 .tlp-hero-redbanner-lead {
-  color: var(--gold-pale);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.tlp-hero-redbanner-main {
+  color: #FFD86A;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-shadow: 0 1px 10px rgba(232, 179, 58, 0.45);
+}
+/* 小さい行は必ず1段目いっぱい＝主文言と矢印が2段目に並ぶ */
+.tlp-hero-redbanner-lead {
+  flex: 0 0 100%;
+  text-align: center;
 }
 .tlp-hero-redbanner-arrow {
   color: var(--gold-light);
+  font-size: 17px;
+  line-height: 1;
 }
 
 /* ===== Z1.5 実績：白の面。上下の余白だけ整える ===== */
@@ -3031,6 +3061,70 @@
   }
   .tlp-page .tlp-support-cta {
     padding: 42px 24px;
+  }
+}
+
+/* ===== FVのコピーが画像からはみ出さないようにする（2026-12-03 実測で修正） =====
+   16:9のKVに対してコピーが縦に長く、768〜1279pxでは下の白い面まで食み出していた。
+   1024〜1279px＝画像の上に重ねたまま文字と余白を詰め、
+   768〜1023px＝スマホと同じ「画像の下にコピー」の縦積みにする。 */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .tlp-page .tlp-hero-copy2 {
+    top: 5%;
+    width: 52%;
+    max-width: 660px;
+  }
+  .tlp-page .tlp-hero-h1 {
+    font-size: 3.3vw;
+  }
+  .tlp-page .tlp-hero-eyebrow {
+    font-size: 15px;
+    margin-bottom: 9px;
+  }
+  .tlp-page .tlp-hero-h2 {
+    font-size: clamp(14px, 1.2vw, 17px);
+    margin-top: 10px;
+  }
+  .tlp-page .tlp-hero-body {
+    font-size: 14px;
+    line-height: 1.85;
+    margin-top: 10px;
+  }
+  .tlp-page .tlp-hero-ctas {
+    margin-top: 14px;
+    gap: 9px;
+  }
+  .tlp-page .tlp-hero-note {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tlp-page .tlp-hero-copy2 {
+    position: static;
+    width: auto;
+    max-width: none;
+    transform: none;
+    padding: 26px 24px 30px;
+  }
+  .tlp-page .tlp-hero-eyebrow {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .tlp-page .tlp-hero-h1 {
+    font-size: 34px;
+  }
+  .tlp-page .tlp-hero-h2 {
+    font-size: 18px;
+    margin-top: 12px;
+  }
+  .tlp-page .tlp-hero-body {
+    font-size: 15px;
+  }
+  .tlp-page .tlp-hero-ctas {
+    margin-top: 22px;
+    gap: 12px;
   }
 }
 

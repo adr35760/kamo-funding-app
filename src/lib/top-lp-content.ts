@@ -62,9 +62,10 @@ export const LP_HERO = {
   cta: `自分の企画で資金がつくれるのか？個別相談応募（${CONSULT_MINUTES}分）`,
   /** 2026-11-24 t iku指示: 相談CTAはすべて予約前アンケート（CONSULT_URL=/consult）に統一 */
   ctaHref: CONSULT_URL,
-  /** 補助導線（説明会LPへ） */
-  subCtaLead: '全体像を知りたい方へ',
-  subCta: '無料説明会の日程を見る',
+  /** 補助導線（説明会LPへ）
+   *  2026-12-03 t iku指示: 「クラファンの集まる仕組み！全体像を知りたい方へ！掲載説明会に参加する！」に変更 */
+  subCtaLead: 'クラファンの集まる仕組み！全体像を知りたい方へ！',
+  subCta: '掲載説明会に参加する！',
   subCtaHref: '/lp',
   /**
    * 2026-12-01 t iku指示: 45分診断CTA（赤いbox）のすぐ下にリアルセミナー告知バナー。
