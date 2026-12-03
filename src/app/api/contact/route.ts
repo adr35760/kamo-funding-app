@@ -47,6 +47,8 @@ export async function POST(request: NextRequest) {
     email: value.email,
     phone: value.phone,
     message: value.message,
+    // メンターの紹介依頼（/contact?topic=mentor）のときだけ入る
+    ...(value.mentorMode ? { mentors: value.mentors, mentorMode: value.mentorMode } : {}),
   };
 
   const [confirmation, notification] = await Promise.all([

@@ -6,6 +6,7 @@ import { referralShareUrl, siteOrigin } from '@/lib/referral-link';
 import { CONSULT_CALENDAR_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import { CONSULT_PAID_STATUS } from '@/lib/consult-booking-shared';
 import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/referral-message';
+import { formatMentorList } from '@/lib/mentors';
 import {
   AI_SEMINAR,
   REAL_SEMINAR,
@@ -1695,6 +1696,19 @@ export interface ContactMailInput {
   email: string;
   phone: string;
   message: string;
+  /** 紹介を希望するメンター名（/contact?topic=mentor のときだけ） */
+  mentors?: string[];
+  /** selected=名前を選んだ／none=選ばずに相談する */
+  mentorMode?: 'selected' | 'none';
+}
+
+/** メール本文に載せる希望メンターの値。topic=mentor 以外では空文字 */
+function contactMentorsValue(input: ContactMailInput): string {
+  if (!input.mentorMode) return '';
+  if (input.mentorMode === 'none' || !input.mentors || input.mentors.length === 0) {
+    return '指定なし（担当よりご提案します）';
+  }
+  return escapeHtml(formatMentorList(input.mentors));
 }
 
 function contactMessageHtml(message: string): string {
@@ -1718,6 +1732,7 @@ export function contactConfirmationHtml(input: ContactMailInput): string {
 
       <div style="margin:20px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
         <p style="margin:0 0 6px;">お問い合わせの種類：<strong>${escapeHtml(input.kind)}</strong></p>
+        ${contactMentorsValue(input) ? `<p style="margin:0 0 6px;">希望メンター：${contactMentorsValue(input)}</p>` : ''}
         <p style="margin:0;">お問い合わせ内容：<br />${contactMessageHtml(input.message)}</p>
       </div>
 
@@ -1754,6 +1769,7 @@ export function contactAdminNotificationHtml(input: ContactMailInput, receivedAt
       <p style="margin:0 0 12px;font-weight:700;">サイトのお問い合わせフォームから送信がありました。</p>
       <table style="border-collapse:collapse;font-size:14px;">
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">種類</th><td><strong>${escapeHtml(input.kind)}</strong></td></tr>
+        ${contactMentorsValue(input) ? `<tr><th style="text-align:left;padding:4px 16px 4px 0;">希望メンター</th><td>${contactMentorsValue(input)}</td></tr>` : ''}
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">氏名</th><td>${escapeHtml(input.name)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">会社・媒体</th><td>${input.organization ? escapeHtml(input.organization) : '（未入力）'}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">メール</th><td>${escapeHtml(input.email)}</td></tr>

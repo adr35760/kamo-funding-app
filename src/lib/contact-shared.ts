@@ -9,14 +9,20 @@
  * メールアドレスの記載（特商法表記）しかなかった。
  */
 
+import { isMentorName, orderMentorNames } from './mentors';
+
 /** 用件の選択肢。取材は件名・本文のテンプレートを出し分けるために独立させる */
 export const CONTACT_KINDS = [
   'サービスについての質問',
   '掲載・支援のご相談',
+  'メンターの紹介依頼',
   '取材・メディア掲載の依頼',
   'その他',
 ] as const;
 export type ContactKind = (typeof CONTACT_KINDS)[number];
+
+/** メンター紹介の判定（/contact?topic=mentor のとき自動選択する） */
+export const CONTACT_MENTOR_KIND: ContactKind = 'メンターの紹介依頼';
 
 /** 取材依頼の判定（画面の補足表示・メール件名の接頭辞に使う） */
 export const CONTACT_PRESS_KIND: ContactKind = '取材・メディア掲載の依頼';
@@ -26,6 +32,12 @@ export const CONTACT_ORGANIZATION_MAX = 120;
 export const CONTACT_PHONE_MAX = 30;
 export const CONTACT_MESSAGE_MIN = 20;
 export const CONTACT_MESSAGE_MAX = 2000;
+
+/** メンター選択の上限（メイン8＋サブ10） */
+export const CONTACT_MENTORS_MAX = 18;
+
+/** メンターの選び方。selected=名前を選んだ／none=選ばずに相談する */
+export type MentorMode = 'selected' | 'none';
 
 /** 画面から送られてくる値 */
 export interface ContactInput {
@@ -38,6 +50,10 @@ export interface ContactInput {
   phone: string;
   message: string;
   agree: boolean;
+  /** 紹介を希望するメンター名（/contact?topic=mentor のときだけ送られる） */
+  mentors?: string[];
+  /** メンターの選び方（topic=mentor のときだけ送られる） */
+  mentorMode?: string;
 }
 
 export interface ContactValue {
@@ -48,6 +64,10 @@ export interface ContactValue {
   phone: string;
   message: string;
   agree: true;
+  /** 希望メンター（表示順に整えたもの。通常のお問い合わせでは空配列） */
+  mentors: string[];
+  /** topic=mentor のときだけ入る */
+  mentorMode?: MentorMode;
 }
 
 export function isContactKind(value: string): value is ContactKind {
@@ -75,6 +95,33 @@ export function validateContact(
   const phone = String(body.phone ?? '').trim();
   const message = String(body.message ?? '').trim();
   const agree = body.agree === true;
+
+  // メンター選択（topic=mentor のときだけ来る）。名前は mentors.ts の一覧と照合する
+  let mentorMode: MentorMode | undefined;
+  let mentors: string[] = [];
+  if (body.mentorMode !== undefined) {
+    const rawMode = String(body.mentorMode ?? '').trim();
+    if (rawMode !== 'selected' && rawMode !== 'none') {
+      errors.push('メンターの選択内容を確認できませんでした。画面を再読み込みしてお試しください');
+    } else {
+      mentorMode = rawMode;
+    }
+  }
+  if (Array.isArray(body.mentors) && body.mentors.length > 0) {
+    const raw = body.mentors.map((name) => String(name ?? '').trim()).filter(Boolean);
+    const unique = orderMentorNames(raw);
+    if (unique.length !== raw.length || !raw.every(isMentorName)) {
+      errors.push('メンターの選択内容を確認できませんでした。画面を再読み込みしてお試しください');
+    } else if (unique.length > CONTACT_MENTORS_MAX) {
+      errors.push(`メンターは${CONTACT_MENTORS_MAX}名まで選択できます`);
+    } else {
+      mentors = unique;
+    }
+  }
+  if (mentorMode === 'selected' && mentors.length === 0) {
+    errors.push('紹介を希望するメンターを1名以上選ぶか、「メンターを選ばずに相談する」を選んでください');
+  }
+  if (mentorMode === 'none') mentors = [];
 
   if (!kind) errors.push('お問い合わせの種類を選択してください');
   else if (!isContactKind(kind)) {
@@ -119,6 +166,8 @@ export function validateContact(
       phone,
       message,
       agree: true,
+      mentors,
+      ...(mentorMode ? { mentorMode } : {}),
     },
   };
 }

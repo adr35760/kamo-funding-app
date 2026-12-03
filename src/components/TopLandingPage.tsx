@@ -5,6 +5,7 @@ import '@/styles/top-lp.css';
 import SiteHeader from '@/components/SiteHeader';
 import StatsBanner from '@/components/StatsBanner';
 import LegalFooter from '@/components/LegalFooter';
+import MentorsSection from '@/components/MentorsSection';
 import { CONSULT_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import {
   LP_CARDS,
@@ -517,6 +518,11 @@ export default function TopLandingPage() {
             </div>
           </div>
         </section>
+
+        {/* ===== 挑戦者サポートメンター一覧（2026-12-03 t iku承認モックアップ） =====
+            4つの入り口（③アドバイザー・④EXPO）のすぐ下に置く紺の帯。
+            ヘッダーにはメンターのリンクを追加しない（t iku明示）。 */}
+        <MentorsSection />
 
         {/* ===== Z4 信頼性 ===== */}
         <section className="tlp-trust">

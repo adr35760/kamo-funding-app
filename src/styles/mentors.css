@@ -1,0 +1,850 @@
+/* ===== 挑戦者サポートメンター一覧（トップページ） =====
+   2026-12-03 t iku承認モックアップ（assets/mentors-mock）を実装。
+   紺（--navy-deep）の帯／白カード／金の肩書チップ。4色（紺・白・金・赤）のみ。
+   ============================================================================ */
+
+.tlp-page .tlp-mentors {
+  --mentor-navy: #071528;
+  --mentor-navy-soft: #0d1f38;
+  --mentor-gold: #c8901a;
+  --mentor-gold-light: #e8b33a;
+  padding: 88px 0 72px;
+  background: var(--mentor-navy);
+  border-top: 1px solid rgba(232, 179, 58, 0.22);
+  color: #fff;
+}
+
+/* ---- 見出し ---- */
+.tlp-page .tlp-mentors-eyebrow {
+  margin-bottom: 20px;
+  color: var(--mentor-gold-light);
+  letter-spacing: 0.42em;
+}
+.tlp-page .tlp-mentors-eyebrow::before,
+.tlp-page .tlp-mentors-eyebrow::after {
+  background: linear-gradient(90deg, rgba(232, 179, 58, 0), rgba(232, 179, 58, 0.75));
+}
+.tlp-page .tlp-mentors-eyebrow::after {
+  background: linear-gradient(90deg, rgba(232, 179, 58, 0.75), rgba(232, 179, 58, 0));
+}
+
+.tlp-page .tlp-mentors-h2 {
+  color: #fff;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+.tlp-page .tlp-mentors-h2::after {
+  width: 56px;
+  height: 2px;
+  margin-top: 18px;
+}
+
+.tlp-mentors-sub {
+  margin: 18px 0 0;
+  color: var(--mentor-gold-light);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+.tlp-mentors-sub-dot {
+  margin: 0 0.5em;
+  color: rgba(232, 179, 58, 0.55);
+}
+
+.tlp-mentors-lead {
+  max-width: 900px;
+  margin: 22px auto 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  line-height: 2;
+  text-align: center;
+}
+
+/* ---- グループ見出し（MAIN MENTORS メインメンター 8名 ───） ---- */
+.tlp-mentors-group {
+  margin-top: 64px;
+}
+.tlp-mentors-group-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.tlp-mentors-group-label {
+  color: var(--mentor-gold-light);
+  font-family: Montserrat, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+.tlp-mentors-group-title {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.tlp-mentors-group-count {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tlp-mentors-group-line {
+  flex: 1 1 auto;
+  height: 1px;
+  min-width: 24px;
+  background: linear-gradient(90deg, rgba(232, 179, 58, 0.5), rgba(232, 179, 58, 0.05));
+}
+
+/* ---- メイン：4列×2段 ---- */
+.tlp-mentors-main {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tlp-mentor {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  box-shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.85);
+}
+.tlp-mentor-photo {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #e8ecf3;
+}
+.tlp-mentor-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tlp-mentor-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 16px 20px;
+  color: #0f1b2d;
+}
+.tlp-mentor-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  background: #fbf3df;
+  border: 1px solid rgba(200, 144, 26, 0.55);
+  border-radius: 3px;
+  color: #8a6212;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+}
+.tlp-mentor-affiliation {
+  color: #6b7789;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.tlp-mentor-name {
+  margin: 2px 0 0;
+  color: #0b1d3a;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+.tlp-mentor-profile {
+  margin: 2px 0 0;
+  color: #44536a;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* ---- サブ：5列×2段（丸写真＋肩書＋名前＋一言） ---- */
+.tlp-mentors-sub {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tlp-submentor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px;
+  background: var(--mentor-navy-soft);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 4px;
+  min-width: 0;
+}
+.tlp-submentor-photo {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e8ecf3;
+}
+.tlp-submentor-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tlp-submentor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.tlp-submentor-chip {
+  align-self: flex-start;
+  padding: 0 6px;
+  background: rgba(232, 179, 58, 0.14);
+  border: 1px solid rgba(232, 179, 58, 0.4);
+  border-radius: 2px;
+  color: var(--mentor-gold-light);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.tlp-submentor-affiliation {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tlp-submentor-name {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.tlp-submentor-note {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+/* ---- 3ステップ＋CTA ---- */
+.tlp-mentors-footer {
+  margin-top: 72px;
+  text-align: center;
+}
+.tlp-mentors-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tlp-mentors-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.tlp-mentors-step + .tlp-mentors-step::before {
+  content: '';
+  width: 44px;
+  height: 1px;
+  margin-right: 13px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.tlp-mentors-step-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(232, 179, 58, 0.75);
+  border-radius: 50%;
+  color: var(--mentor-gold-light);
+  font-family: Montserrat, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.tlp-mentors-step-text {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tlp-mentors-note {
+  margin: 30px auto 0;
+  max-width: 780px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+
+.tlp-page .tlp-mentors-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 520px;
+  max-width: 100%;
+  margin-top: 26px;
+  padding: 18px 34px;
+  background: linear-gradient(180deg, #f0182a 0%, #e60012 52%, #c20010 100%);
+  border-radius: 4px;
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 16px 34px -18px rgba(230, 0, 18, 0.9);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tlp-page .tlp-mentors-cta:hover {
+  background: linear-gradient(180deg, #e60012 0%, #c20010 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -18px rgba(230, 0, 18, 0.95);
+}
+.tlp-mentors-cta-arrow {
+  font-size: 15px;
+  line-height: 1;
+}
+.tlp-mentors-cta-note {
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11.5px;
+}
+.tlp-mentors-disclaimer {
+  margin: 34px 0 0;
+  color: rgba(255, 255, 255, 0.36);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+/* ---- レスポンシブ ----
+   1440/1133: 4列・5列のまま。1023以下: 3列→2列。767以下: 1列。 */
+@media (max-width: 1099px) {
+  .tlp-mentors-main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tlp-mentors-sub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) {
+  .tlp-page .tlp-mentors { padding: 72px 0 60px; }
+}
+@media (max-width: 899px) {
+  .tlp-mentors-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .tlp-mentors-sub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tlp-page .tlp-mentors-h2 { font-size: 30px; }
+  .tlp-mentors-br { display: none; }
+}
+@media (max-width: 767px) {
+  .tlp-page .tlp-mentors { padding: 56px 0 48px; }
+  .tlp-page .tlp-mentors-h2 { font-size: 24px; letter-spacing: 0.04em; }
+  .tlp-page .tlp-mentors-eyebrow { font-size: 10px; letter-spacing: 0.3em; margin-bottom: 14px; }
+  .tlp-mentors-sub { font-size: 13px; margin-top: 14px; }
+  .tlp-mentors-lead { font-size: 12.5px; line-height: 1.9; margin-top: 16px; text-align: left; }
+  .tlp-mentors-group { margin-top: 44px; }
+  .tlp-mentors-group-head { gap: 10px; margin-bottom: 16px; }
+  .tlp-mentors-group-label { font-size: 9.5px; letter-spacing: 0.14em; }
+  .tlp-mentors-group-title { font-size: 13px; }
+  .tlp-mentors-main,
+  .tlp-mentors-sub { grid-template-columns: 1fr; }
+  .tlp-mentor { flex-direction: column; }
+  .tlp-mentor-photo { aspect-ratio: 4 / 5; }
+  .tlp-mentor-name { font-size: 20px; }
+  .tlp-mentor-body { padding: 14px 16px 18px; }
+  .tlp-submentor { padding: 11px 12px; }
+  .tlp-mentors-footer { margin-top: 48px; }
+  .tlp-mentors-steps { flex-direction: column; align-items: flex-start; gap: 12px; width: max-content; margin: 0 auto; }
+  .tlp-mentors-step + .tlp-mentors-step::before { display: none; }
+  .tlp-mentors-note { font-size: 12px; text-align: left; }
+  .tlp-page .tlp-mentors-cta {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    padding: 16px 18px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .tlp-mentors-cta-note { font-size: 10.5px; }
+  .tlp-mentors-disclaimer { font-size: 10px; text-align: left; }
+}
+
+/* topic=mentor のときだけフォームカードを広げる（通常のお問い合わせは600pxのまま） */
+.contact-page .form-section.is-mentor .container { max-width: 1180px; }
+.contact-page .form-section.is-mentor .form-card {
+  max-width: 1120px;
+  padding-left: 40px;
+  padding-right: 40px;
+}
+.contact-page .contact-fields-form { max-width: 720px; margin-left: auto; margin-right: auto; }
+
+/* ==========================================================================
+   /contact?topic=mentor — メンター選択UI
+   2026-12-03 t iku承認モックアップ（mentors-select.png）。
+   既存フォーム（白カード）の中に差し込む。スマホは1列。
+   ========================================================================== */
+.contact-page .contact-mentors {
+  margin: 26px 0 8px;
+  padding: 26px 26px 30px;
+  background: #f7f9fc;
+  border: 1px solid #e3e8f1;
+  border-radius: 6px;
+}
+
+/* ---- ステップ ---- */
+.contact-mentors-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0 0 26px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid #e3e8f1;
+  list-style: none;
+}
+.contact-mentors-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8993a3;
+  font-size: 12px;
+  font-weight: 600;
+}
+.contact-mentors-step + .contact-mentors-step::before {
+  content: '';
+  width: 56px;
+  height: 1px;
+  margin: 0 16px;
+  background: #d7dee9;
+}
+.contact-mentors-step-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #c8d0dd;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.contact-mentors-step.is-current {
+  color: #0b1d3a;
+  font-weight: 800;
+}
+.contact-mentors-step.is-current .contact-mentors-step-no {
+  background: #0b1d3a;
+  border-color: #0b1d3a;
+  color: #fff;
+}
+
+/* ---- 見出し ---- */
+.contact-mentors-eyebrow {
+  margin: 0 0 8px;
+  color: #8a6212;
+  font-family: Montserrat, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+.contact-mentors-heading {
+  margin: 0;
+  color: #0b1d3a;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+.contact-mentors-lead {
+  margin: 12px 0 0;
+  color: #44536a;
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+
+/* ---- レイアウト：左リスト＋右サマリー ---- */
+.contact-mentors-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 26px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+/* ---- 絞り込み ---- */
+.contact-mentors-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.contact-mentors-filter {
+  padding: 7px 14px;
+  background: #fff;
+  border: 1px solid #d7dee9;
+  border-radius: 999px;
+  color: #44536a;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.contact-mentors-filter span {
+  margin-left: 2px;
+  color: #8993a3;
+  font-weight: 600;
+}
+.contact-mentors-filter:hover {
+  border-color: #0b1d3a;
+  color: #0b1d3a;
+}
+.contact-mentors-filter.is-on {
+  background: #0b1d3a;
+  border-color: #0b1d3a;
+  color: #fff;
+}
+.contact-mentors-filter.is-on span {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ---- 選択リスト（2列） ---- */
+.contact-mentors-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-mentor-option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  height: 100%;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1.5px solid #dfe5ee;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.contact-mentor-option:hover {
+  border-color: #9fb0c8;
+}
+.contact-mentor-option.is-checked {
+  background: #f2f5fb;
+  border-color: #0b1d3a;
+  box-shadow: 0 6px 16px -12px rgba(11, 29, 58, 0.6);
+}
+.contact-mentor-option.is-muted {
+  /* 「選ばずに相談」中でも、クリックすれば選択に戻れる（操作は止めない） */
+  opacity: 0.45;
+}
+/* ネイティブのチェックは隠し、四角のチェックを自前で描く */
+.contact-mentor-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.contact-mentor-check {
+  position: relative;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  background: #fff;
+  border: 1.5px solid #c2cbd9;
+  border-radius: 3px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.contact-mentor-option.is-checked .contact-mentor-check {
+  background: #0b1d3a;
+  border-color: #0b1d3a;
+}
+.contact-mentor-option.is-checked .contact-mentor-check::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+.contact-mentor-option input:focus-visible + .contact-mentor-check {
+  outline: 2px solid #c8901a;
+  outline-offset: 2px;
+}
+.contact-mentor-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.contact-mentor-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.contact-mentor-name-row strong {
+  color: #0b1d3a;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.contact-mentor-chip {
+  padding: 0 7px;
+  background: #fbf3df;
+  border: 1px solid rgba(200, 144, 26, 0.5);
+  border-radius: 2px;
+  color: #8a6212;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.contact-mentor-affiliation {
+  color: #6b7789;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 右：選択中パネル ---- */
+.contact-mentors-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 90px;
+}
+.contact-mentors-panel {
+  padding: 18px 18px 16px;
+  background: #fff;
+  border: 1px solid #e3e8f1;
+  border-radius: 6px;
+  box-shadow: 0 14px 34px -26px rgba(11, 29, 58, 0.45);
+}
+.contact-mentors-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf1f7;
+  color: #0b1d3a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.contact-mentors-count {
+  padding: 1px 9px;
+  background: #fbf3df;
+  border: 1px solid rgba(200, 144, 26, 0.5);
+  border-radius: 999px;
+  color: #8a6212;
+  font-size: 11px;
+  font-weight: 800;
+}
+.contact-mentors-selected {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-mentors-selected li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.contact-mentors-selected-photo {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e8ecf3;
+}
+.contact-mentors-selected-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.contact-mentors-selected-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.contact-mentors-selected-body strong {
+  color: #0b1d3a;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.contact-mentors-selected-body span {
+  color: #8993a3;
+  font-size: 9.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact-mentors-remove {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #9aa5b6;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.contact-mentors-remove:hover {
+  color: #e60012;
+}
+.contact-mentors-empty {
+  margin: 14px 0 0;
+  color: #8993a3;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+.contact-page .contact-mentors-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 13px 14px;
+  background: linear-gradient(180deg, #f0182a 0%, #e60012 52%, #c20010 100%);
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.contact-page .contact-mentors-next:hover {
+  background: linear-gradient(180deg, #e60012 0%, #c20010 100%);
+}
+.contact-mentors-panel-note {
+  margin: 10px 0 0;
+  color: #8993a3;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.contact-page .contact-mentors-none {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  border-top: 1px solid #edf1f7;
+  color: #44536a;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.contact-page .contact-mentors-none:hover,
+.contact-page .contact-mentors-none.is-on {
+  color: #0b1d3a;
+}
+
+/* ---- 右：流れ ---- */
+.contact-mentors-flow {
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #e3e8f1;
+  border-radius: 6px;
+}
+.contact-mentors-flow h4 {
+  margin: 0 0 10px;
+  color: #0b1d3a;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.contact-mentors-flow ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-mentors-flow li {
+  color: #44536a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.contact-mentors-flow li span {
+  margin-right: 8px;
+  color: #8a6212;
+  font-family: Montserrat, sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.contact-mentors-flow p {
+  margin: 10px 0 0;
+  color: #8993a3;
+  font-size: 10px;
+}
+
+/* ---- レスポンシブ ---- */
+@media (max-width: 1023px) {
+  .contact-mentors-layout { grid-template-columns: 1fr; gap: 18px; }
+  .contact-page .contact-mentors { padding: 22px 20px 24px; }
+  .contact-mentors-heading { font-size: 24px; }
+}
+@media (max-width: 899px) {
+  .contact-mentors-side { position: static; }
+  /* スマホでは選んだ人を先に見せる（選ぶ→下に入力の順） */
+  .contact-mentors-side { order: -1; }
+  .contact-mentors-flow { display: none; }
+}
+@media (max-width: 767px) {
+  .contact-page .contact-mentors { margin: 20px -6px 4px; padding: 18px 14px 20px; }
+  .contact-mentors-steps { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 20px; padding-bottom: 16px; }
+  .contact-mentors-step { font-size: 10.5px; gap: 5px; white-space: nowrap; }
+  .contact-mentors-step + .contact-mentors-step::before { display: none; }
+  .contact-mentors-step-no { width: 21px; height: 21px; font-size: 10px; }
+  .contact-mentors-heading { font-size: 20px; }
+  .contact-mentors-lead { font-size: 12.5px; line-height: 1.85; }
+  .contact-mentors-list { grid-template-columns: 1fr; }
+  .contact-mentors-filter { padding: 6px 11px; font-size: 10.5px; }
+  .contact-mentor-option { padding: 11px 12px; }
+}
