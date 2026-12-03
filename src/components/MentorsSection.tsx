@@ -101,6 +101,21 @@ export default function MentorsSection() {
           </ul>
         </div>
 
+        {/* 2026-12-04 t iku指示: 毎月のオンライン面談＝スタートアップEXPOへ */}
+        <a
+          className="tlp-mentors-expo"
+          href="https://foex.online/startup/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span className="tlp-mentors-expo-text">
+            サポートメンターに一度に会える毎月のオンライン面談は
+            <br className="tlp-mentors-br" />
+            スタートアップEXPOに登録を
+          </span>
+          <span className="tlp-mentors-expo-arrow" aria-hidden="true">→</span>
+        </a>
+
         {/* 2026-12-04 t iku指示: サポートメンター募集の導線（問い合わせへ） */}
         <div className="tlp-mentors-recruit">
           <p className="tlp-mentors-recruit-label">RECRUIT</p>

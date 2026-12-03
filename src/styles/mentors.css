@@ -909,3 +909,37 @@
   .tlp-mentors-recruit-title { font-size: 20px; }
   .tlp-mentors-recruit-cta { width: 100%; justify-content: center; }
 }
+
+/* ===== 毎月のオンライン面談（スタートアップEXPOへ・2026-12-04 t iku指示） ===== */
+.tlp-mentors-expo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 34px auto 0;
+  max-width: 760px;
+  padding: 16px 22px;
+  border-top: 1px solid rgba(232, 179, 58, 0.5);
+  border-bottom: 1px solid rgba(232, 179, 58, 0.5);
+  color: #fff;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.tlp-mentors-expo:hover { background: rgba(232, 179, 58, 0.1); }
+.tlp-mentors-expo-text {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  color: #fff;
+}
+.tlp-mentors-expo-arrow {
+  color: var(--mentor-gold-light);
+  font-size: 15px;
+  font-weight: 800;
+  transition: transform 0.2s ease;
+}
+.tlp-mentors-expo:hover .tlp-mentors-expo-arrow { transform: translateX(4px); }
+@media (max-width: 767px) {
+  .tlp-mentors-expo-text { font-size: 13px; }
+}
