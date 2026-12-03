@@ -933,13 +933,13 @@
 .tlp-mentors-expo::before {
   content: '';
   position: absolute;
-  left: -18px;
+  left: 22px;
   top: 50%;
-  width: 190px;
-  height: 190px;
+  width: 150px;
+  height: 150px;
   transform: translateY(-50%);
   background: url('/kamo-logo-icon.png') no-repeat center / contain;
-  opacity: 0.16;
+  opacity: 0.13;
   pointer-events: none;
 }
 .tlp-mentors-expo:hover {
