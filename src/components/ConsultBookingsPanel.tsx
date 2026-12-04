@@ -122,6 +122,11 @@ export default function ConsultBookingsPanel() {
   const [savingId, setSavingId] = useState<string | null>(null);
   /** 行ごとの更新エラー */
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+  /** 「今すぐ取得」の実行中 */
+  const [syncing, setSyncing] = useState(false);
+  /** 「今すぐ取得」の結果メッセージ */
+  const [syncMessage, setSyncMessage] = useState('');
+  const [syncError, setSyncError] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -205,6 +210,44 @@ export default function ConsultBookingsPanel() {
     }
   };
 
+  /**
+   * 「今すぐ取得」。Vercel Cron は1日1回なので、鍵を入れた直後の確認に使う。
+   * カレンダーからの読み取りだけで、書き込みはしない。
+   */
+  const runSync = async () => {
+    setSyncing(true);
+    setSyncMessage('');
+    setSyncError('');
+    try {
+      const res = await fetch('/api/admin/appointments/sync', { method: 'POST' });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        skipped?: string;
+        fetched?: number;
+        matched?: number;
+        candidates?: number;
+        needsMigration?: boolean;
+        error?: string;
+        message?: string;
+      };
+      if (json.skipped === 'no_credentials') {
+        setSyncError('カレンダーが未接続のため取得できません（設定待ち）');
+      } else if (!res.ok || !json.ok) {
+        setSyncError(json.error || 'カレンダーから取得できませんでした');
+      } else {
+        setSyncMessage(
+          `カレンダーから${json.fetched ?? 0}件を取得し、${json.matched ?? 0}件が申込と一致、` +
+            `${json.candidates ?? 0}件が候補でした。`
+        );
+        await load();
+      }
+    } catch {
+      setSyncError('カレンダーから取得できませんでした（通信エラー）');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const rows = useMemo(() => bookings ?? [], [bookings]);
 
   const counts = useMemo(() => {
@@ -262,6 +305,23 @@ export default function ConsultBookingsPanel() {
             <option value="clicked">「予約しました」を押した人</option>
             <option value="unbooked">未予約だけ（クリックも実予約もなし）</option>
           </select>
+          {calendarConfigured && (
+            <button
+              onClick={runSync}
+              disabled={syncing || loading}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 6,
+                border: '1px solid #1A73E8',
+                background: syncing ? '#f5f5f5' : '#fff',
+                color: '#1A73E8',
+                cursor: syncing || loading ? 'not-allowed' : 'pointer',
+                fontSize: 13,
+              }}
+            >
+              {syncing ? '取得中…' : '今すぐ取得'}
+            </button>
+          )}
           <button
             onClick={load}
             disabled={loading}
@@ -292,6 +352,38 @@ export default function ConsultBookingsPanel() {
           }}
         >
           {error}
+        </div>
+      )}
+
+      {syncMessage && (
+        <div
+          style={{
+            background: '#E8F5E9',
+            border: '1px solid #A5D6A7',
+            borderRadius: 8,
+            padding: 12,
+            marginBottom: 16,
+            fontSize: 13,
+            color: '#1B5E20',
+          }}
+        >
+          {syncMessage}
+        </div>
+      )}
+
+      {syncError && (
+        <div
+          style={{
+            background: '#FDECEA',
+            border: '1px solid #F5C6C6',
+            borderRadius: 8,
+            padding: 12,
+            marginBottom: 16,
+            fontSize: 13,
+            color: '#B71C1C',
+          }}
+        >
+          {syncError}
         </div>
       )}
 
