@@ -12,7 +12,6 @@ const SHOW_MENTORS = false;
 import { CONSULT_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import {
   LP_CARDS,
-  LP_BRAND,
   LP_EMPATHY,
   LP_FINAL,
   LP_FOLLOW,
@@ -25,6 +24,7 @@ import {
   LP_STEPS,
   LP_SUCCESS,
   LP_SUPPORT,
+  LP_VALUES,
   type LpCard,
   type LpSuccessCategory,
 } from '@/lib/top-lp-content';
@@ -62,8 +62,8 @@ import { track, type CtaPosition } from '@/lib/analytics';
  * 🔴 未確定値は src/lib/top-lp-content.ts に集約する（本文にベタ書きしない）。
  */
 
-/** TODO(t iku確認中: 仕様書§7は「30分」。実際の予約枠は45分のため定数で表示／PM判断 2026-10-27) */
-const FINAL_NOTE = `クラファン事業資金づくり診断（無料${CONSULT_MINUTES}分）。経験豊富なアドバイザーが対応します`;
+/** 最終CTAの補足（2026-12-05: 押した後に何が起きるかを1文で。所要時間は定数から） */
+const FINAL_NOTE = `お申し込みは、フォーム入力→日時選択の2ステップ。無料・オンライン${CONSULT_MINUTES}分です。`;
 
 /**
  * Z3.5 成功事例カード（2026-11-22 t iku指示 / 2026-12-04 追加）。
@@ -121,6 +121,26 @@ function withNowrapAmounts(text: string) {
 }
 
 type SubmitState = 'idle' | 'submitting' | 'error' | 'done';
+
+/**
+ * 「\n」を**スマホだけの改行**（<br class="tlp-br-sp">）に変換する。
+ * PCでは <br> を display:none にして1行につなげる＝幅の広い画面で不自然に折らない。
+ * 🔴 主にカタカナ語（クラウドファンディング）が語中で折れるのを防ぐために使う。
+ */
+function SpBrText({ text }: { text: string }) {
+  const [head, tail] = text.split('\n');
+  return (
+    <>
+      {head}
+      {tail ? (
+        <>
+          <br className="tlp-br-sp" />
+          {tail}
+        </>
+      ) : null}
+    </>
+  );
+}
 
 export default function TopLandingPage() {
   const formRef = useRef<HTMLElement | null>(null);
@@ -302,13 +322,19 @@ export default function TopLandingPage() {
               <p className="tlp-hero-eyebrow">{LP_HERO.eyebrow}</p>
               {/* 2026-12-03 t iku指示: 見出しは2行固定（改行位置をJSXで明示＝Safariの語中折れ回避） */}
               <h1 className="tlp-hero-h1">
-                {LP_HERO.titleLines.map(line => (
+                {LP_HERO.titleLines.map((line) => (
                   <span className="tlp-hero-h1-line" key={line}>
-                    {line}
+                    <SpBrText text={line} />
                   </span>
                 ))}
               </h1>
-              <p className="tlp-hero-h2">{LP_HERO.sub}</p>
+              <p className="tlp-hero-h2">
+                {LP_HERO.subLines.map((line) => (
+                  <span className="tlp-hero-h2-line" key={line}>
+                    {line}
+                  </span>
+                ))}
+              </p>
               {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記） */}
               <div className="tlp-hero-stats" aria-label="クラウドファンディング支援実績">
                 {LP_HERO.stats.items.map(item => (
@@ -385,16 +411,75 @@ export default function TopLandingPage() {
           </div>
         </section>
 
-        {/* ===== Z2 共感（2026-12-04 心理導線の並べ替え：FV・実績の直後） =====
-            旧 .tlp-hub の導入部（見出し・本文）を独立セクションに切り出す。
-            🔴 文言は LP_EMPATHY のまま（一字も変えない）。4つの入り口はページ末尾の
-            「その他の事業」へ移し、導入の1文（LP_EMPATHY.lead）だけをそこに残す。 */}
+        {/* ===== Z2 悩み（2026-12-05 t iku依頼 §6：悩みを7つ言語化） =====
+            FV・実績の直後で「自分のことだ」と思ってもらい、次の「5つの価値」へ渡す。
+            🔴 不安を煽らない。並べたあとに「整理すればかたちにできる」で受け止める。
+            🔴 7項目をそのまま縦に並べると長いので、PCは2列（最後の1つは全幅）。 */}
         <section className="tlp-empathy" aria-label={LP_EMPATHY.heading}>
           <div className="tlp-inner">
-            <div className="tlp-hub-lead">
-              <p className="tlp-eyebrow">{LP_SECTION_LABELS.empathy}</p>
-              <h2 className="tlp-h2">{LP_EMPATHY.heading}</h2>
-              <p className="tlp-body">{LP_EMPATHY.body}</p>
+            <p className="tlp-eyebrow">{LP_SECTION_LABELS.empathy}</p>
+            <h2 className="tlp-h2">{LP_EMPATHY.heading}</h2>
+            <p className="tlp-empathy-lead">{LP_EMPATHY.lead}</p>
+            <ul className="tlp-worries">
+              {LP_EMPATHY.worries.map((worry) => (
+                <li className="tlp-worry" key={worry}>
+                  <span className="tlp-worry-mark" aria-hidden="true" />
+                  <span className="tlp-worry-text">{worry}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="tlp-worries-bridge">{LP_EMPATHY.bridge}</p>
+          </div>
+        </section>
+
+        {/* ===== Z2.5 5つの価値（2026-12-05 t iku依頼 §5・第4ブロック） =====
+            悩みの直後に「クラウドファンディングで何が得られるか」を5つ並べる。
+            🔴 旧「ブランド価値」節（FAQの後）の宣言と締めをここへ統合・移設した。
+               同じ「5つの価値」を2か所に置かないため（LP_VALUES のコメント参照）。
+            🔴 アンカー #brand は既存リンクを壊さないためこの節に残す。 */}
+        <section className="tlp-values" id="brand" aria-label={LP_VALUES.heading}>
+          <div className="tlp-inner">
+            <p className="tlp-eyebrow">{LP_SECTION_LABELS.values}</p>
+            <h2 className="tlp-h2 tlp-values-h2">
+              <SpBrText text={LP_VALUES.heading} />
+            </h2>
+            <p className="tlp-values-message">
+              {LP_VALUES.messageLines.map((line) => (
+                <span className="tlp-values-message-line" key={line}>
+                  {line}
+                </span>
+              ))}
+            </p>
+            <p className="tlp-values-lead">
+              {LP_VALUES.leadLines.map((line) => (
+                <span className="tlp-values-lead-line" key={line}>
+                  {line}
+                </span>
+              ))}
+            </p>
+            <ol className="tlp-values-list">
+              {LP_VALUES.items.map((item) => (
+                <li className="tlp-value" key={item.no}>
+                  <span className="tlp-value-no" aria-hidden="true">{item.no}</span>
+                  <h3 className="tlp-value-title">{item.title}</h3>
+                  <p className="tlp-value-body">{item.body}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="tlp-values-closing">
+              {LP_VALUES.closingLines.map((line) => (
+                <span className="tlp-values-closing-line" key={line}>
+                  {line}
+                </span>
+              ))}
+            </p>
+            <div className="tlp-values-links">
+              {LP_VALUES.subCtas.map((link) => (
+                <a className="tlp-values-link" href={link.href} key={link.href}>
+                  {link.label}
+                  <span className="tlp-values-link-arrow" aria-hidden="true">→</span>
+                </a>
+              ))}
             </div>
           </div>
         </section>
@@ -592,7 +677,7 @@ export default function TopLandingPage() {
         {/* ===== Z3.6 支援内容・掲載までの流れ・費用（2026-11-22 t iku承認） =====
             手数料は利用規約 第4条と一致（総支援額の20%・税別・その他無料）。
             数値は src/lib/site-fees.ts が唯一の情報源。 */}
-        <section className="tlp-support" aria-label={LP_SUPPORT.heading}>
+        <section className="tlp-support" id="support" aria-label={LP_SUPPORT.heading}>
           <div className="tlp-inner">
             <p className="tlp-eyebrow">{LP_SECTION_LABELS.support}</p>
             <h2 className="tlp-h2">{LP_SUPPORT.heading}</h2>
@@ -689,6 +774,7 @@ export default function TopLandingPage() {
               <p className="tlp-support-cta-body">{LP_SUPPORT.ctaBody}</p>
               <div className="tlp-support-cta-buttons">
                 <div className="tlp-support-cta-item">
+                  <span className="tlp-support-cta-lead">{LP_SUPPORT.ctaConsultLead}</span>
                   <a
                     className="tlp-btn tlp-btn-primary tlp-btn-lg"
                     href={CONSULT_URL}
@@ -701,6 +787,7 @@ export default function TopLandingPage() {
                   <span className="tlp-cta-note">{LP_SUPPORT.ctaConsultNote}</span>
                 </div>
                 <div className="tlp-support-cta-item">
+                  <span className="tlp-support-cta-lead">{LP_SUPPORT.ctaSeminarLead}</span>
                   <a
                     className="tlp-btn tlp-btn-outline tlp-btn-lg"
                     href={LP_SUPPORT.ctaSeminarHref}
@@ -761,42 +848,9 @@ export default function TopLandingPage() {
           </div>
         </section>
 
-        {/* ===== ブランド価値（2026-12-04 t iku指示・優先順位8） =====
-            ブランドメッセージ＋5つの価値＋締めの一文。FAQ（不安解消）と最終CTA（行動）の間で、
-            「なぜやるのか」を渡してからCTAに入る宣言ブロック。
-            🔴 事業成長モデル（STEP1〜4）はページ前半の .tlp-steps が担う。
-               同じ図解を二重に置かないため、このセクションには図解を置かない（2026-12-04 指示）。
-            文言は top-lp-content.ts の LP_BRAND に集約。 */}
-        <section className="tlp-brand" id="brand" aria-label="KAMOファンディングのブランドメッセージ">
-          <div className="tlp-inner">
-            <p className="tlp-eyebrow">{LP_SECTION_LABELS.brand}</p>
-            <h2 className="tlp-h2 tlp-brand-message">
-              {LP_BRAND.messageLines.map((line) => (
-                <span className="tlp-brand-message-line" key={line}>
-                  {line}
-                </span>
-              ))}
-            </h2>
-            <h3 className="tlp-brand-values-title">{LP_BRAND.valuesHeading}</h3>
-            <ul className="tlp-brand-values">
-              {LP_BRAND.values.map((value, i) => (
-                <li className="tlp-brand-value" key={value}>
-                  <span className="tlp-brand-value-no" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="tlp-brand-value-label">{value}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="tlp-brand-closing">
-              {LP_BRAND.closingLines.map((line) => (
-                <span className="tlp-brand-closing-line" key={line}>
-                  {line}
-                </span>
-              ))}
-            </p>
-          </div>
-        </section>
+        {/* 2026-12-05: 「ブランド価値」節（宣言＋5つの価値＋締め）は、
+            悩みの直後の「5つの価値」節（#brand）に統合・移設した。
+            同じ5項目を2か所に並べないための整理（LP_VALUES のコメント参照）。 */}
 
         {/* ===== Z5 最終CTA ===== */}
         <section className="tlp-final">
@@ -963,7 +1017,7 @@ export default function TopLandingPage() {
               <p className="tlp-eyebrow">{LP_SECTION_LABELS.hub}</p>
               {/* 2026-12-04: 可視見出しが無かったため「その他の事業」を立てる（カード・文言は不変） */}
               <h2 className="tlp-h2">{LP_HUB.heading}</h2>
-              <p className="tlp-empathy-lead">{LP_EMPATHY.lead}</p>
+              <p className="tlp-empathy-lead">{LP_HUB.lead}</p>
             </div>
             <h3 className="tlp-sr-only">4つの入り口</h3>
             <div className="tlp-cards">
