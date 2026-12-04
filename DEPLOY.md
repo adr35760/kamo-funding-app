@@ -50,6 +50,14 @@ Supabase管理画面 → SQL Editor → `supabase/migration-reminder-sent.sql` �
 - 送信対象: `status=registered` かつ `reminder_sent=false` の申込者。送信成功後にフラグを立てて**重複送信を防止**。
 - ⚠️ 注意: Hobbyプランは cron の実行時刻精度が±59分のため、日本時間9:00ちょうどに実行されない場合があります（9:00〜9:59の範囲で実行）。当日開催イベントへの送信には影響なし。
 
+### 3d. Cron（予約の同期）— 実行頻度の制約（2026-12-04 実測）
+- `/api/cron/appointments`（Googleカレンダーの予約を取得して申込と突合）は **1日1回** で動かしています。
+- 🔴 このプロジェクトでは **毎時（`15 * * * *`）の cron を書くとデプロイが失敗します**
+  （Vercel「Deployment has failed」。ローカルの `next build` は通るので、原因は cron の頻度制限）。
+  2026-12-04 に毎時→日次へ変えたところ成功しました。頻度を上げたい場合はVercelのプラン側の確認が必要です。
+- 鍵（`GOOGLE_SA_JSON` / `GOOGLE_CALENDAR_ID`）が未設定の間は、cron は 200 で
+  `{"ok":true,"skipped":"no_credentials"}` を返して何もしません（サイトには影響しません）。
+
 ### 4. デプロイ
 「Deploy」ボタンをクリック。初回デプロイは2-3分。
 
