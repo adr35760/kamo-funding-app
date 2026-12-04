@@ -4433,3 +4433,240 @@
 .tlp-faq-nowrap {
   white-space: nowrap;
 }
+
+/* ============================================================================
+   2026-12-04 t iku指示（トップ改修・優先順位8）：STEP1〜4 の事業成長モデル＋
+   ブランド価値セクション（ブランドメッセージ＋5つの価値＋締め）。
+   ----------------------------------------------------------------------------
+   ・STEPは既存の3ステップ節を4枚に拡張したもの（面・カードの体裁は既存のまま）。
+     PC＝4列（矢印）／タブレット＝2×2／スマホ＝1列。
+   ・ブランド節はFAQ（生成り）と最終CTA（紺）の間の白の面。
+   ・色は紺・金・生成りのみ。画像は使わない（図解はHTML/CSS）。
+   ============================================================================ */
+
+/* ---- STEPの札（提供中／今後の構想）と「STEP」の飾り文字 ---- */
+.tlp-step-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.tlp-page .tlp-step-no {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 40px;
+  line-height: 1;
+}
+/* 数字の前に置く「STEP」（飾り文字・金） */
+.tlp-step-no-label {
+  font-family: Montserrat, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+}
+.tlp-step-tag {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+/* 提供中（いま申し込める内容）は金の札で、構想の灰の札と区別する */
+.tlp-step-tag.is-current {
+  border-color: rgba(200, 144, 26, 0.55);
+  background: #fdf6e6;
+  color: var(--gold-ink);
+}
+/* STEPの内容を1行で示す（例：資金調達・市場検証・最初の顧客） */
+.tlp-step-detail {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--gold-ink);
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+/* ---- 4枚並べる（PC）。矢印は4列のときだけ出す ---- */
+@media (min-width: 1024px) {
+  .tlp-steps-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .tlp-step {
+    padding: 24px 18px 22px;
+  }
+  .tlp-step:not(:last-child)::after {
+    top: 48px;
+    right: -13px;
+  }
+}
+/* タブレットは2×2（矢印は出さない：行末の矢印が行き先を失うため） */
+@media (max-width: 1023px) {
+  .tlp-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tlp-step:not(:last-child)::after {
+    content: none;
+  }
+}
+
+/* ===== ブランド価値セクション ===== */
+.tlp-page .tlp-brand {
+  padding: var(--space-section) 0;
+  background: #fff;
+}
+.tlp-page .tlp-brand-message {
+  max-width: 920px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 34px;
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+}
+/* 指定文言を文の切れ目で2行に置く */
+.tlp-brand-message-line {
+  display: block;
+}
+.tlp-brand-values-title {
+  margin: 46px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--ink-sub);
+}
+/* 5つの価値：金の細い罫線で区切った横並び（画像なし） */
+.tlp-brand-values {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 1060px;
+  margin: 16px auto 0;
+  padding: 24px 0;
+  list-style: none;
+  border-top: 1px solid rgba(200, 144, 26, 0.35);
+}
+.tlp-brand-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 14px;
+  text-align: center;
+}
+.tlp-brand-value + .tlp-brand-value {
+  border-left: 1px solid rgba(11, 29, 58, 0.12);
+}
+.tlp-brand-value-no {
+  font-family: Montserrat, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  color: var(--gold);
+}
+.tlp-brand-value-label {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: var(--navy);
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: balance;
+}
+/* 締めの一文 */
+.tlp-brand-closing {
+  max-width: 860px;
+  margin: 44px auto 0;
+  padding-top: 34px;
+  border-top: 1px solid rgba(200, 144, 26, 0.45);
+  text-align: center;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+/* 締めの一文は「、」の位置で2行に分けられるようにしておく（PCは1行のまま） */
+.tlp-brand-closing-line {
+  display: inline;
+}
+
+/* タブレット: 5列だと1つあたりが狭く「挑戦者と応援／者をつなぐ」のように語中で折れるため、
+   価値はスマホと同じ縦1列のリストにする（読み順も番号順のまま） */
+@media (max-width: 1023px) {
+  .tlp-page .tlp-brand-message {
+    font-size: 26px;
+    line-height: 1.8;
+  }
+  .tlp-brand-values-title {
+    margin-top: 34px;
+  }
+  .tlp-brand-values {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+    margin-top: 10px;
+    padding: 0;
+  }
+  .tlp-brand-value {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px 2px;
+    text-align: left;
+    border-top: 1px solid rgba(200, 144, 26, 0.28);
+  }
+  .tlp-brand-value + .tlp-brand-value {
+    border-left: 0;
+  }
+  .tlp-brand-value-label {
+    font-size: 16px;
+    text-wrap: nowrap;
+  }
+  .tlp-brand-closing {
+    margin-top: 34px;
+    padding-top: 28px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* スマホは1列（上の .tlp-steps-grid 2列指定より後に置くため、ここで戻す） */
+  .tlp-steps-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tlp-page .tlp-brand-message {
+    font-size: 19px;
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+  .tlp-brand-values-title {
+    margin-top: 30px;
+    text-align: left;
+    letter-spacing: 0.1em;
+  }
+  .tlp-brand-value-label {
+    font-size: 15px;
+  }
+  /* スマホは「、」の位置で2行に分ける（「ゴールで／はなく」のような語中折れを避ける） */
+  .tlp-brand-closing-line {
+    display: block;
+  }
+  .tlp-brand-closing {
+    margin-top: 28px;
+    padding-top: 24px;
+    font-size: 16px;
+    line-height: 1.9;
+    text-align: left;
+  }
+}

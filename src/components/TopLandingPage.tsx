@@ -9,6 +9,7 @@ import MentorsSection from '@/components/MentorsSection';
 import { CONSULT_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import {
   LP_CARDS,
+  LP_BRAND,
   LP_EMPATHY,
   LP_FINAL,
   LP_FOLLOW,
@@ -396,19 +397,26 @@ export default function TopLandingPage() {
 
         {/* ===== Z3 クラファンで実現できる未来（2026-12-04 心理導線の並べ替えでFV・共感の直後へ） =====
             共感の次に「クラファンで何ができるか（資金調達・市場検証・最初のお客様・ファン）」を見せる。
-            提供前の02・03には「今後の構想」を付け、現在相談できる内容と区別する（据え置き）。 */}
-        <section className="tlp-steps" aria-label="クラファンから、その先の事業成長へ">
+            2026-12-04 t iku指示: 3ステップを STEP1〜4（事業成長モデル）に拡張。
+            STEP1＝提供中／STEP2〜4＝「今後の構想」を札で区別する。 */}
+        <section className="tlp-steps" id="steps" aria-label="クラファンから、その先の事業成長へ">
           <div className="tlp-inner">
             <p className="tlp-eyebrow">{LP_SECTION_LABELS.steps}</p>
             <h2 className="tlp-steps-title">{LP_STEPS.heading}</h2>
             <div className="tlp-steps-grid">
               {LP_STEPS.items.map((step) => (
-                <div className={`tlp-step${step.future ? ' is-future' : ''}`} key={step.no}>
-                  <span className="tlp-step-no" aria-hidden="true">
-                    {step.no}
-                  </span>
-                  {step.future ? <span className="tlp-step-tag">{LP_STEPS.futureTag}</span> : null}
+                <div className={`tlp-step${step.future ? ' is-future' : ' is-current'}`} key={step.no}>
+                  <div className="tlp-step-head">
+                    <span className="tlp-step-no" aria-hidden="true">
+                      <span className="tlp-step-no-label">{LP_STEPS.stepLabel}</span>
+                      {step.no}
+                    </span>
+                    <span className={`tlp-step-tag${step.future ? '' : ' is-current'}`}>
+                      {step.future ? LP_STEPS.futureTag : LP_STEPS.currentTag}
+                    </span>
+                  </div>
                   <h3 className="tlp-step-title">{step.title}</h3>
+                  {step.detail ? <p className="tlp-step-detail">{step.detail}</p> : null}
                   <p className="tlp-step-body">{step.body}</p>
                 </div>
               ))}
@@ -771,6 +779,43 @@ export default function TopLandingPage() {
               </a>
               <span className="tlp-cta-note">{TOP_FAQ.ctaNote}</span>
             </div>
+          </div>
+        </section>
+
+        {/* ===== ブランド価値（2026-12-04 t iku指示・優先順位8） =====
+            ブランドメッセージ＋5つの価値＋締めの一文。FAQ（不安解消）と最終CTA（行動）の間で、
+            「なぜやるのか」を渡してからCTAに入る宣言ブロック。
+            🔴 事業成長モデル（STEP1〜4）はページ前半の .tlp-steps が担う。
+               同じ図解を二重に置かないため、このセクションには図解を置かない（2026-12-04 指示）。
+            文言は top-lp-content.ts の LP_BRAND に集約。 */}
+        <section className="tlp-brand" id="brand" aria-label="KAMOファンディングのブランドメッセージ">
+          <div className="tlp-inner">
+            <p className="tlp-eyebrow">{LP_SECTION_LABELS.brand}</p>
+            <h2 className="tlp-h2 tlp-brand-message">
+              {LP_BRAND.messageLines.map((line) => (
+                <span className="tlp-brand-message-line" key={line}>
+                  {line}
+                </span>
+              ))}
+            </h2>
+            <h3 className="tlp-brand-values-title">{LP_BRAND.valuesHeading}</h3>
+            <ul className="tlp-brand-values">
+              {LP_BRAND.values.map((value, i) => (
+                <li className="tlp-brand-value" key={value}>
+                  <span className="tlp-brand-value-no" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="tlp-brand-value-label">{value}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="tlp-brand-closing">
+              {LP_BRAND.closingLines.map((line) => (
+                <span className="tlp-brand-closing-line" key={line}>
+                  {line}
+                </span>
+              ))}
+            </p>
           </div>
         </section>
 
