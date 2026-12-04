@@ -525,54 +525,6 @@ export default function TopLandingPage() {
           </div>
         </section>
 
-        {/* ===== Z3.4 選ばれる5つの理由（2026-12-04 t iku指示） =====
-            配置: 共感→未来のあと・成功事例の前（興味→信頼）。2026-12-04 並べ替えで据え置き。
-            文言・根拠は top-lp-content.ts の LP_REASONS に集約。 */}
-        <section className="tlp-reasons" aria-label={LP_REASONS.heading}>
-          <div className="tlp-inner">
-            <p className="tlp-eyebrow">{LP_SECTION_LABELS.reasons}</p>
-            <h2 className="tlp-h2 tlp-reasons-h2">{LP_REASONS.heading}</h2>
-            <p className="tlp-reasons-lead">
-              {LP_REASONS.leadLines.map((line) => (
-                <span className="tlp-reasons-lead-line" key={line}>{line}</span>
-              ))}
-            </p>
-            <ol className="tlp-reasons-list">
-              {LP_REASONS.items.map((item) => (
-                <li className="tlp-reason" key={item.no}>
-                  <span className="tlp-reason-no" aria-hidden="true">{item.no}</span>
-                  <div className="tlp-reason-body">
-                    <h3 className="tlp-reason-title">
-                      <span className={`kamo-icon ${item.icon}`} aria-hidden="true" />
-                      <span>{item.title}</span>
-                    </h3>
-                    <p className="tlp-reason-text">{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="tlp-reasons-closing">
-              <p className="tlp-reasons-message">
-                {LP_REASONS.closingLines.map((line) => (
-                  <span className="tlp-reasons-message-line" key={line}>{line}</span>
-                ))}
-              </p>
-              <div className="tlp-reasons-cta">
-                <a
-                  className="tlp-btn tlp-btn-primary"
-                  href={LP_REASONS.ctaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={trackCta('reasons')}
-                >
-                  {LP_REASONS.cta}
-                </a>
-                <span className="tlp-cta-note">{LP_REASONS.ctaNote}</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ===== Z3.5 成功事例への案内（2026-11-22 t iku指示: 実績の直後に追加） ===== */}
         <section className="tlp-cases" aria-label="成功事例">
           <div className="tlp-inner">
@@ -669,6 +621,54 @@ export default function TopLandingPage() {
                 <a className="tlp-btn tlp-btn-outline" href={LP_SUCCESS.href} onClick={trackCta('success')}>
                   {LP_SUCCESS.cta}
                 </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Z3.4 選ばれる5つの理由（2026-12-04 t iku指示） =====
+            配置: 共感→未来のあと・成功事例の前（興味→信頼）。2026-12-04 並べ替えで据え置き。
+            文言・根拠は top-lp-content.ts の LP_REASONS に集約。 */}
+        <section className="tlp-reasons" aria-label={LP_REASONS.heading}>
+          <div className="tlp-inner">
+            <p className="tlp-eyebrow">{LP_SECTION_LABELS.reasons}</p>
+            <h2 className="tlp-h2 tlp-reasons-h2">{LP_REASONS.heading}</h2>
+            <p className="tlp-reasons-lead">
+              {LP_REASONS.leadLines.map((line) => (
+                <span className="tlp-reasons-lead-line" key={line}>{line}</span>
+              ))}
+            </p>
+            <ol className="tlp-reasons-list">
+              {LP_REASONS.items.map((item) => (
+                <li className="tlp-reason" key={item.no}>
+                  <span className="tlp-reason-no" aria-hidden="true">{item.no}</span>
+                  <div className="tlp-reason-body">
+                    <h3 className="tlp-reason-title">
+                      <span className={`kamo-icon ${item.icon}`} aria-hidden="true" />
+                      <span>{item.title}</span>
+                    </h3>
+                    <p className="tlp-reason-text">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="tlp-reasons-closing">
+              <p className="tlp-reasons-message">
+                {LP_REASONS.closingLines.map((line) => (
+                  <span className="tlp-reasons-message-line" key={line}>{line}</span>
+                ))}
+              </p>
+              <div className="tlp-reasons-cta">
+                <a
+                  className="tlp-btn tlp-btn-primary"
+                  href={LP_REASONS.ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={trackCta('reasons')}
+                >
+                  {LP_REASONS.cta}
+                </a>
+                <span className="tlp-cta-note">{LP_REASONS.ctaNote}</span>
               </div>
             </div>
           </div>
