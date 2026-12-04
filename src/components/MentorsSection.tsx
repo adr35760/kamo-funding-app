@@ -101,6 +101,11 @@ export default function MentorsSection() {
           </ul>
         </div>
 
+        {/* 2026-12-05 t iku指示: 一覧はダミー（制作中）なので、その旨を一覧の直下に明記する */}
+        <p className="tlp-mentors-wip">
+          ※ 現在、誠意をもって制作中です。掲載メンバーの顔写真・プロフィールは確定次第、順次更新します。
+        </p>
+
         {/* 2026-12-04 t iku指示: 毎月のオンライン面談＝スタートアップEXPOへ */}
         <a
           className="tlp-mentors-expo"

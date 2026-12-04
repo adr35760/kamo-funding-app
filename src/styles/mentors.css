@@ -972,3 +972,28 @@
   .tlp-mentors-expo-text { font-size: 14px; text-align: center; }
   .tlp-mentors-expo-body { flex-direction: column; gap: 8px; }
 }
+
+/* ===== 2026-12-05 t iku指示: メンター一覧の直下に「制作中」の注記 =====
+   ダミーの顔写真・プロフィールであることを、一覧を見た人が誤解しないように明記する。
+   紺の面の上なので、白の半透明＋金の細い罫線で控えめに置く。 */
+.tlp-mentors-wip {
+  margin: 18px auto 0;
+  max-width: 720px;
+  padding: 12px 18px;
+  border: 1px solid rgba(232, 179, 58, 0.5);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .tlp-mentors-wip {
+    margin-top: 14px;
+    padding: 10px 14px;
+    font-size: 12px;
+    text-align: left;
+  }
+}
