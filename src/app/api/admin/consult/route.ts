@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { isCalendarConfigured } from '@/lib/google-calendar';
 
 /**
  * GET /api/admin/consult
@@ -10,14 +11,30 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
  *
  * 🔴 取得に失敗したときに空配列を返さない（「0件」と障害を取り違えない）。
  *    テーブル未作成だけは needsMigration で区別する。
+ *
+ * 2026-12-04 追加（P0-4）:
+ *   カレンダーの実予約（appointment_bookings）を突合結果ごとに添えて返す。
+ *   - booked_at          … 完了画面の「予約しました」を押した記録（クリックの記録）
+ *   - appointment_start_at … カレンダー上の実際の予約日時（**こちらが正**）
+ *   の2つを混ぜずに返し、画面側で別の列として出す。
+ *
+ *   🔴 カレンダーの鍵が未設定でもこのAPIは200で返す（calendarConfigured=false）。
+ *      「未接続」は画面の注意表示に使うだけで、申込一覧の表示は止めない。
  */
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
+interface AppointmentInfo {
+  start_at: string | null;
+  end_at: string | null;
+  state: string | null;
+  match_method: string | null;
+}
+
 function isMissingTable(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
-  if (error.code === '42P01') return true;
+  if (error.code === '42P01' || error.code === 'PGRST205') return true;
   const m = (error.message || '').toLowerCase();
   return m.includes('does not exist') || m.includes('could not find the table');
 }
@@ -38,6 +55,8 @@ export async function GET() {
           ok: true,
           bookings: [],
           needsMigration: true,
+          calendarConfigured: isCalendarConfigured(),
+          appointmentsAvailable: false,
           error:
             '保存先テーブル（consult_bookings）が未作成です。supabase/migration-consult-bookings-booked-2026-12-01.sql を Supabase の SQL Editor で実行してください。',
         });
@@ -46,10 +65,73 @@ export async function GET() {
       return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true, bookings: data ?? [] });
+    // カレンダーの実予約（突合済みのものだけ）。テーブルが無ければ空で続行する
+    const appointments = new Map<string, AppointmentInfo>();
+    let appointmentsAvailable = true;
+    let appointmentsError: string | null = null;
+
+    const { data: apptRows, error: apptError } = await supabase
+      .from('appointment_bookings')
+      .select('matched_consult_id, start_at, end_at, status, match_method')
+      .not('matched_consult_id', 'is', null)
+      .order('start_at', { ascending: false })
+      .limit(2000);
+
+    if (apptError) {
+      appointmentsAvailable = false;
+      appointmentsError = isMissingTable(apptError)
+        ? 'カレンダーの保存先（appointment_bookings）が未作成です。supabase/migration-appointments-2026-12-04.sql を実行してください。'
+        : apptError.message;
+      if (!isMissingTable(apptError)) {
+        console.error('[admin/consult] appointment_bookings query error:', apptError.message);
+      }
+    } else {
+      for (const row of apptRows ?? []) {
+        const consultId = String(row.matched_consult_id ?? '');
+        if (!consultId) continue;
+        const next: AppointmentInfo = {
+          start_at: (row.start_at as string | null) ?? null,
+          end_at: (row.end_at as string | null) ?? null,
+          state: (row.status as string | null) ?? null,
+          match_method: (row.match_method as string | null) ?? null,
+        };
+        const prev = appointments.get(consultId);
+        // 同じ申込に複数の予定が当たっている場合は「メール一致」を優先して見せる
+        if (!prev || rankMatch(next.match_method) > rankMatch(prev.match_method)) {
+          appointments.set(consultId, next);
+        }
+      }
+    }
+
+    const bookings = (data ?? []).map((row: Record<string, unknown>) => {
+      const appt = appointments.get(String(row.id)) ?? null;
+      return {
+        ...row,
+        appointment_start_at: appt?.start_at ?? null,
+        appointment_end_at: appt?.end_at ?? null,
+        appointment_state: appt?.state ?? null,
+        match_method: appt?.match_method ?? null,
+      };
+    });
+
+    return NextResponse.json({
+      ok: true,
+      bookings,
+      calendarConfigured: isCalendarConfigured(),
+      appointmentsAvailable,
+      appointmentsError,
+    });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error('[admin/consult] error:', message);
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
+}
+
+/** メール一致 > 時刻の候補 > なし の順に強い */
+function rankMatch(method: string | null): number {
+  if (method === 'email_exact') return 3;
+  if (method === 'email_normalized') return 2;
+  if (method === 'time_window') return 1;
+  return 0;
 }

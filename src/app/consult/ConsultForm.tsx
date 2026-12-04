@@ -45,7 +45,10 @@ import {
  *   consult_form_start  … 入力開始（最初の欄に触れたとき1回）
  *   consult_form_submit … 送信完了
  *   form_submit         … 従来からの申込イベント（比較用に継続）
- *   consult_booked      … 完了画面で「予約しました」を押した
+ *   booking_click       … 予約カレンダーを開いた（iframeへフォーカス／リンクを押した）
+ *   booking_confirmed   … 完了画面で「予約しました」を押した
+ *   🔴 予約の正はDB（カレンダーの実予約）。上の2つは補助指標。
+ *      同じ操作を2つ送らないよう、consult_booked は booking_confirmed に一本化した。
  */
 export default function ConsultForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -63,6 +66,10 @@ export default function ConsultForm() {
   /** 入力開始の計測は1回だけ送る */
   const startedRef = useRef(false);
   const formRef = useRef<HTMLFormElement | null>(null);
+  /** 予約カレンダーの iframe（フォーカス＝クリックの検知に使う） */
+  const calendarRef = useRef<HTMLIFrameElement | null>(null);
+  /** booking_click も1回だけ送る */
+  const bookingClickSentRef = useRef(false);
 
   /** フォーム到達（=離脱率の分母）。マウント時に1回だけ */
   useEffect(() => {
@@ -75,6 +82,33 @@ export default function ConsultForm() {
     startedRef.current = true;
     track('consult_form_start', { form: 'consult' });
   };
+
+  /**
+   * 予約カレンダーを開いた計測（booking_click）。
+   * 補助指標。**予約が入ったかはDB（カレンダー）が正**。
+   */
+  const trackBookingClick = (source: 'iframe' | 'link') => {
+    if (bookingClickSentRef.current) return;
+    bookingClickSentRef.current = true;
+    track('booking_click', { form: 'consult', source });
+  };
+
+  /**
+   * iframe の中をクリックすると、親ウィンドウが blur し、
+   * document.activeElement が iframe になる。それで「開いた」と判断する
+   * （クロスオリジンのiframeの中身は触れないため）。
+   */
+  useEffect(() => {
+    if (!submitted || submittedStatus === CONSULT_PAID_STATUS) return;
+    const onBlur = () => {
+      if (typeof document !== 'undefined' && document.activeElement === calendarRef.current) {
+        trackBookingClick('iframe');
+      }
+    };
+    window.addEventListener('blur', onBlur);
+    return () => window.removeEventListener('blur', onBlur);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitted, submittedStatus]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -186,7 +220,8 @@ export default function ConsultForm() {
     } finally {
       setMarkingBooked(false);
       setBooked(true);
-      track('consult_booked', { form: 'consult' });
+      // 補助指標（予約の正はDB＝カレンダー）。consult_booked とは二重計上しない
+      track('booking_confirmed', { form: 'consult' });
     }
   };
 
@@ -245,6 +280,7 @@ export default function ConsultForm() {
                     {/* 2026-12-01 t iku依頼: 別タブに飛ばさず、この画面で日時まで選べるようにする */}
                     <div className="consult-calendar-embed">
                       <iframe
+                        ref={calendarRef}
                         src={CONSULT_CALENDAR_EMBED_URL}
                         title="予約カレンダー（事業資金づくり診断）"
                         loading="lazy"
@@ -252,7 +288,12 @@ export default function ConsultForm() {
                     </div>
                     <p className="consult-calendar-note">
                       カレンダーが表示されない場合は
-                      <a href={CONSULT_CALENDAR_URL} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={CONSULT_CALENDAR_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackBookingClick('link')}
+                      >
                         こちらのリンク
                       </a>
                       からお進みください。

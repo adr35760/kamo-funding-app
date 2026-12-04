@@ -94,3 +94,23 @@ export function parseEmail(raw: unknown): { ok: true; email: string } | { ok: fa
   }
   return { ok: true, email };
 }
+
+/**
+ * 突き合わせ用のメール正規化（2026-12-04 追加）。
+ *
+ * Googleカレンダーの参加者と申込メールを「同じ人か」で比べるためのもの。
+ * normalizeEmail（全角→半角・空白除去・小文字化）に加えて、
+ * **Gmailなどの `+` 以降のタグを落とす**。
+ *
+ *   例: Taro+test@Example.com → taro@example.com ／ ｔａｒｏ＋ｘ＠ｅｘａｍｐｌｅ．ｃｏｍ → taro@example.com
+ *
+ * 🔴 これは「表示用」ではなく「比較用」。保存する値は normalizeEmail の結果を使う。
+ */
+export function normalizeEmailForMatch(raw: unknown): string {
+  const base = normalizeEmail(raw);
+  const at = base.lastIndexOf('@');
+  if (at <= 0) return base;
+  const local = base.slice(0, at).split('+')[0];
+  const domain = base.slice(at);
+  return local ? `${local}${domain}` : base;
+}

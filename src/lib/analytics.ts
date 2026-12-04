@@ -22,7 +22,15 @@
  *   consult_form_view   { form: 'consult' } … フォーム到達（分母）
  *   consult_form_start  { form: 'consult' } … 入力開始（最初の欄に触れた）
  *   consult_form_submit { form: 'consult' } … 送信完了
- *   consult_booked      { form: 'consult' } … 完了画面で「予約しました」
+ *   booking_click       { form: 'consult', source: 'iframe' | 'link' }
+ *                        … 予約カレンダーを開いた（iframeへフォーカス／リンクを押した）
+ *   booking_confirmed   { form: 'consult' } … 完了画面で「予約しました」を押した
+ *
+ * 🔴 予約の**正はDB（Googleカレンダーの実予約）**。上の2つはサイト側の補助指標で、
+ *    「予約しました」を押しただけで実際の予約が入っていないこともある。
+ *    実際の予約は管理画面「相談」タブの「予約確定（カレンダー）」で数える。
+ *    （2026-12-04: 同日に追加していた consult_booked は booking_confirmed に一本化した。
+ *      同じ操作で2つ送ると二重計上になるため、consult_booked は送らない）
  *   ※ form_submit { form: 'consult' } は2026-11-30から継続。改修前後で同じ名前なので、
  *     「form_submit ÷ ページ表示」の比較にも使える。
  *
