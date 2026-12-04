@@ -4413,3 +4413,8 @@
     font-size: 15.5px;
   }
 }
+
+/* 金額（20万円・78万円など）は数字と単位の間で折り返さない（スマホ390px対策） */
+.tlp-faq-nowrap {
+  white-space: nowrap;
+}

@@ -96,6 +96,25 @@ const SUCCESS_CASES: SuccessCaseCard[] = LP_SUCCESS.items.flatMap(({ slug, label
   ];
 });
 
+/**
+ * FAQの回答に含まれる金額（20万円・78万円・1,000円 など）を、
+ * 行の途中で折り返さない span に包む。WebKit は「20」と「万円」の間で改行するため。
+ * 🔴 文字列そのものは変えない（JSON-LD は元の文字列を使う）。
+ */
+const AMOUNT_PATTERN = /(\d[\d,]*(?:万円|円))/g;
+const AMOUNT_ONLY = /^\d[\d,]*(?:万円|円)$/;
+function withNowrapAmounts(text: string) {
+  return text.split(AMOUNT_PATTERN).map((part, i) =>
+    AMOUNT_ONLY.test(part) ? (
+      <span className="tlp-faq-nowrap" key={i}>
+        {part}
+      </span>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
+
 type SubmitState = 'idle' | 'submitting' | 'error' | 'done';
 
 export default function TopLandingPage() {
@@ -734,7 +753,8 @@ export default function TopLandingPage() {
                     </h3>
                   </summary>
                   <div className="tlp-faq-a">
-                    <p>{item.a}</p>
+                    {/* 金額は「20万円」の途中で折り返さない（スマホ390pxで数字と単位が割れるのを防ぐ） */}
+                    <p>{withNowrapAmounts(item.a)}</p>
                   </div>
                 </details>
               ))}
