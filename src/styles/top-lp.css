@@ -2605,20 +2605,14 @@
   }
 }
 .tlp-hero .tlp-hero-cta-main:hover {
-  background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+  background: linear-gradient(135deg, #3a76f0 0%, #1a48b4 100%);
 }
 .tlp-hero-redbanner {
-  /* 2026-12-03 t iku指示「枠を目立たせて」: 金の二重罫＋金の面＋発光で、
-     同じ並びの赤CTA（診断）と役割を分けたまま十分に目を引く枠にする */
-  /* 写真の上でも文字が沈まないよう、紺を敷いた上に金を重ねる */
-  background:
-    linear-gradient(135deg, rgba(232, 179, 58, 0.30) 0%, rgba(11, 26, 51, 0.78) 38%, rgba(11, 26, 51, 0.72) 100%);
-  border: 2px solid var(--gold-light);
+  /* 2026-12-05 t iku指示: ヘッダーの「掲載説明会」と同じ赤にして、青・金・赤の3色に整理 */
+  background: linear-gradient(135deg, #eb0013 0%, var(--red) 55%, var(--red-dark) 100%);
+  border: none;
   border-radius: 4px;
-  box-shadow:
-    0 0 0 1px rgba(255, 235, 190, 0.55) inset,
-    0 0 0 4px rgba(232, 179, 58, 0.16),
-    0 10px 26px -14px rgba(232, 179, 58, 0.85);
+  box-shadow: 0 10px 24px -12px rgba(230, 0, 18, 0.75);
   /* 文言が長いので、小さい行と大きい行（＋矢印）を上下2段に固定する */
   flex-wrap: wrap;
   align-items: center;
@@ -2630,13 +2624,8 @@
   opacity: 0;
 }
 .tlp-hero-redbanner:hover {
-  background:
-    linear-gradient(135deg, rgba(232, 179, 58, 0.42) 0%, rgba(11, 26, 51, 0.82) 38%, rgba(11, 26, 51, 0.76) 100%);
-  border-color: #FFE9A8;
-  box-shadow:
-    0 0 0 1px rgba(255, 235, 190, 0.7) inset,
-    0 0 0 5px rgba(232, 179, 58, 0.2),
-    0 12px 28px -14px rgba(232, 179, 58, 0.95);
+  background: linear-gradient(135deg, #f51428 0%, #c20010 100%);
+  box-shadow: 0 12px 28px -12px rgba(230, 0, 18, 0.9);
   filter: none;
 }
 .tlp-hero-redbanner-lead {
@@ -2646,7 +2635,7 @@
   letter-spacing: 0.01em;
 }
 .tlp-hero-redbanner-main {
-  color: #FFD86A;
+  color: #fff;
   font-size: 18px;
   font-weight: 900;
   letter-spacing: 0.02em;
@@ -2659,7 +2648,7 @@
   text-align: center;
 }
 .tlp-hero-redbanner-arrow {
-  color: var(--gold-light);
+  color: #fff;
   font-size: 17px;
   line-height: 1;
 }
@@ -3800,20 +3789,22 @@
   line-height: 1.65;
 }
 
-/* ---- 主CTA＝金の横長ボタン（紺文字） ---- */
+/* ---- 主CTA＝青の横長ボタン（白文字）
+   2026-12-05 t iku指示: FV下部の3つをヘッダーのタブと同じ「青・金・赤」に。
+   主CTA（無料診断）＝青／リアルセミナー＝金／掲載説明会＝赤 ---- */
 .tlp-hero-maincta {
   width: 100%;
   max-width: 560px;
 }
 .tlp-page .tlp-hero-cta-main {
   gap: 10px;
-  background: linear-gradient(135deg, #c8901a 0%, #e8b33a 58%, #d9a52a 100%) !important;
-  color: #0b1d3a !important;
-  box-shadow: 0 10px 24px -10px rgba(200, 144, 26, 0.9);
-  animation-name: tlp-hero-gold-glow;
+  background: linear-gradient(135deg, #2f6bea 0%, #1e4fc4 58%, #14388f 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px -10px rgba(30, 79, 196, 0.9);
+  animation-name: tlp-hero-blue-glow;
 }
 .tlp-page .tlp-hero-cta-main .tlp-hero-cta-label {
-  color: #0b1d3a;
+  color: #fff;
 }
 .tlp-hero-cta-arrow {
   font-weight: 900;
@@ -3822,10 +3813,10 @@
 .tlp-hero-cta-main:hover .tlp-hero-cta-arrow {
   transform: translateX(4px);
 }
-@keyframes tlp-hero-gold-glow {
+@keyframes tlp-hero-blue-glow {
   0%,
   100% {
-    box-shadow: 0 10px 24px -10px rgba(200, 144, 26, 0.9), 0 0 0 0 rgba(232, 179, 58, 0.5);
+    box-shadow: 0 10px 24px -10px rgba(30, 79, 196, 0.9), 0 0 0 0 rgba(47, 107, 234, 0.45);
   }
   50% {
     box-shadow: 0 12px 28px -10px rgba(200, 144, 26, 1), 0 0 0 8px rgba(232, 179, 58, 0);
