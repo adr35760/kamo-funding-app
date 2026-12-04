@@ -19,10 +19,6 @@
     {
       "path": "/api/work/cron/evening",
       "schedule": "0 12 * * *"
-    },
-    {
-      "path": "/api/cron/appointments",
-      "schedule": "15 * * * *"
     }
   ]
 }
