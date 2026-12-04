@@ -102,8 +102,9 @@ export const TOP_FAQ = {
     {
       q: `100万円集まった場合、いくら受け取れる？`,
       a:
-        `支援総額${amountLabel(FEE_EXAMPLE.total)}の場合、掲載手数料${PLATFORM_FEE_LABEL}（${amountLabel(FEE_EXAMPLE.fee)}）と、` +
-        `その手数料にかかる消費税（${amountLabel(FEE_EXAMPLE.tax)}）を差し引いて、お受け取りは${amountLabel(FEE_EXAMPLE.net)}です。` +
+        `支援総額${amountLabel(FEE_EXAMPLE.total)}の場合、掲載手数料${PLATFORM_FEE_LABEL}（${amountLabel(FEE_EXAMPLE.fee)}）を引くと` +
+        `${amountLabel(FEE_EXAMPLE.total - FEE_EXAMPLE.fee)}。さらに、その手数料にかかる消費税（${amountLabel(FEE_EXAMPLE.tax)}）が引かれ、` +
+        `お受け取りは${amountLabel(FEE_EXAMPLE.net)}です。` +
         `決済手数料${PAYMENT_FEE_LABEL}はこの${PLATFORM_FEE_LABEL}に含まれているため、別に引かれることはありません。` +
         `掲載手数料は${PLATFORM_FEE_TAX_LABEL}の表示で、消費税は手数料に対して別途かかります。`,
     },
