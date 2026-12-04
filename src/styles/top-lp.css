@@ -396,6 +396,63 @@
   font-weight: 700;
   color: var(--text-note);
 }
+
+/* ===== 2026-12-04: カードの中身を増やす（要約・目標/支援者・実行者の声・詳細リンク） =====
+   どれも success-cases.ts の値だけを出す。数値の強調色は従来どおり（.tlp-case-raised）。 */
+.tlp-case-summary {
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--text-sub);
+}
+.tlp-case-figures {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+.tlp-case-goal {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-note);
+}
+.tlp-case-sep {
+  margin: 0 4px;
+}
+.tlp-case-voice {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 2px solid #c8901a;
+  border-radius: 0 4px 4px 0;
+  background: #f6f7fa;
+}
+.tlp-case-voice-label {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #8a6a1c;
+}
+.tlp-case-voice-text {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #3c4a57;
+}
+.tlp-case-more {
+  display: inline-flex;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cta-primary);
+}
+.tlp-case-more-arrow {
+  margin-left: 6px;
+}
 .tlp-cases-cta {
   display: flex;
   flex-wrap: wrap;
@@ -1085,6 +1142,13 @@
   .tlp-case-heading {
     font-size: 15px;
   }
+  /* 2026-12-04: 絞り込みチップはスマホで2段に折り返す。1個あたりの幅を詰めて横溢れを防ぐ */
+  .tlp-cases-filters { gap: 6px; margin-top: 20px; }
+  .tlp-case-filter { min-height: 34px; padding: 5px 13px; font-size: 12.5px; }
+  .tlp-cases-filters + .tlp-cases-grid { margin-top: 20px; }
+  .tlp-case-summary { font-size: 13px; line-height: 1.85; }
+  .tlp-case-voice { padding: 9px 11px; }
+  .tlp-case-voice-text { font-size: 12.5px; }
   .tlp-trust-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
@@ -2636,6 +2700,54 @@
 }
 .tlp-cases .tlp-cta-note {
   color: rgba(255, 255, 255, 0.78);
+}
+
+/* ===== 成功事例のカテゴリー絞り込み（2026-12-04 t iku指示） =====
+   紺の面に置くので、未選択＝金の細枠＋白文字／選択中＝金ベタ＋紺文字。
+   過剰な実装はしない: タブパネルではなく、押した分類のカードだけを残すフィルタ。 */
+.tlp-cases-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+.tlp-case-filter {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid rgba(232, 179, 58, 0.55);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.tlp-case-filter:hover {
+  border-color: var(--gold-light, #e8b33a);
+  color: #fff;
+}
+.tlp-case-filter.is-active {
+  background: linear-gradient(180deg, #e8b33a 0%, #c8901a 100%);
+  border-color: #c8901a;
+  color: var(--navy, #0b1d3a);
+}
+.tlp-case-filter:focus-visible {
+  outline: 3px solid #e8b33a;
+  outline-offset: 2px;
+}
+/* 絞り込みでカードが減ったとき、直前の余白が詰まりすぎないように */
+.tlp-cases-filters + .tlp-cases-grid {
+  margin-top: 26px;
 }
 
 /* ===== Z3.55 挑戦者交流会バナー（横長・全幅・全体をリンク） ===== */

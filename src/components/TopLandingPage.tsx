@@ -21,6 +21,7 @@ import {
   LP_SUPPORT,
   LP_TRUST,
   type LpCard,
+  type LpSuccessCategory,
 } from '@/lib/top-lp-content';
 import {
   allSuccessCases,
@@ -59,14 +60,39 @@ import { track, type CtaPosition } from '@/lib/analytics';
 const FINAL_NOTE = `クラファン事業資金づくり診断（無料${CONSULT_MINUTES}分）。経験豊富なアドバイザーが対応します`;
 
 /**
- * Z3.5 成功事例カード（2026-11-22 t iku指示）。
+ * Z3.5 成功事例カード（2026-11-22 t iku指示 / 2026-12-04 追加）。
  * 事例の本文・金額・画像は success-cases.ts が正。ここでは slug で引き当てるだけ。
+ * 🔴 カードに出す値は success-cases.ts のフィールドをそのまま使う（要約・換算もしない）。
  */
-type SuccessCaseCard = { slug: string; label: string; raised: number; heading: string };
-const SUCCESS_CASES: SuccessCaseCard[] = LP_SUCCESS.items.flatMap(({ slug, label }) => {
+type SuccessCaseCard = {
+  slug: string;
+  label: string;
+  category: LpSuccessCategory;
+  heading: string;
+  summary: string;
+  goal: number;
+  raised: number;
+  supporters: number;
+  voice?: string;
+  voiceLabel?: string;
+};
+const SUCCESS_CASES: SuccessCaseCard[] = LP_SUCCESS.items.flatMap(({ slug, label, category }) => {
   const found = allSuccessCases().find(c => c.slug === slug);
   if (!found || !('heading' in found)) return [];
-  return [{ slug, label, raised: found.raised, heading: found.heading }];
+  return [
+    {
+      slug,
+      label,
+      category,
+      heading: found.heading,
+      summary: found.summary,
+      goal: found.goal,
+      raised: found.raised,
+      supporters: found.supporters,
+      voice: found.voice,
+      voiceLabel: found.voiceLabel,
+    },
+  ];
 });
 
 type SubmitState = 'idle' | 'submitting' | 'error' | 'done';
@@ -84,6 +110,8 @@ export default function TopLandingPage() {
   const [agree, setAgree] = useState(false);
   const [status, setStatus] = useState<SubmitState>('idle');
   const [errors, setErrors] = useState<string[]>([]);
+  /** 成功事例のカテゴリー絞り込み（2026-12-04 t iku指示） */
+  const [successFilter, setSuccessFilter] = useState<LpSuccessCategory>('all');
 
   // ===== 計測（§11）: GA4は任意。IDが無くてもエラーにしない =====
   useEffect(() => {
@@ -138,6 +166,23 @@ export default function TopLandingPage() {
     },
     []
   );
+
+  /**
+   * 成功事例カードのクリック（2026-12-04）。
+   * 🔴 送るのは事例ID（slug）だけ。個人情報は載せない。
+   */
+  const onSuccessCaseClick = useCallback(
+    (slug: string) => () => {
+      track('success_case_click', { case_id: slug });
+    },
+    []
+  );
+
+  /** 絞り込みタブ。押したカテゴリーだけを残す（「すべて」で全件） */
+  const successCases =
+    successFilter === 'all'
+      ? SUCCESS_CASES
+      : SUCCESS_CASES.filter(item => item.category === successFilter);
 
   /** フォーム最初のフィールドにフォーカスした時だけ form_start を送る */
   const onFormStart = useCallback(() => {
@@ -372,9 +417,31 @@ export default function TopLandingPage() {
                 <span className="tlp-cases-lead-line" key={line}>{line}</span>
               ))}
             </p>
+            {/* カテゴリー絞り込み（2026-12-04 t iku指示・タブではなくボタンで軽く実装） */}
+            <div className="tlp-cases-filters" role="group" aria-label="成功事例のカテゴリー">
+              {LP_SUCCESS.filters.map(filter => (
+                <button
+                  type="button"
+                  key={filter.id}
+                  className={`tlp-case-filter${successFilter === filter.id ? ' is-active' : ''}`}
+                  aria-pressed={successFilter === filter.id}
+                  onClick={() => {
+                    setSuccessFilter(filter.id);
+                    track('success_filter', { category: filter.id });
+                  }}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
             <div className="tlp-cases-grid">
-              {SUCCESS_CASES.map(item => (
-                <a className="tlp-case" href={`${LP_SUCCESS.href}#${item.slug}`} key={item.slug}>
+              {successCases.map(item => (
+                <a
+                  className="tlp-case"
+                  href={`${LP_SUCCESS.href}#${item.slug}`}
+                  key={item.slug}
+                  onClick={onSuccessCaseClick(item.slug)}
+                >
                   <span className="tlp-case-media">
                     <img
                       className="tlp-case-img"
@@ -388,9 +455,32 @@ export default function TopLandingPage() {
                   <span className="tlp-case-body">
                     <span className="tlp-case-label">{item.label}</span>
                     <span className="tlp-case-heading">{item.heading}</span>
-                    <span className="tlp-case-raised">
-                      <span className="tlp-case-raised-label">支援総額</span>
-                      {formatManYen(item.raised)}
+                    <span className="tlp-case-summary">{item.summary}</span>
+                    <span className="tlp-case-figures">
+                      <span className="tlp-case-raised">
+                        <span className="tlp-case-raised-label">{LP_SUCCESS.cardLabels.raised}</span>
+                        {formatManYen(item.raised)}
+                      </span>
+                      <span className="tlp-case-goal">
+                        {LP_SUCCESS.cardLabels.goal} {formatManYen(item.goal)}
+                        <span className="tlp-case-sep" aria-hidden="true">
+                          ／
+                        </span>
+                        {LP_SUCCESS.cardLabels.supporters}{' '}
+                        {item.supporters.toLocaleString('ja-JP')}人
+                      </span>
+                    </span>
+                    {item.voice && (
+                      <span className="tlp-case-voice">
+                        <span className="tlp-case-voice-label">{item.voiceLabel ?? '実行者の言葉'}</span>
+                        <span className="tlp-case-voice-text">{item.voice}</span>
+                      </span>
+                    )}
+                    <span className="tlp-case-more">
+                      {LP_SUCCESS.cardLabels.more}
+                      <span className="tlp-case-more-arrow" aria-hidden="true">
+                        →
+                      </span>
                     </span>
                   </span>
                 </a>
@@ -410,7 +500,7 @@ export default function TopLandingPage() {
                 <span className="tlp-cta-note">{LP_SUCCESS.consultNote}</span>
               </div>
               <div className="tlp-cases-cta-item">
-                <a className="tlp-btn tlp-btn-outline" href={LP_SUCCESS.href}>
+                <a className="tlp-btn tlp-btn-outline" href={LP_SUCCESS.href} onClick={trackCta('success')}>
                   {LP_SUCCESS.cta}
                 </a>
               </div>

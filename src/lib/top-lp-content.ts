@@ -342,6 +342,21 @@ export const LP_REASONS = {
  * 事例の本文・画像・金額は src/lib/success-cases.ts が正。
  * ここでは「どの事例を、どの分野名で出すか」だけを持つ（数値は直書きしない）。
  */
+
+/**
+ * カテゴリー絞り込みのID（2026-12-04 t iku指示・追加）。
+ * 🔴 分類名は表示用のラベルであり、金額・写真・本文の出典は success-cases.ts。
+ */
+export type LpSuccessCategory = 'all' | 'personal' | 'store' | 'product' | 'book';
+
+/**
+ * 2026-12-04 t iku指示:
+ * 高額事例3件はそのまま残し、身近な3件を追加する。
+ *   ・goto01      … 41歳の会社員が世界テニス選手権へ（2,417,000円）
+ *   ・fujita01    … 石垣島に腸揉みサロンを開く（2,260,500円）
+ *   ・tominaga01  … 筆跡診断士として仕事をはじめる（2,168,000円）
+ * 金額は success-cases.ts の raised をそのまま表示する（ここには書かない）。
+ */
 export const LP_SUCCESS = {
   heading: '成功事例',
   /** 2行に分けて読ませる（1行だと日本語が不自然な位置で折り返すため） */
@@ -355,11 +370,30 @@ export const LP_SUCCESS = {
   /** 2026-11-22 t iku指示: 事例の下に相談ボタンを置き、カレンダー予約へ統一 */
   consultCta: '自分の企画も無料で診断する',
   consultNote: `オンライン・${CONSULT_MINUTES}分・診断無料`,
-  items: [
-    { slug: 'tenmeikaika', label: '新商品' },
-    { slug: 'akahoshi', label: '店舗開業' },
-    { slug: 'nakajima01', label: '出版' },
+  /** 絞り込みタブ（この順に表示。「すべて」は先頭） */
+  filters: [
+    { id: 'all', label: 'すべて' },
+    { id: 'personal', label: '個人の挑戦' },
+    { id: 'store', label: '店舗開業' },
+    { id: 'product', label: '新商品' },
+    { id: 'book', label: '出版' },
   ],
+  items: [
+    { slug: 'tenmeikaika', label: '新商品', category: 'product' },
+    { slug: 'akahoshi', label: '店舗開業', category: 'store' },
+    { slug: 'nakajima01', label: '出版', category: 'book' },
+    // ▼ 2026-12-04 追加（身近な3件）
+    { slug: 'goto01', label: '個人の挑戦', category: 'personal' },
+    { slug: 'fujita01', label: '店舗開業', category: 'store' },
+    { slug: 'tominaga01', label: '個人の挑戦', category: 'personal' },
+  ],
+  /** カード内の見出し（数値そのものは success-cases.ts から出す） */
+  cardLabels: {
+    goal: '目標',
+    raised: '支援総額',
+    supporters: '支援者',
+    more: '詳しく見る',
+  },
 } as const;
 
 // ===== Z3.55 挑戦者交流会バナー（2026-11-22 t iku指示） =====

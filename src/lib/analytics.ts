@@ -11,6 +11,8 @@
  *   cta_click    { position: 'case' | 'middle' | 'footer' }（/success）
  *   cta_click    { position: 'consult' | 'schedule' }（/seminar-info・/lp）
  *   case_select  { slug }（/success の事例一覧カード）
+ *   success_case_click { case_id }（トップの成功事例カード。事例IDのみ・2026-12-04）
+ *   success_filter { category }（トップの成功事例カテゴリー絞り込み・2026-12-04）
  *   form_start   { entrance }（/）／{ form: 'seminar-info' | 'lp' }
  *   form_submit  { entrance }（/）／{ form: 'seminar-info' | 'lp' | 'consult' }
  *   scroll_depth { percent: 25 | 50 | 75 | 100 }
@@ -34,6 +36,8 @@ export type CtaPosition =
   | 'fv'
   // 2026-12-04: トップ「選ばれる5つの理由」の末尾CTA
   | 'reasons'
+  // 2026-12-04: トップ成功事例セクションの「成功事例を見る」（/success へ）
+  | 'success'
   | 'cases'
   | 'support'
   | 'seminar'
