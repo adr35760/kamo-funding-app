@@ -162,7 +162,7 @@ export default function MentorsSection() {
           </p>
 
           <a className="tlp-mentors-cta" href="/consult">
-            個別無料相談（無料・オンライン45分）はこちら
+            個別無料相談（オンライン45分）はこちら
             <span className="tlp-mentors-cta-arrow" aria-hidden="true">→</span>
           </a>
           <p className="tlp-mentors-cta-note">
