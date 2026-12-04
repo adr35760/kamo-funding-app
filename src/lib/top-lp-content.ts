@@ -421,6 +421,7 @@ export const LP_EVENT = {
 export const LP_SECTION_LABELS = {
   reasons: 'REASONS',
   cases: 'SUCCESS STORIES',
+  faq: 'FAQ',
   event: 'EVENT',
   support: 'SUPPORT',
   hub: 'ENTRANCE',

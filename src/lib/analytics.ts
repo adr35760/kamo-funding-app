@@ -47,6 +47,8 @@ export type CtaPosition =
   | 'footer'
   | 'follow'
   | 'form'
+  // 2026-12-04: トップFAQセクション下の「無料診断を申し込む」
+  | 'faq'
   // /success
   | 'case'
   | 'middle'

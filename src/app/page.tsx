@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import TopLandingPage from '@/components/TopLandingPage';
 import { ACHIEVEMENT_RATE_LABEL, TOTAL_RAISED_LABEL } from '@/lib/top-lp-content';
+import { TOP_FAQ } from '@/lib/top-faq';
 
 /**
  * トップページ（/）。
@@ -23,6 +24,21 @@ const LP_DESCRIPTION =
   `新しい商品やサービスを、クラウドファンディングで最初のお客様へ。` +
   `企画づくりから先行販売、ファンづくりまで、KAMOファンディングが伴走します。` +
   `累計支援総額${TOTAL_RAISED_LABEL}（KAMOファンディング単独・2026年10月31日現在）・KAMOファンディングの目標達成率${ACHIEVEMENT_RATE_LABEL}。診断無料・最短24時間返信。`;
+
+/**
+ * FAQPage 構造化データ（2026-12-04 t iku指示・トップのFAQ12問）。
+ * 🔴 サイト内に他の構造化データは無いので、ここが唯一の実装。
+ *    文言は src/lib/top-faq.ts が正（画面の回答と同じ文字列を使う＝二重管理にしない）。
+ */
+const FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: TOP_FAQ.items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 
 export const metadata: Metadata = {
   title: LP_TITLE,
@@ -58,5 +74,14 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <TopLandingPage />;
+  return (
+    <>
+      {/* FAQPage 構造化データ（中身は上の FAQ_JSON_LD） */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+      />
+      <TopLandingPage />
+    </>
+  );
 }

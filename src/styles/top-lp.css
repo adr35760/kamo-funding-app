@@ -4177,3 +4177,239 @@
     font-size: 15.5px;
   }
 }
+
+/* ============================================================================
+   Z3.7 よくある質問（2026-12-04 t iku指示・12問）
+   ----------------------------------------------------------------------------
+   配置: 実績（白）のあと・最終CTAの直前。申込直前の不安を消してからCTAへ渡す。
+   面は生成り（#fbf7ee）。「白 → 生成り → 白（CTA/フォーム）」で切り替える。
+   実装: JSなしで開ける <details>/<summary>。1問目だけ open（JSX側）。
+         summary の content model は「見出し要素1つ」なので h3 を1つ入れ、
+         Q バッジは h3 の中の span（aria-hidden）に置く。開閉の＋／−は擬似要素。
+   ============================================================================ */
+.tlp-page .tlp-faq {
+  padding: var(--space-section) 0;
+  background: #fbf7ee; /* 生成り */
+  border-top: 1px solid rgba(200, 144, 26, 0.22);
+  border-bottom: 1px solid rgba(200, 144, 26, 0.22);
+}
+.tlp-faq .tlp-h2 {
+  text-align: center;
+}
+.tlp-faq-lead {
+  max-width: 760px;
+  margin: 16px auto 0;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: var(--ink-sub);
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* ---- 12問のリスト ---- */
+.tlp-faq-list {
+  display: grid;
+  gap: 10px;
+  max-width: 900px;
+  margin: 36px auto 0;
+}
+.tlp-page .tlp-faq-item {
+  background: #fff;
+  border: 1px solid rgba(200, 144, 26, 0.24);
+  border-radius: 4px;
+  box-shadow: 0 14px 34px -30px rgba(11, 29, 58, 0.55);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tlp-page .tlp-faq-item[open] {
+  border-color: rgba(200, 144, 26, 0.62);
+  box-shadow: 0 18px 38px -28px rgba(11, 29, 58, 0.58);
+}
+
+/* ---- 質問行（summary） ---- */
+.tlp-page .tlp-faq-q {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tlp-page .tlp-faq-q::-webkit-details-marker {
+  display: none;
+}
+/* キーボード操作のフォーカスを見えるようにする（既定のアウトラインを消さない） */
+.tlp-page .tlp-faq-q:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+.tlp-faq-q-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--navy);
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: pretty;
+}
+.tlp-faq-q-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 0;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.tlp-faq-q-label {
+  min-width: 0;
+}
+/* 開閉の目印（＋／−）。装飾なので読み上げない（details が開閉状態を持つ） */
+.tlp-page .tlp-faq-q::after {
+  content: '＋';
+  flex: 0 0 auto;
+  margin-left: 4px;
+  color: var(--gold-ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+.tlp-page .tlp-faq-item[open] .tlp-faq-q::after {
+  content: '−';
+}
+
+/* ---- 回答 ---- */
+.tlp-faq-a {
+  padding: 0 24px 22px;
+}
+.tlp-faq-a p {
+  margin: 0;
+  padding-top: 16px;
+  padding-left: 44px; /* Q バッジの幅＋すき間ぶん、質問文の頭に揃える */
+  border-top: 1px solid rgba(200, 144, 26, 0.22);
+  font-size: 15px;
+  line-height: 1.95;
+  color: var(--ink-sub);
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* ---- セクション下の案内＋無料診断CTA ---- */
+.tlp-faq-cta {
+  max-width: 900px;
+  margin: 40px auto 0;
+  padding: 32px 24px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid rgba(200, 144, 26, 0.35);
+  border-radius: 4px;
+}
+.tlp-faq-cta-heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  color: var(--navy);
+  word-break: auto-phrase;
+  line-break: strict;
+}
+.tlp-faq-cta-sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-note);
+}
+.tlp-page .tlp-faq-cta .tlp-btn {
+  margin-top: 20px;
+  min-height: 54px;
+  padding: 14px 40px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.tlp-page .tlp-faq-cta .tlp-cta-note {
+  display: block;
+  margin-top: 10px;
+  color: var(--ink-note);
+}
+
+/* ============================ タブレット ============================ */
+@media (max-width: 1023px) {
+  .tlp-faq-list,
+  .tlp-faq-cta {
+    max-width: 760px;
+  }
+}
+
+/* ============================ スマホ（390px基準） ============================ */
+@media (max-width: 767px) {
+  .tlp-faq-lead {
+    margin-top: 12px;
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+  .tlp-faq-list {
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .tlp-page .tlp-faq-q {
+    gap: 10px;
+    padding: 15px 16px;
+  }
+  .tlp-faq-q-text {
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .tlp-faq-q-badge {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .tlp-page .tlp-faq-q::after {
+    font-size: 16px;
+  }
+  .tlp-faq-a {
+    padding: 0 16px 18px;
+  }
+  /* スマホは本文の幅を優先し、バッジの下に揃えない */
+  .tlp-faq-a p {
+    padding-top: 14px;
+    padding-left: 0;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .tlp-faq-cta {
+    margin-top: 28px;
+    padding: 24px 16px;
+  }
+  .tlp-faq-cta-heading {
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .tlp-page .tlp-faq-cta .tlp-btn {
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 15.5px;
+  }
+}

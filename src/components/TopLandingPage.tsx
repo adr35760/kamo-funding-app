@@ -36,6 +36,7 @@ import {
   validateConsult,
   type ConsultCategory,
 } from '@/lib/consult-shared';
+import { TOP_FAQ } from '@/lib/top-faq';
 import { track, type CtaPosition } from '@/lib/analytics';
 
 /**
@@ -707,6 +708,51 @@ export default function TopLandingPage() {
               </div>
             </div>
             <p className="tlp-trust-source">{LP_TRUST.source}</p>
+          </div>
+        </section>
+
+        {/* ===== FAQ（2026-12-04 t iku指示・12問） =====
+            申込直前の不安解消なので、実績のあと・最終CTA／相談フォームの直前に置く。
+            回答は src/lib/top-faq.ts、金額は site-fees.ts の calcPayout() から作る。
+            JSなしでも開ける <details>/<summary>（1問目だけ初期表示で開く）。
+            summary の content model は「フレーズ」か「見出し要素1つ」なので、h3 を1つだけ入れる
+            （Q バッジは h3 の中の span。＋／−は summary の疑似要素で描く）。 */}
+        <section className="tlp-faq" id="faq" aria-label={TOP_FAQ.heading}>
+          <div className="tlp-inner">
+            <p className="tlp-eyebrow">{LP_SECTION_LABELS.faq}</p>
+            <h2 className="tlp-h2">{TOP_FAQ.heading}</h2>
+            <p className="tlp-faq-lead">{TOP_FAQ.lead}</p>
+            <div className="tlp-faq-list">
+              {TOP_FAQ.items.map((item, i) => (
+                <details className="tlp-faq-item" key={item.q} open={i === 0}>
+                  <summary className="tlp-faq-q">
+                    <h3 className="tlp-faq-q-text">
+                      <span className="tlp-faq-q-badge" aria-hidden="true">
+                        Q
+                      </span>
+                      <span className="tlp-faq-q-label">{item.q}</span>
+                    </h3>
+                  </summary>
+                  <div className="tlp-faq-a">
+                    <p>{item.a}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+            <div className="tlp-faq-cta">
+              <p className="tlp-faq-cta-heading">{TOP_FAQ.noteHeading}</p>
+              <p className="tlp-faq-cta-sub">{TOP_FAQ.note}</p>
+              <a
+                className="tlp-btn tlp-btn-primary tlp-btn-lg"
+                href={TOP_FAQ.ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={trackCta('faq')}
+              >
+                {TOP_FAQ.cta}
+              </a>
+              <span className="tlp-cta-note">{TOP_FAQ.ctaNote}</span>
+            </div>
           </div>
         </section>
 
