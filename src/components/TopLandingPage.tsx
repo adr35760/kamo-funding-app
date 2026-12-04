@@ -15,12 +15,13 @@ import {
   LP_FOLLOW,
   LP_FORM,
   LP_HERO,
+  LP_HERO_HEADER_CTA,
+  LP_HUB,
   LP_REASONS,
   LP_SECTION_LABELS,
   LP_STEPS,
   LP_SUCCESS,
   LP_SUPPORT,
-  LP_TRUST,
   type LpCard,
   type LpSuccessCategory,
 } from '@/lib/top-lp-content';
@@ -52,8 +53,8 @@ import { track, type CtaPosition } from '@/lib/analytics';
  *   Z5 最終CTA / 相談フォーム（§10）/ Z6 追従CTA
  *
  * 🔴 触らないもの（PM指示 2026-10-27）:
- *   SiteHeader（ヘッダーCTAは現行のまま）・LegalFooter・他ページ・vercel.json。
- *   デザイントークンはこのページ内（.tlp-page）に閉じて定義し、globals.css は触らない。
+ *   LegalFooter・他ページ・vercel.json。デザイントークンはこのページ内（.tlp-page）に閉じて定義し、
+ *   globals.css は触らない。（SiteHeaderはヘッダーCTAの文言だけを2026-12-04にFVへ揃えた）
  *
  * 🔴 未確定値は src/lib/top-lp-content.ts に集約する（本文にベタ書きしない）。
  */
@@ -268,13 +269,13 @@ export default function TopLandingPage() {
 
   return (
     <div className="tlp-page">
-      {/* ヘッダーCTAは現行のまま（PM指示） */}
+      {/* ヘッダーCTAはFVの主CTAと同じ訴求（2026-12-04）。文言は LP_HERO_HEADER_CTA が正 */}
       <SiteHeader
         current="/"
         cta={{
           href: CONSULT_URL,
-          // 2026-12-01 t iku指示: FVの赤CTAと同じ文言。ヘッダーでは2行に折り返す（\n は pre-line で改行）
-          label: `自分の企画で資金がつくれるのか？\n個別相談応募（${CONSULT_MINUTES}分）`,
+          // ヘッダーでは2行に折り返す（\n は pre-line で改行）。理由は top-lp-content.ts の定数コメント
+          label: LP_HERO_HEADER_CTA,
         }}
       />
 
@@ -582,31 +583,6 @@ export default function TopLandingPage() {
                 </a>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* ===== Z6 実績（2026-12-04 心理導線の並べ替えで成功事例の直後へ） =====
-            高額＋身近な成功事例で「自分にもできそう」と思った直後に、数字で裏付ける。
-            🔴 数値の正は src/lib/site-stats.ts（FV直下のバナーと同じ値＝重複は許容）。 */}
-        <section className="tlp-trust">
-          <div className="tlp-inner">
-            <h2 className="tlp-sr-only">実績</h2>
-            <p className="tlp-eyebrow">{LP_SECTION_LABELS.trust}</p>
-            <div className="tlp-trust-grid">
-              <div className="tlp-trust-item">
-                <div className="tlp-trust-value">{LP_TRUST.countLabel}</div>
-                <div className="tlp-trust-label">{LP_TRUST.countNote}</div>
-              </div>
-              <div className="tlp-trust-item">
-                <div className="tlp-trust-value">{LP_TRUST.raisedLabel}</div>
-                <div className="tlp-trust-label">{LP_TRUST.raisedNote}</div>
-              </div>
-              <div className="tlp-trust-item">
-                <div className="tlp-trust-value">{LP_TRUST.rateLabel}</div>
-                <div className="tlp-trust-label">{LP_TRUST.rateNote}</div>
-              </div>
-            </div>
-            <p className="tlp-trust-source">{LP_TRUST.source}</p>
           </div>
         </section>
 
@@ -982,9 +958,11 @@ export default function TopLandingPage() {
           <div className="tlp-inner">
             <div className="tlp-hub-lead">
               <p className="tlp-eyebrow">{LP_SECTION_LABELS.hub}</p>
+              {/* 2026-12-04: 可視見出しが無かったため「その他の事業」を立てる（カード・文言は不変） */}
+              <h2 className="tlp-h2">{LP_HUB.heading}</h2>
               <p className="tlp-empathy-lead">{LP_EMPATHY.lead}</p>
             </div>
-            <h2 className="tlp-sr-only">4つの入り口</h2>
+            <h3 className="tlp-sr-only">4つの入り口</h3>
             <div className="tlp-cards">
               {LP_CARDS.map((card) => (
                 <a

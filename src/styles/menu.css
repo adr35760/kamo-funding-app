@@ -259,6 +259,27 @@
 }
 .pricing-page .result output {
   font-weight: 800;
+  /* 390pxで「780,000」と「円」に割れないようにする（トップFAQの金額と同じ扱い） */
+  white-space: nowrap;
+}
+/* お受け取り（掲載手数料・消費税を差し引いた額）＝トップFAQと同じ段。ここだけ少し強く見せる */
+.pricing-page .result .payout {
+  align-items: center;
+  font-weight: 800;
+}
+.pricing-page .result .payout-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pricing-page .result .payout-label small {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.pricing-page .result .payout output {
+  color: var(--ink);
+  flex-shrink: 0;
 }
 .pricing-page .result .big {
   display: block;

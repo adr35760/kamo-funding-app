@@ -5,12 +5,17 @@ import {
   CONSULT_PLANS,
   DETAIL_SHEET_FEE,
   OFFICE_PLANS,
-  PLATFORM_FEE_RATE,
   SIMULATION_NOTE,
   SIMULATION_OPTIONS,
   SPOT_PLAN_PRICE,
   yen,
 } from '@/lib/pricing-plans';
+import {
+  calcPayout,
+  CONSUMPTION_TAX_RATE,
+  PAYMENT_FEE_INCLUDED_NOTE,
+  PLATFORM_FEE_TAX_LABEL,
+} from '@/lib/site-fees';
 
 const ENTERPRISE = 'enterprise';
 const FULL = '385000';
@@ -21,6 +26,10 @@ const FULL = '385000';
  * 2026-12-02 t iku 指示:
  *  - 掲載・決済費用は**一律20%**で計算（税の扱いの選択枠を廃止）
  *  - 代わりに「オプション追加1〜3」を選べるようにする
+ * 2026-12-04: 消費税を反映（トップFAQの受取額と食い違わせない）。
+ *  - 掲載手数料20%は「税別」なので、**手数料にかかる消費税（10%）を別の段**で引く。
+ *    100万円 → 手数料20万円・消費税2万円・受取78万円（オプション無しのとき）。
+ *  - 計算式は site-fees.ts の calcPayout() が正（規約第4条2項）。金額は直書きしない。
  * 🔴 料金は pricing-plans.ts から引く（ここに金額を直書きしない）。
  */
 export default function PricingCalculator() {
@@ -49,11 +58,13 @@ export default function PricingCalculator() {
   const deduction = plan === FULL && credit ? SPOT_PLAN_PRICE : 0;
   const optionsTotal = options.reduce((a, b) => a + b, 0);
 
-  const { fee, total, net, rest } = useMemo(() => {
+  // 掲載手数料と、手数料にかかる消費税。式は site-fees.ts の calcPayout() に置く（規約第4条2項）
+  const { fee, tax, payout, total, net, rest } = useMemo(() => {
     const a = Math.max(0, amount || 0);
-    const f = a * PLATFORM_FEE_RATE;
-    const t = f + planPrice + officePrice + optionsTotal + DETAIL_SHEET_FEE - deduction;
-    return { fee: f, total: t, net: a - t, rest: Math.max(0, a - t) };
+    // payout = 支援総額から「掲載手数料＋消費税」だけを引いた額（トップFAQの受取額と同じ段）
+    const { fee: f, tax: x, net: p } = calcPayout(a);
+    const t = f + x + planPrice + officePrice + optionsTotal + DETAIL_SHEET_FEE - deduction;
+    return { fee: f, tax: x, payout: p, total: t, net: a - t, rest: Math.max(0, a - t) };
   }, [amount, planPrice, officePrice, optionsTotal, deduction]);
 
   // 積み上げバーの比率（合計が目標額を超える場合も崩れないよう、最大値で正規化）
@@ -144,6 +155,17 @@ export default function PricingCalculator() {
           <output>{isEnterprise ? '個別見積' : yen(fee)}</output>
         </div>
         <div>
+          消費税（手数料の{Math.round(CONSUMPTION_TAX_RATE * 100)}％）
+          <output>{isEnterprise ? '個別見積' : yen(tax)}</output>
+        </div>
+        <div className="payout">
+          <span className="payout-label">
+            お受け取り
+            <small>掲載手数料・消費税を差し引いた額</small>
+          </span>
+          <output>{isEnterprise ? '個別見積' : yen(payout)}</output>
+        </div>
+        <div>
           コンサルティング
           <output>{isEnterprise ? '個別見積' : yen(planPrice)}</output>
         </div>
@@ -174,12 +196,15 @@ export default function PricingCalculator() {
             style={{
               width: isEnterprise
                 ? '0%'
-                : pct(planPrice + officePrice + optionsTotal + DETAIL_SHEET_FEE - deduction),
+                : pct(tax + planPrice + officePrice + optionsTotal + DETAIL_SHEET_FEE - deduction),
             }}
           />
           <em style={{ width: isEnterprise ? '0%' : pct(rest) }} />
         </div>
-        <small>{SIMULATION_NOTE}</small>
+        <small>
+          {`掲載手数料は${PLATFORM_FEE_TAX_LABEL}です（${PAYMENT_FEE_INCLUDED_NOTE}）。`}
+          {SIMULATION_NOTE}
+        </small>
       </div>
     </div>
   );
