@@ -278,6 +278,7 @@ export default function TopLandingPage() {
       />
 
       <main>
+
         {/* ===== Z1 ファーストビュー =====
             2026-12-03 t iku指示: 「未来の訴求＋実績3つ＋無料診断CTA」で作り直し。
             見出しは画像に焼き込まず、この h1（HTML）が正。 */}
@@ -379,8 +380,56 @@ export default function TopLandingPage() {
           </div>
         </section>
 
+        {/* ===== Z2 共感（2026-12-04 心理導線の並べ替え：FV・実績の直後） =====
+            旧 .tlp-hub の導入部（見出し・本文）を独立セクションに切り出す。
+            🔴 文言は LP_EMPATHY のまま（一字も変えない）。4つの入り口はページ末尾の
+            「その他の事業」へ移し、導入の1文（LP_EMPATHY.lead）だけをそこに残す。 */}
+        <section className="tlp-empathy" aria-label={LP_EMPATHY.heading}>
+          <div className="tlp-inner">
+            <div className="tlp-hub-lead">
+              <p className="tlp-eyebrow">{LP_SECTION_LABELS.empathy}</p>
+              <h2 className="tlp-h2">{LP_EMPATHY.heading}</h2>
+              <p className="tlp-body">{LP_EMPATHY.body}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Z3 クラファンで実現できる未来（2026-12-04 心理導線の並べ替えでFV・共感の直後へ） =====
+            共感の次に「クラファンで何ができるか（資金調達・市場検証・最初のお客様・ファン）」を見せる。
+            提供前の02・03には「今後の構想」を付け、現在相談できる内容と区別する（据え置き）。 */}
+        <section className="tlp-steps" aria-label="クラファンから、その先の事業成長へ">
+          <div className="tlp-inner">
+            <p className="tlp-eyebrow">{LP_SECTION_LABELS.steps}</p>
+            <h2 className="tlp-steps-title">{LP_STEPS.heading}</h2>
+            <div className="tlp-steps-grid">
+              {LP_STEPS.items.map((step) => (
+                <div className={`tlp-step${step.future ? ' is-future' : ''}`} key={step.no}>
+                  <span className="tlp-step-no" aria-hidden="true">
+                    {step.no}
+                  </span>
+                  {step.future ? <span className="tlp-step-tag">{LP_STEPS.futureTag}</span> : null}
+                  <h3 className="tlp-step-title">{step.title}</h3>
+                  <p className="tlp-step-body">{step.body}</p>
+                </div>
+              ))}
+            </div>
+            <p className="tlp-steps-note">{LP_STEPS.note}</p>
+            <div className="tlp-steps-cta">
+              <a
+                className="tlp-btn tlp-btn-primary tlp-btn-lg"
+                href={CONSULT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={trackCta('steps')}
+              >
+                {LP_STEPS.cta}
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* ===== Z3.4 選ばれる5つの理由（2026-12-04 t iku指示） =====
-            配置: FV＋実績の直後・成功事例の前（共感→興味→信頼）。
+            配置: 共感→未来のあと・成功事例の前（興味→信頼）。2026-12-04 並べ替えで据え置き。
             文言・根拠は top-lp-content.ts の LP_REASONS に集約。 */}
         <section className="tlp-reasons" aria-label={LP_REASONS.heading}>
           <div className="tlp-inner">
@@ -528,6 +577,31 @@ export default function TopLandingPage() {
           </div>
         </section>
 
+        {/* ===== Z6 実績（2026-12-04 心理導線の並べ替えで成功事例の直後へ） =====
+            高額＋身近な成功事例で「自分にもできそう」と思った直後に、数字で裏付ける。
+            🔴 数値の正は src/lib/site-stats.ts（FV直下のバナーと同じ値＝重複は許容）。 */}
+        <section className="tlp-trust">
+          <div className="tlp-inner">
+            <h2 className="tlp-sr-only">実績</h2>
+            <p className="tlp-eyebrow">{LP_SECTION_LABELS.trust}</p>
+            <div className="tlp-trust-grid">
+              <div className="tlp-trust-item">
+                <div className="tlp-trust-value">{LP_TRUST.countLabel}</div>
+                <div className="tlp-trust-label">{LP_TRUST.countNote}</div>
+              </div>
+              <div className="tlp-trust-item">
+                <div className="tlp-trust-value">{LP_TRUST.raisedLabel}</div>
+                <div className="tlp-trust-label">{LP_TRUST.raisedNote}</div>
+              </div>
+              <div className="tlp-trust-item">
+                <div className="tlp-trust-value">{LP_TRUST.rateLabel}</div>
+                <div className="tlp-trust-label">{LP_TRUST.rateNote}</div>
+              </div>
+            </div>
+            <p className="tlp-trust-source">{LP_TRUST.source}</p>
+          </div>
+        </section>
+
         {/* ===== Z3.6 支援内容・掲載までの流れ・費用（2026-11-22 t iku承認） =====
             手数料は利用規約 第4条と一致（総支援額の20%・税別・その他無料）。
             数値は src/lib/site-fees.ts が唯一の情報源。 */}
@@ -654,84 +728,8 @@ export default function TopLandingPage() {
           </div>
         </section>
 
-        {/* ===== Z3 分岐ハブ（4つの入り口） =====
-            共感の見出しは4つの入り口の導入として、カードの直前に置く */}
-        <section className="tlp-hub" id="hub">
-          <div className="tlp-inner">
-            <div className="tlp-hub-lead">
-              <p className="tlp-eyebrow">{LP_SECTION_LABELS.hub}</p>
-              <h2 className="tlp-h2">{LP_EMPATHY.heading}</h2>
-              <p className="tlp-body">{LP_EMPATHY.body}</p>
-              <p className="tlp-empathy-lead">{LP_EMPATHY.lead}</p>
-            </div>
-            <h2 className="tlp-sr-only">4つの入り口</h2>
-            <div className="tlp-cards">
-              {LP_CARDS.map((card) => (
-                <a
-                  key={card.id}
-                  className={`tlp-card tlp-card-${card.id}`}
-                  href={card.href}
-                  onClick={onCardClick(card)}
-                  // 外部サイト（④スタートアップEXPO）は別タブで開く
-                  {...(card.href.startsWith('http')
-                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                    : {})}
-                  data-entrance={card.id}
-                >
-                  <span className="tlp-card-media">
-                    <img
-                      className="tlp-card-img"
-                      src={card.image}
-                      alt=""
-                      width={card.id === 4 ? 1376 : 1672}
-                      height={card.id === 4 ? 768 : 941}
-                      loading="lazy"
-                    />
-                  </span>
-                  <span className="tlp-card-body">
-                    <span className="tlp-card-badge">{card.badge}</span>
-                    <span className="tlp-card-title">{card.heading}</span>
-                    <span className="tlp-card-text">{card.body}</span>
-                    <span className="tlp-card-cta">{card.cta}</span>
-                    <span className="tlp-card-note">{card.note}</span>
-                    {card.footnote ? <span className="tlp-card-footnote">{card.footnote}</span> : null}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===== 挑戦者サポートメンター一覧（2026-12-03 t iku承認モックアップ） =====
-            4つの入り口（③アドバイザー・④EXPO）のすぐ下に置く紺の帯。
-            ヘッダーにはメンターのリンクを追加しない（t iku明示）。 */}
-        <MentorsSection />
-
-        {/* ===== Z4 信頼性 ===== */}
-        <section className="tlp-trust">
-          <div className="tlp-inner">
-            <h2 className="tlp-sr-only">実績</h2>
-            <p className="tlp-eyebrow">{LP_SECTION_LABELS.trust}</p>
-            <div className="tlp-trust-grid">
-              <div className="tlp-trust-item">
-                <div className="tlp-trust-value">{LP_TRUST.countLabel}</div>
-                <div className="tlp-trust-label">{LP_TRUST.countNote}</div>
-              </div>
-              <div className="tlp-trust-item">
-                <div className="tlp-trust-value">{LP_TRUST.raisedLabel}</div>
-                <div className="tlp-trust-label">{LP_TRUST.raisedNote}</div>
-              </div>
-              <div className="tlp-trust-item">
-                <div className="tlp-trust-value">{LP_TRUST.rateLabel}</div>
-                <div className="tlp-trust-label">{LP_TRUST.rateNote}</div>
-              </div>
-            </div>
-            <p className="tlp-trust-source">{LP_TRUST.source}</p>
-          </div>
-        </section>
-
         {/* ===== FAQ（2026-12-04 t iku指示・12問） =====
-            申込直前の不安解消なので、実績のあと・最終CTA／相談フォームの直前に置く。
+            申込直前の不安解消なので、支援内容・費用のあと・最終CTA／相談フォームの直前に置く。
             回答は src/lib/top-faq.ts、金額は site-fees.ts の calcPayout() から作る。
             JSなしでも開ける <details>/<summary>（1問目だけ初期表示で開く）。
             summary の content model は「フレーズ」か「見出し要素1つ」なので、h3 を1つだけ入れる
@@ -931,38 +929,59 @@ export default function TopLandingPage() {
           </div>
         </section>
 
-        {/* ===== Z6 今後の構想（2026-11-22 t iku指示: 相談フォームより後ろへ移動） =====
-            提供前の02・03には「今後の構想」を付け、現在相談できる内容と区別する。 */}
-        <section className="tlp-steps" aria-label="クラファンから、その先の事業成長へ">
+        {/* ===== Z7 その他の事業（4つの入り口・2026-12-04 心理導線の並べ替えで末尾へ） =====
+            ②紹介パートナー・③アドバイザー・④EXPO は、メインの無料診断とは別ターゲット。
+            削除せず、独立した導線としてページ末尾に整理する。
+            🔴 id="hub" は移設後も同じidで残す（アンカー・外部リンクを壊さない）。 */}
+        <section className="tlp-hub" id="hub">
           <div className="tlp-inner">
-            <p className="tlp-eyebrow">{LP_SECTION_LABELS.steps}</p>
-            <h2 className="tlp-steps-title">{LP_STEPS.heading}</h2>
-            <div className="tlp-steps-grid">
-              {LP_STEPS.items.map((step) => (
-                <div className={`tlp-step${step.future ? ' is-future' : ''}`} key={step.no}>
-                  <span className="tlp-step-no" aria-hidden="true">
-                    {step.no}
-                  </span>
-                  {step.future ? <span className="tlp-step-tag">{LP_STEPS.futureTag}</span> : null}
-                  <h3 className="tlp-step-title">{step.title}</h3>
-                  <p className="tlp-step-body">{step.body}</p>
-                </div>
-              ))}
+            <div className="tlp-hub-lead">
+              <p className="tlp-eyebrow">{LP_SECTION_LABELS.hub}</p>
+              <p className="tlp-empathy-lead">{LP_EMPATHY.lead}</p>
             </div>
-            <p className="tlp-steps-note">{LP_STEPS.note}</p>
-            <div className="tlp-steps-cta">
-              <a
-                className="tlp-btn tlp-btn-primary tlp-btn-lg"
-                href={CONSULT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={trackCta('steps')}
-              >
-                {LP_STEPS.cta}
-              </a>
+            <h2 className="tlp-sr-only">4つの入り口</h2>
+            <div className="tlp-cards">
+              {LP_CARDS.map((card) => (
+                <a
+                  key={card.id}
+                  className={`tlp-card tlp-card-${card.id}`}
+                  href={card.href}
+                  onClick={onCardClick(card)}
+                  // 外部サイト（④スタートアップEXPO）は別タブで開く
+                  {...(card.href.startsWith('http')
+                    ? { target: '_blank', rel: 'noopener noreferrer' }
+                    : {})}
+                  data-entrance={card.id}
+                >
+                  <span className="tlp-card-media">
+                    <img
+                      className="tlp-card-img"
+                      src={card.image}
+                      alt=""
+                      width={card.id === 4 ? 1376 : 1672}
+                      height={card.id === 4 ? 768 : 941}
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="tlp-card-body">
+                    <span className="tlp-card-badge">{card.badge}</span>
+                    <span className="tlp-card-title">{card.heading}</span>
+                    <span className="tlp-card-text">{card.body}</span>
+                    <span className="tlp-card-cta">{card.cta}</span>
+                    <span className="tlp-card-note">{card.note}</span>
+                    {card.footnote ? <span className="tlp-card-footnote">{card.footnote}</span> : null}
+                  </span>
+                </a>
+              ))}
             </div>
           </div>
         </section>
+
+        {/* ===== 挑戦者サポートメンター一覧（2026-12-03 t iku承認モックアップ） =====
+            4つの入り口（③アドバイザー・④EXPO）のすぐ下に置く紺の帯。
+            ヘッダーにはメンターのリンクを追加しない（t iku明示）。 */}
+        <MentorsSection />
+
       </main>
 
       <footer className="tlp-footer">

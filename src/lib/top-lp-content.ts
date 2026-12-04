@@ -425,6 +425,8 @@ export const LP_SECTION_LABELS = {
   event: 'EVENT',
   support: 'SUPPORT',
   hub: 'ENTRANCE',
+  // 2026-12-04 心理導線の並べ替え: 共感が独立セクションになったため英字ラベルを追加（飾り文字のみ）
+  empathy: 'EMPATHY',
   trust: 'TRACK RECORD',
   final: 'START',
   form: 'CONTACT',

@@ -577,6 +577,21 @@
   color: var(--text);
 }
 
+/* ===== Z2 共感（独立セクション・2026-12-04 心理導線の並べ替え） =====
+   旧4つの入り口（.tlp-hub・紺の面）の導入部だけを白の面に切り出した。
+   見出し・本文の体裁は .tlp-hub-lead をそのまま使い、位置の余白だけ定義する
+   （次の .tlp-steps は #f6f8fc の帯なので、本文が帯に食い込まないよう下も余白を取る）。 */
+.tlp-page .tlp-empathy {
+  padding: var(--space-section) 0;
+}
+.tlp-empathy .tlp-hub-lead {
+  margin-bottom: 0;
+}
+/* 4つの入り口（末尾）では導入の1文だけを残すので、小見出しとの間を詰める */
+.tlp-hub .tlp-hub-lead .tlp-empathy-lead {
+  margin-top: 14px;
+}
+
 /* ===== Z3 分岐ハブ ===== */
 .tlp-hub {
   padding: var(--space-section) 0 0;
