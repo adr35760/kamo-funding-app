@@ -335,19 +335,23 @@ export default function TopLandingPage() {
                   </span>
                 ))}
               </p>
-              {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記） */}
-              <div className="tlp-hero-stats" aria-label="クラウドファンディング支援実績">
-                {LP_HERO.stats.items.map(item => (
-                  <div className="tlp-hero-stat" key={item.label}>
-                    <p className="tlp-hero-stat-value">
-                      {item.value}
-                      <span className="tlp-hero-stat-unit">{item.unit}</span>
-                    </p>
-                    <p className="tlp-hero-stat-label">{item.label}</p>
-                  </div>
-                ))}
+              {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記）
+                  2026-12-05 t iku指示: 実績は枠で囲み、「弊社実績」の見出しを付ける */}
+              <div className="tlp-hero-stats-box">
+                <p className="tlp-hero-stats-box-label">弊社実績</p>
+                <div className="tlp-hero-stats" aria-label="クラウドファンディング支援実績">
+                  {LP_HERO.stats.items.map(item => (
+                    <div className="tlp-hero-stat" key={item.label}>
+                      <p className="tlp-hero-stat-value">
+                        {item.value}
+                        <span className="tlp-hero-stat-unit">{item.unit}</span>
+                      </p>
+                      <p className="tlp-hero-stat-label">{item.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="tlp-hero-stats-note">{LP_HERO.stats.note}</p>
               </div>
-              <p className="tlp-hero-stats-note">{LP_HERO.stats.note}</p>
               <div className="tlp-hero-ctas">
                 <div className="tlp-hero-maincta">
                   <a
@@ -405,8 +409,10 @@ export default function TopLandingPage() {
 
         {/* ===== Z1.5 実績（2026-11-22 t iku指示: 構想より前に置く） =====
             2026-11-21 t iku指示: 3ページ共通の StatsBanner（コンパクトな横長） */}
-        <section className="tlp-stats" aria-label="クラウドファンディング支援実績">
+        <section className="tlp-stats" aria-label="KAMOファンディングの実績">
           <div className="tlp-inner">
+            {/* 2026-12-05 t iku指示: トップのFVは「弊社実績」577件、こちらは KAMOファンディング単独の実績として区別する */}
+            <p className="tlp-stats-label">KAMOファンディング実績</p>
             <StatsBanner className="tlp-stats-banner" />
           </div>
         </section>

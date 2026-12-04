@@ -232,7 +232,7 @@ export default function ConsultForm() {
       <section className="hero">
         <div className="container">
           <div className="hero-badge">
-            クラファン事業資金づくり診断（無料{CONSULT_MINUTES}分・オンライン）
+            クラウドファンディング無料個別相談（{CONSULT_MINUTES}分・オンライン）
           </div>
           <h1>
             あなたの企画で、どんな可能性があるか
@@ -282,7 +282,7 @@ export default function ConsultForm() {
                       <iframe
                         ref={calendarRef}
                         src={CONSULT_CALENDAR_EMBED_URL}
-                        title="予約カレンダー（事業資金づくり診断）"
+                        title="予約カレンダー（無料個別相談）"
                         loading="lazy"
                       />
                     </div>

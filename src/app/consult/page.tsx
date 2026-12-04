@@ -3,8 +3,8 @@ import ConsultForm from './ConsultForm';
 import { CONSULT_MINUTES } from '@/lib/seminar-info-content';
 
 export const metadata: Metadata = {
-  title: `クラファン事業資金づくり診断（無料${CONSULT_MINUTES}分）のお申し込み｜KAMOファンディング`,
-  description: `クラウドファンディングでの挑戦を考えている方のためのクラファン事業資金づくり診断（無料${CONSULT_MINUTES}分・オンライン）。まだアイデア段階でも大丈夫です。お名前・メールアドレス・カテゴリーの3項目から、お気軽にお申し込みください。`,
+  title: `無料個別相談（${CONSULT_MINUTES}分・オンライン）のお申し込み｜KAMOファンディング`,
+  description: `クラウドファンディングでの挑戦を考えている方のための無料個別相談（${CONSULT_MINUTES}分・オンライン）。まだアイデア段階でも大丈夫です。お名前・メールアドレス・カテゴリーの3項目から、お気軽にお申し込みください。`,
 };
 
 /**
