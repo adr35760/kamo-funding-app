@@ -3845,3 +3845,222 @@
     font-size: 11px;
   }
 }
+
+/* ============================================================================
+   Z3.4 選ばれる5つの理由（2026-12-04 t iku指示）
+   ----------------------------------------------------------------------------
+   配置: FV＋実績（白）と成功事例（紺）の間。面は生成りにして、
+         「白 → 生成り → 紺」でリズムをつくる（4色＝紺・赤・金・生成り）。
+   ねらい: 掲載サービスではなく伴走支援であることを、5つの根拠で示す。
+   ============================================================================ */
+.tlp-page .tlp-reasons {
+  padding: var(--space-section) 0;
+  background: #fbf7ee; /* 生成り */
+  border-top: 1px solid rgba(200, 144, 26, 0.22);
+  border-bottom: 1px solid rgba(200, 144, 26, 0.22);
+}
+.tlp-page .tlp-reasons-h2 {
+  letter-spacing: 0.04em;
+}
+.tlp-reasons-lead {
+  max-width: 760px;
+  margin: 16px auto 0;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: var(--ink-sub);
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: pretty;
+}
+/* 2文はそれぞれ1行として置く（社名や語句の途中で折れないようにする） */
+.tlp-reasons-lead-line {
+  display: block;
+}
+
+/* ---- 5項目：金の細い罫線で区切った横長のリスト ---- */
+.tlp-reasons-list {
+  display: grid;
+  gap: 12px;
+  max-width: 980px;
+  margin: 40px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.tlp-page .tlp-reason {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+  padding: 26px 30px;
+  background: #fff;
+  border: 1px solid rgba(200, 144, 26, 0.24);
+  border-radius: 4px;
+  box-shadow: 0 14px 34px -30px rgba(11, 29, 58, 0.55);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.tlp-page .tlp-reason:hover {
+  border-color: rgba(200, 144, 26, 0.62);
+  box-shadow: 0 20px 40px -28px rgba(11, 29, 58, 0.6);
+  transform: translateY(-2px);
+}
+.tlp-reason-no {
+  display: block;
+  padding-top: 2px;
+  font-family: Montserrat, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--gold);
+}
+.tlp-reason-body {
+  min-width: 0;
+}
+.tlp-reason-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18.5px;
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: var(--navy);
+  word-break: auto-phrase;
+  line-break: strict;
+}
+/* 既存のアイコン（kamo-icons.css）を、このセクションの寸法に合わせるだけ */
+.tlp-page .tlp-reason-title .kamo-icon {
+  width: 32px;
+  height: 32px;
+  background-color: #fbf7ee !important;
+  background-size: 18px 18px !important;
+}
+.tlp-reason-text {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--ink-sub);
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* ---- 末尾のメッセージ＋無料診断CTA ---- */
+.tlp-reasons-closing {
+  margin-top: 44px;
+  padding-top: 36px;
+  border-top: 1px solid rgba(200, 144, 26, 0.45);
+  text-align: center;
+}
+.tlp-reasons-message {
+  max-width: 860px;
+  margin: 0 auto;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  color: var(--navy);
+}
+/* 指定文言を句点の位置で2行に置く（語中で折れないように） */
+.tlp-reasons-message-line {
+  display: block;
+}
+.tlp-reasons-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.tlp-page .tlp-reasons-cta .tlp-btn {
+  min-height: 54px;
+  padding: 14px 44px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.tlp-page .tlp-reasons-cta .tlp-cta-note {
+  color: var(--ink-note);
+}
+
+/* ============================ タブレット ============================ */
+@media (max-width: 1023px) {
+  .tlp-page .tlp-reasons-h2 {
+    font-size: 28px;
+  }
+  .tlp-reasons-message {
+    font-size: 19px;
+  }
+}
+
+/* ============================ スマホ（390px基準） ============================ */
+@media (max-width: 767px) {
+  .tlp-page .tlp-reasons-h2 {
+    font-size: 23px;
+    line-height: 1.5;
+  }
+  .tlp-reasons-lead {
+    margin-top: 12px;
+    font-size: 14.5px;
+    line-height: 1.85;
+    text-align: left;
+  }
+  /* 1文ずつ改行して、社名や語句の途中で折れないようにする */
+  .tlp-reasons-lead-line {
+    display: block;
+  }
+  .tlp-reasons-list {
+    gap: 10px;
+    margin-top: 26px;
+  }
+  /* スマホは数字を小さな見出しに変えて、本文の幅をいっぱいに使う */
+  .tlp-page .tlp-reason {
+    display: block;
+    padding: 18px 16px 20px;
+  }
+  .tlp-reason-no {
+    padding-top: 0;
+    margin-bottom: 4px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--gold-ink);
+  }
+  .tlp-reason-title {
+    gap: 8px;
+    font-size: 16.5px;
+    line-height: 1.5;
+    align-items: flex-start;
+  }
+  .tlp-page .tlp-reason-title .kamo-icon {
+    width: 26px;
+    height: 26px;
+    background-size: 15px 15px !important;
+    margin-top: 1px;
+  }
+  .tlp-reason-text {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .tlp-reasons-closing {
+    margin-top: 30px;
+    padding-top: 26px;
+  }
+  /* 指定文言の2行目が語中で折れないよう、スマホは16pxまで落とす */
+  .tlp-reasons-message {
+    font-size: 16px;
+    line-height: 1.8;
+    letter-spacing: 0.01em;
+    text-align: left;
+  }
+  .tlp-reasons-cta {
+    margin-top: 20px;
+    gap: 8px;
+  }
+  .tlp-page .tlp-reasons-cta .tlp-btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 18px;
+    font-size: 15.5px;
+  }
+}
