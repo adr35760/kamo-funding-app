@@ -59,3 +59,22 @@
    折れないよう文節単位で改行する。未対応ブラウザは通常の折り返しのまま */
 .contact-page .hero p,
 .contact-page .form-sub { word-break: auto-phrase; }
+
+/* ===== 2026-12-05 t iku指示: メンター紹介依頼ページは準備中 =====
+   一覧のメンバーがダミーのため受付を開かず、無料相談（/consult）へ案内する。 */
+.contact-page .success-state p + p { margin-top: 18px; }
+.contact-page .contact-back-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 16px 32px;
+  background: linear-gradient(180deg, #f0182a 0%, #e60012 52%, #c20010 100%);
+  border-radius: 4px;
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  box-shadow: 0 12px 26px -14px rgba(230, 0, 18, 0.9);
+}
+.contact-page .contact-back-cta:hover { filter: brightness(1.06); }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import ContactForm from './ContactForm';
+import MentorReferralPreparing from './MentorReferralPreparing';
 
 export const metadata: Metadata = {
   title: '質問・問い合わせ・取材依頼｜KAMOファンディング',
@@ -24,5 +25,8 @@ interface ContactPageProps {
 export default function ContactPage({ searchParams }: ContactPageProps) {
   const rawTopic = searchParams?.topic;
   const topic = Array.isArray(rawTopic) ? rawTopic[0] : rawTopic;
-  return <ContactForm mentorTopic={topic === 'mentor'} />;
+  // 2026-12-05 t iku指示: 一覧のメンバーは準備中のため、紹介依頼の受付は開かない。
+  // 受付を再開するときは、この分岐を外せば以前のフォーム（mentorTopic）に戻る。
+  if (topic === 'mentor') return <MentorReferralPreparing />;
+  return <ContactForm mentorTopic={false} />;
 }

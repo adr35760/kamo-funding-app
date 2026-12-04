@@ -101,9 +101,11 @@ export default function MentorsSection() {
           </ul>
         </div>
 
-        {/* 2026-12-05 t iku指示: 一覧はダミー（制作中）なので、その旨を一覧の直下に明記する */}
+        {/* 2026-12-05 t iku指示: 一覧はダミー＝「準備中」と明記し、紹介依頼ページも準備中であることを添える */}
         <p className="tlp-mentors-wip">
-          ※ 現在、誠意をもって制作中です。掲載メンバーの顔写真・プロフィールは確定次第、順次更新します。
+          ※ 現在、準備中です。掲載メンバーの顔写真・プロフィールは確定次第、順次更新します。
+          <br className="tlp-mentors-br" />
+          メンターへの紹介依頼ページも準備中です。
         </p>
 
         {/* 2026-12-04 t iku指示: 毎月のオンライン面談＝スタートアップEXPOへ */}
@@ -159,11 +161,13 @@ export default function MentorsSection() {
             メンターをご紹介します。
           </p>
 
-          <a className="tlp-mentors-cta" href="/contact?topic=mentor#mentor">
-            紹介依頼・個別無料相談申し込みはこちら
+          <a className="tlp-mentors-cta" href="/consult">
+            個別無料相談（無料・オンライン45分）はこちら
             <span className="tlp-mentors-cta-arrow" aria-hidden="true">→</span>
           </a>
-          <p className="tlp-mentors-cta-note">お問い合わせページが開きます ／ 無料・オンライン45分</p>
+          <p className="tlp-mentors-cta-note">
+            メンターの紹介依頼の受付は準備中です ／ 個別無料相談は今すぐお申し込みいただけます
+          </p>
 
           <p className="tlp-mentors-disclaimer">
             ※ 掲載の写真・氏名・プロフィールはサンプルです。実在の人物ではありません。
