@@ -4025,9 +4025,10 @@
     letter-spacing: 0.18em;
     color: var(--gold-ink);
   }
+  /* 390pxで見出しが語中で折れないよう、1行に収まる字数に合わせて16pxにする */
   .tlp-reason-title {
     gap: 8px;
-    font-size: 16.5px;
+    font-size: 16px;
     line-height: 1.5;
     align-items: flex-start;
   }
