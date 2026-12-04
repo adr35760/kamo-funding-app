@@ -6,6 +6,9 @@ import SiteHeader from '@/components/SiteHeader';
 import StatsBanner from '@/components/StatsBanner';
 import LegalFooter from '@/components/LegalFooter';
 import MentorsSection from '@/components/MentorsSection';
+
+/** 🔴 メンター一覧の公開スイッチ（2026-12-05 t iku指示で非表示・正式データが揃ったら true） */
+const SHOW_MENTORS = false;
 import { CONSULT_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import {
   LP_CARDS,
@@ -1000,10 +1003,11 @@ export default function TopLandingPage() {
           </div>
         </section>
 
-        {/* ===== 挑戦者サポートメンター一覧（2026-12-03 t iku承認モックアップ） =====
-            4つの入り口（③アドバイザー・④EXPO）のすぐ下に置く紺の帯。
-            ヘッダーにはメンターのリンクを追加しない（t iku明示）。 */}
-        <MentorsSection />
+        {/* ===== 挑戦者サポートメンター一覧 =====
+            🔴 2026-12-05 t iku指示: 顔写真・プロフィールがダミーのままなので、
+            実在する専門家の正式なデータが揃うまで**非表示**にする（セクションは消さずに隠す）。
+            再開するときは SHOW_MENTORS を true に戻すだけでよい。 */}
+        {SHOW_MENTORS && <MentorsSection />}
 
       </main>
 
