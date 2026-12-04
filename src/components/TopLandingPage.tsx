@@ -309,19 +309,23 @@ export default function TopLandingPage() {
                 ))}
               </h1>
               <p className="tlp-hero-h2">{LP_HERO.sub}</p>
-              {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記） */}
-              <div className="tlp-hero-stats" aria-label="クラウドファンディング支援実績">
-                {LP_HERO.stats.items.map(item => (
-                  <div className="tlp-hero-stat" key={item.label}>
-                    <p className="tlp-hero-stat-value">
-                      {item.value}
-                      <span className="tlp-hero-stat-unit">{item.unit}</span>
-                    </p>
-                    <p className="tlp-hero-stat-label">{item.label}</p>
-                  </div>
-                ))}
+              {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記）
+                  2026-12-05 t iku指示: 実績は枠で囲み、「弊社実績」の見出しを付ける */}
+              <div className="tlp-hero-stats-box">
+                <p className="tlp-hero-stats-box-label">弊社実績</p>
+                <div className="tlp-hero-stats" aria-label="クラウドファンディング支援実績">
+                  {LP_HERO.stats.items.map(item => (
+                    <div className="tlp-hero-stat" key={item.label}>
+                      <p className="tlp-hero-stat-value">
+                        {item.value}
+                        <span className="tlp-hero-stat-unit">{item.unit}</span>
+                      </p>
+                      <p className="tlp-hero-stat-label">{item.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="tlp-hero-stats-note">{LP_HERO.stats.note}</p>
               </div>
-              <p className="tlp-hero-stats-note">{LP_HERO.stats.note}</p>
               <div className="tlp-hero-ctas">
                 <div className="tlp-hero-maincta">
                   <a
