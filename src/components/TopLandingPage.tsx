@@ -411,8 +411,18 @@ export default function TopLandingPage() {
             2026-11-21 t iku指示: 3ページ共通の StatsBanner（コンパクトな横長） */}
         <section className="tlp-stats" aria-label="KAMOファンディングの実績">
           <div className="tlp-inner">
-            {/* 2026-12-05 t iku指示: トップのFVは「弊社実績」577件、こちらは KAMOファンディング単独の実績として区別する */}
-            <p className="tlp-stats-label">KAMOファンディング実績</p>
+            {/* 2026-12-05 t iku指示: トップのFVは「弊社実績」577件、こちらは KAMOファンディング単独の実績として区別する
+                2026-12-07 t iku指示: 見出しを大きくし、押すと KAMOファンディングのサイトへ移動する */}
+            <a
+              className="tlp-stats-label"
+              href="https://www.kamofunding.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('stats_label_click', { position: 'stats' })}
+            >
+              KAMOファンディング実績
+              <span className="tlp-stats-label-arrow" aria-hidden="true">→</span>
+            </a>
             <StatsBanner className="tlp-stats-banner" />
           </div>
         </section>

@@ -4874,10 +4874,36 @@
 /* ===== 2026-12-05 t iku指示: 実績バナーに「KAMOファンディング実績」の見出し =====
    FVの「弊社実績」（577件・2サービス合算）と区別するためのラベル。 */
 .tlp-stats-label {
-  margin: 0 0 12px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 14px;
   text-align: center;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
   color: var(--gold-ink);
+  text-decoration: none;
+}
+.tlp-stats-label:hover {
+  color: #6f4d0c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tlp-stats-label-arrow {
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.tlp-stats-label:hover .tlp-stats-label-arrow {
+  transform: translateX(4px);
+}
+@media (max-width: 767px) {
+  .tlp-stats-label {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
 }
