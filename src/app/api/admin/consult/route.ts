@@ -20,6 +20,11 @@ import { isCalendarConfigured } from '@/lib/google-calendar';
  *
  *   🔴 カレンダーの鍵が未設定でもこのAPIは200で返す（calendarConfigured=false）。
  *      「未接続」は画面の注意表示に使うだけで、申込一覧の表示は止めない。
+ *
+ * 2026-12-06 追加（成約の記録）:
+ *   成約の列（contract_status など）は SQL を実行したDBにだけある。
+ *   `select('*')` は列が無くても失敗しないので、別に1件だけ覗いて
+ *   contractAvailable（false＝SQL未実行）を返す。画面はこれで入力欄を無効化する。
  */
 
 export const dynamic = 'force-dynamic';
@@ -30,6 +35,15 @@ interface AppointmentInfo {
   end_at: string | null;
   state: string | null;
   match_method: string | null;
+}
+
+/** 成約の記録列が無い（SQL未実行）かの判定 */
+function isMissingContractColumn(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  if (error.code === '42703' || error.code === 'PGRST204') return true;
+  const m = (error.message || '').toLowerCase();
+  return /contract_(status|type|amount)|contracted_at/.test(m) &&
+    /column|does not exist|could not find|schema cache/i.test(m);
 }
 
 function isMissingTable(error: { code?: string; message?: string } | null): boolean {
@@ -57,6 +71,7 @@ export async function GET() {
           needsMigration: true,
           calendarConfigured: isCalendarConfigured(),
           appointmentsAvailable: false,
+          contractAvailable: false,
           error:
             '保存先テーブル（consult_bookings）が未作成です。supabase/migration-consult-bookings-booked-2026-12-01.sql を Supabase の SQL Editor で実行してください。',
         });
@@ -103,6 +118,19 @@ export async function GET() {
       }
     }
 
+    // 成約の記録列があるか（SQL未実行なら false）。1件だけ覗く（データは使わない）
+    let contractAvailable = true;
+    const contractProbe = await supabase
+      .from('consult_bookings')
+      .select('contract_status')
+      .limit(1);
+    if (contractProbe.error) {
+      contractAvailable = false;
+      if (!isMissingContractColumn(contractProbe.error) && !isMissingTable(contractProbe.error)) {
+        console.error('[admin/consult] contract probe error:', contractProbe.error.message);
+      }
+    }
+
     const bookings = (data ?? []).map((row: Record<string, unknown>) => {
       const appt = appointments.get(String(row.id)) ?? null;
       return {
@@ -120,6 +148,7 @@ export async function GET() {
       calendarConfigured: isCalendarConfigured(),
       appointmentsAvailable,
       appointmentsError,
+      contractAvailable,
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

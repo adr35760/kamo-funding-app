@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * 管理画面「相談（/consult）」タブ。
@@ -20,6 +20,15 @@ import { useEffect, useMemo, useState } from 'react';
  *
  * 🔴 取得に失敗したときに「0件」と書かない（障害と0件を取り違えると対応を誤る）。
  *    テーブル未作成（needsMigration）は、実行するSQLを画面に出す。
+ *
+ * 2026-12-06 追加（t iku「成約の記録欄も作って」）:
+ *   「成約」列（成約・種別・金額／失注／—）と、行ごとに開く成約の入力欄を足した。
+ *   保存は既存の PATCH /api/admin/consult-bookings/[id] に成約の5項目を送るだけ。
+ *   入力欄は行を開いたときだけ出す（表が縦に伸びすぎないように）。
+ *   🔴 SQL（migration-consult-contracts-2026-12-06.sql）未実行のDBでは
+ *      API が contractAvailable=false を返すので、上部に案内を出して**入力欄を無効化**する。
+ *      「書いたのに保存されない」を起こさないため。
+ *   🔴 成約の定義（月の計上）は src/lib/consult-dashboard.ts の先頭コメントが正。
  */
 
 interface ConsultBooking {
@@ -52,11 +61,60 @@ interface ConsultBooking {
   appointment_state?: string | null;
   /** email_exact / email_normalized / time_window / none */
   match_method?: string | null;
+  /** 成約の結果（成約／失注／保留／null）。SQL未実行のDBでは undefined */
+  contract_status?: string | null;
+  /** 成約の種別（スポット／フル／ENT） */
+  contract_type?: string | null;
+  /** 成約金額（円・税込） */
+  contract_amount?: number | null;
+  /** 成約日（YYYY-MM-DD） */
+  contracted_at?: string | null;
+  /** 任意メモ（失注理由など） */
+  contract_note?: string | null;
 }
 
 type FilterKey = 'all' | 'confirmed' | 'clicked' | 'unbooked' | 'candidate';
 
 const APPOINTMENT_STATUSES = ['予約済', '実施', 'キャンセル', '変更'] as const;
+
+/** 成約の結果と種別（APIの検証と同じ値。変えるときは両方そろえる） */
+const CONTRACT_STATUSES = ['成約', '失注', '保留'] as const;
+const CONTRACT_TYPES = ['スポット', 'フル', 'ENT'] as const;
+const MAX_CONTRACT_AMOUNT = 100_000_000;
+
+/** 金額を「120万円」の形にする（円表示が必要なのは入力欄の下だけ） */
+function formatYenShort(yen: number | null | undefined): string {
+  if (yen === null || yen === undefined || !Number.isFinite(yen)) return '';
+  if (yen >= 100_000_000) {
+    const oku = yen / 100_000_000;
+    return `${Math.round(oku * 10) / 10}億円`;
+  }
+  if (yen >= 10_000) {
+    const man = yen / 10_000;
+    return `${Math.round(man * 10) / 10}万円`;
+  }
+  return `${yen.toLocaleString('ja-JP')}円`;
+}
+
+/** 一覧の「成約」列に出す文字と色（未入力は —） */
+function contractCell(b: ConsultBooking): { text: string; color: string; sub: string } {
+  const status = (b.contract_status ?? '').trim();
+  if (status === '成約') {
+    const parts = ['成約'];
+    if (b.contract_type) parts.push(b.contract_type);
+    const amount = b.contract_amount === null || b.contract_amount === undefined
+      ? ''
+      : formatYenShort(Number(b.contract_amount));
+    return {
+      text: amount ? `${parts.join('・')} ${amount}` : parts.join('・'),
+      color: '#1B5E20',
+      sub: b.contracted_at ? `${b.contracted_at} 成約` : '成約日 未入力',
+    };
+  }
+  if (status === '失注') return { text: '失注', color: '#B71C1C', sub: '' };
+  if (status === '保留') return { text: '保留', color: '#B26A00', sub: '' };
+  return { text: '—', color: '#999', sub: '' };
+}
 
 const thStyle: React.CSSProperties = {
   padding: '10px 12px',
@@ -109,6 +167,218 @@ function hasLiveAppointment(b: ConsultBooking): boolean {
   return Boolean(b.appointment_start_at) && b.appointment_state !== 'cancelled';
 }
 
+/**
+ * 1行ぶんの成約の入力欄（行を開いたときだけ描く）。
+ * 保存は既存の PATCH に成約の5項目を送る。予約状態には触らない。
+ */
+function ContractForm({
+  booking,
+  disabled,
+  onSaved,
+  onClose,
+}: {
+  booking: ConsultBooking;
+  disabled: boolean;
+  onSaved: (patch: Partial<ConsultBooking>) => void;
+  onClose: () => void;
+}) {
+  const [status, setStatus] = useState<string>(booking.contract_status ?? '');
+  const [type, setType] = useState<string>(booking.contract_type ?? '');
+  const [amount, setAmount] = useState<string>(
+    booking.contract_amount === null || booking.contract_amount === undefined
+      ? ''
+      : String(booking.contract_amount)
+  );
+  const [date, setDate] = useState<string>(booking.contracted_at ?? '');
+  const [note, setNote] = useState<string>(booking.contract_note ?? '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState('');
+
+  const isWon = status === '成約';
+
+  const save = async () => {
+    setError('');
+    setSaved('');
+    const amountText = amount.replace(/[,\s]/g, '');
+    if (isWon && amountText !== '') {
+      const n = Number(amountText);
+      if (!Number.isInteger(n) || n < 0 || n > MAX_CONTRACT_AMOUNT) {
+        setError('成約金額は 0〜100,000,000 円の整数で入力してください');
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/consult-bookings/${booking.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contract_status: status || null,
+          // 種別・金額は「成約」のときだけ送る（失注・保留・未入力では消す）
+          contract_type: isWon && type ? type : null,
+          contract_amount: isWon && amountText !== '' ? Number(amountText) : null,
+          contracted_at: date || null,
+          contract_note: note.trim() ? note : null,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        booking?: Partial<ConsultBooking>;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setError(json.error || '成約を保存できませんでした');
+        return;
+      }
+      onSaved({
+        contract_status: json.booking?.contract_status ?? (status || null),
+        contract_type: json.booking?.contract_type ?? (isWon && type ? type : null),
+        contract_amount:
+          json.booking?.contract_amount ??
+          (isWon && amountText !== '' ? Number(amountText) : null),
+        contracted_at: json.booking?.contracted_at ?? (date || null),
+        contract_note: json.booking?.contract_note ?? (note.trim() ? note : null),
+      });
+      setSaved('保存しました');
+    } catch {
+      setError('成約を保存できませんでした（通信エラー）');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const labelStyle: React.CSSProperties = { fontSize: 11, color: '#666', marginBottom: 3, display: 'block' };
+  const fieldStyle: React.CSSProperties = {
+    padding: '6px 8px',
+    borderRadius: 4,
+    border: '1px solid #ddd',
+    background: disabled ? '#f5f5f5' : '#fff',
+    fontSize: 12,
+    width: '100%',
+  };
+
+  return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <strong style={{ fontSize: 13, color: '#1A2332' }}>{booking.name} さんの成約</strong>
+        <span style={{ fontSize: 11, color: '#888' }}>
+          相談のあとどうなったかを記録します。失注・保留のときは金額と種別は保存されません。
+        </span>
+      </div>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', maxWidth: 820 }}>
+        <div style={{ flex: '0 0 120px', width: 120 }}>
+          <label style={labelStyle}>結果</label>
+          <select
+            value={status}
+            disabled={disabled || saving}
+            onChange={e => { setStatus(e.target.value); setSaved(''); }}
+            style={fieldStyle}
+          >
+            <option value="">未入力</option>
+            {CONTRACT_STATUSES.map(v => (
+              <option key={v} value={v}>{v}</option>
+            ))}
+          </select>
+        </div>
+        <div style={{ flex: '0 0 120px', width: 120 }}>
+          <label style={labelStyle}>種別</label>
+          <select
+            value={type}
+            disabled={disabled || saving || !isWon}
+            onChange={e => { setType(e.target.value); setSaved(''); }}
+            style={fieldStyle}
+          >
+            <option value="">未選択</option>
+            {CONTRACT_TYPES.map(v => (
+              <option key={v} value={v}>{v}</option>
+            ))}
+          </select>
+        </div>
+        <div style={{ flex: '0 0 150px', width: 150 }}>
+          <label style={labelStyle}>成約金額（円・税込）</label>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={amount}
+            disabled={disabled || saving || !isWon}
+            placeholder="1200000"
+            onChange={e => { setAmount(e.target.value); setSaved(''); }}
+            style={fieldStyle}
+          />
+          <span style={{ fontSize: 10, color: '#888' }}>
+            {isWon && amount.replace(/[,\s]/g, '') !== '' && !Number.isNaN(Number(amount.replace(/[,\s]/g, '')))
+              ? formatYenShort(Number(amount.replace(/[,\s]/g, '')))
+              : '例: 1200000 → 120万円'}
+          </span>
+        </div>
+        <div style={{ flex: '0 0 150px', width: 150 }}>
+          <label style={labelStyle}>成約日（失注日）</label>
+          <input
+            type="date"
+            value={date}
+            disabled={disabled || saving}
+            onChange={e => { setDate(e.target.value); setSaved(''); }}
+            style={fieldStyle}
+          />
+        </div>
+        <div style={{ flex: '1 1 200px', minWidth: 180 }}>
+          <label style={labelStyle}>メモ（任意・失注理由など）</label>
+          <input
+            type="text"
+            value={note}
+            maxLength={2000}
+            disabled={disabled || saving}
+            placeholder="例: 時期を改めて検討"
+            onChange={e => { setNote(e.target.value); setSaved(''); }}
+            style={fieldStyle}
+          />
+        </div>
+        <div style={{ flex: '0 0 auto', display: 'flex', gap: 6, alignItems: 'center' }}>
+          <button
+            onClick={() => void save()}
+            disabled={disabled || saving}
+            style={{
+              padding: '7px 16px',
+              borderRadius: 6,
+              border: 'none',
+              background: disabled ? '#ccc' : '#1A2332',
+              color: '#fff',
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: disabled || saving ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {saving ? '保存中…' : '保存'}
+          </button>
+          <button
+            onClick={onClose}
+            disabled={saving}
+            style={{
+              padding: '7px 12px',
+              borderRadius: 6,
+              border: '1px solid #ddd',
+              background: '#fff',
+              color: '#666',
+              fontSize: 12,
+              cursor: saving ? 'not-allowed' : 'pointer',
+            }}
+          >
+            閉じる
+          </button>
+        </div>
+      </div>
+      {error && <div style={{ fontSize: 11, color: '#B71C1C', marginTop: 6 }}>{error}</div>}
+      {saved && <div style={{ fontSize: 11, color: '#1B5E20', marginTop: 6 }}>{saved}</div>}
+      {disabled && (
+        <div style={{ fontSize: 11, color: '#795548', marginTop: 6 }}>
+          記録欄がDBにないため保存できません（上の案内のSQLを1回実行してください）。
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ConsultBookingsPanel() {
   const [bookings, setBookings] = useState<ConsultBooking[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -127,6 +397,12 @@ export default function ConsultBookingsPanel() {
   /** 「今すぐ取得」の結果メッセージ */
   const [syncMessage, setSyncMessage] = useState('');
   const [syncError, setSyncError] = useState('');
+  /** 成約の記録列がDBにあるか（SQL未実行なら false＝入力欄を無効化） */
+  const [contractAvailable, setContractAvailable] = useState(true);
+  /** 成約の入力欄を開いている行（1行だけ） */
+  const [openContractId, setOpenContractId] = useState<string | null>(null);
+  /** 成約を保存した行の短いメッセージ */
+  const [contractMessages, setContractMessages] = useState<Record<string, string>>({});
 
   const load = async () => {
     setLoading(true);
@@ -140,6 +416,7 @@ export default function ConsultBookingsPanel() {
         calendarConfigured?: boolean;
         appointmentsAvailable?: boolean;
         appointmentsError?: string | null;
+        contractAvailable?: boolean;
         error?: string;
       };
       if (!res.ok || !json.ok) {
@@ -151,6 +428,7 @@ export default function ConsultBookingsPanel() {
         setCalendarConfigured(json.calendarConfigured !== false);
         setAppointmentsAvailable(json.appointmentsAvailable !== false);
         setAppointmentsError(json.appointmentsError ?? null);
+        setContractAvailable(json.contractAvailable !== false);
       }
     } catch {
       setBookings(null);
@@ -210,6 +488,18 @@ export default function ConsultBookingsPanel() {
     }
   };
 
+  /** 成約を保存したあと：行の値を差し替え、入力欄を閉じる */
+  const onContractSaved = (id: string, patch: Partial<ConsultBooking>) => {
+    setBookings(prev => (prev ?? []).map(b => (b.id === id ? { ...b, ...patch } : b)));
+    setRowErrors(prev => {
+      const copy = { ...prev };
+      delete copy[id];
+      return copy;
+    });
+    setContractMessages(prev => ({ ...prev, [id]: '成約を保存しました' }));
+    setOpenContractId(null);
+  };
+
   /**
    * 「今すぐ取得」。Vercel Cron は1日1回なので、鍵を入れた直後の確認に使う。
    * カレンダーからの読み取りだけで、書き込みはしない。
@@ -258,6 +548,36 @@ export default function ConsultBookingsPanel() {
     return { confirmed, clicked, unbooked, candidate };
   }, [rows]);
 
+  /** 成約の入力欄に出す行（開いている1行だけ） */
+  const openBooking = useMemo(
+    () => rows.find(b => b.id === openContractId) ?? null,
+    [rows, openContractId]
+  );
+  const contractCardRef = useRef<HTMLDivElement | null>(null);
+
+  /**
+   * 成約の入力欄を開く。
+   * 🔴 表は横スクロールする（スマホでもPCでも）ので、入力欄は表の外の全幅カードに出す。
+   *    開いたときにカードが見えるところまでスクロールする（下の行から開いたとき用）。
+   */
+  const toggleContract = useCallback(
+    (id: string) => {
+      setContractMessages(prev => {
+        const copy = { ...prev };
+        delete copy[id];
+        return copy;
+      });
+      const next = openContractId === id ? null : id;
+      setOpenContractId(next);
+      if (next) {
+        window.setTimeout(() => {
+          contractCardRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }, 60);
+      }
+    },
+    [openContractId]
+  );
+
   const shown = useMemo(() => {
     if (filter === 'confirmed') return rows.filter(hasLiveAppointment);
     if (filter === 'clicked') return rows.filter(b => b.booked_at);
@@ -287,7 +607,9 @@ export default function ConsultBookingsPanel() {
             <strong>「予約しました」のクリック</strong>は別の列・別の件数で出しています。
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        {/* 🔴 スマホ（390px）でコントロール行がはみ出してページ全体が横スクロールするため、
+            折り返し（flexWrap）と縮小許可（minWidth:0）を入れる。 */}
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
           <select
             value={filter}
             onChange={e => setFilter(e.target.value as FilterKey)}
@@ -297,6 +619,7 @@ export default function ConsultBookingsPanel() {
               border: '1px solid #ddd',
               background: '#fff',
               fontSize: 13,
+              maxWidth: '100%',
             }}
           >
             <option value="all">すべて表示</option>
@@ -410,6 +733,29 @@ export default function ConsultBookingsPanel() {
         </div>
       )}
 
+      {!contractAvailable && (
+        <div
+          style={{
+            background: '#FFF8E1',
+            border: '1px solid #FFE082',
+            borderRadius: 8,
+            padding: 16,
+            marginBottom: 16,
+            fontSize: 13,
+            color: '#795548',
+            lineHeight: 1.8,
+          }}
+        >
+          <strong>成約の記録欄はまだDBにありません（SQL1本で追加できます）。</strong>
+          <br />
+          Supabase の SQL Editor で
+          <code style={{ background: '#fff', padding: '1px 6px', borderRadius: 4, margin: '0 4px' }}>
+            migration-consult-contracts-2026-12-06.sql
+          </code>
+          を実行すると、下の「成約」から記録できるようになります（実行するまで入力欄は無効です）。
+        </div>
+      )}
+
       {!calendarConfigured && (
         <div
           style={{
@@ -484,6 +830,29 @@ export default function ConsultBookingsPanel() {
             GA4の booking_click / booking_confirmed も同じく補助指標です。
           </p>
 
+          {openBooking && (
+            <div
+              ref={contractCardRef}
+              style={{
+                background: '#FBFAF6',
+                border: '1px solid #E8E2D2',
+                borderLeft: '4px solid #D4A017',
+                borderRadius: 8,
+                padding: 14,
+                marginBottom: 14,
+                scrollMarginTop: 12,
+              }}
+            >
+              <ContractForm
+                key={openBooking.id}
+                booking={openBooking}
+                disabled={!contractAvailable}
+                onSaved={patch => onContractSaved(openBooking.id, patch)}
+                onClose={() => setOpenContractId(null)}
+              />
+            </div>
+          )}
+
           {rows.length === 0 ? (
             <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>
               まだ申し込みはありません。
@@ -507,6 +876,7 @@ export default function ConsultBookingsPanel() {
                     <th style={thStyle}>その他</th>
                     <th style={thStyle}>予約日時（カレンダー）</th>
                     <th style={thStyle}>予約状態</th>
+                    <th style={thStyle}>成約</th>
                     <th style={thStyle}>突合</th>
                     <th style={thStyle}>「予約しました」クリック</th>
                   </tr>
@@ -516,6 +886,7 @@ export default function ConsultBookingsPanel() {
                     const match = matchLabel(b.match_method);
                     const state = stateLabel(b.appointment_state);
                     const cancelledAppt = b.appointment_state === 'cancelled';
+                    const contract = contractCell(b);
                     return (
                       <tr key={b.id}>
                         <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{formatJst(b.created_at)}</td>
@@ -580,6 +951,36 @@ export default function ConsultBookingsPanel() {
                           {rowErrors[b.id] && (
                             <div style={{ fontSize: 11, color: '#B71C1C', marginTop: 2, maxWidth: 220 }}>
                               {rowErrors[b.id]}
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
+                          <div style={{ color: contract.color, fontWeight: 700 }}>{contract.text}</div>
+                          {contract.sub && (
+                            <div style={{ fontSize: 11, color: '#888', fontWeight: 400 }}>{contract.sub}</div>
+                          )}
+                          <button
+                            onClick={() => toggleContract(b.id)}
+                            disabled={!contractAvailable}
+                            title={contractAvailable ? '成約・失注・保留を記録します' : 'SQLを実行すると使えます'}
+                            style={{
+                              marginTop: 4,
+                              padding: '3px 8px',
+                              borderRadius: 4,
+                              border: '1px solid ' + (contractAvailable ? '#C9D2DD' : '#E5E5E5'),
+                              background: '#fff',
+                              color: contractAvailable ? '#1A4E7A' : '#aaa',
+                              fontSize: 11,
+                              cursor: contractAvailable ? 'pointer' : 'not-allowed',
+                            }}
+                          >
+                            {openContractId === b.id
+                              ? '閉じる'
+                              : (b.contract_status ? '変更' : '記録する')}
+                          </button>
+                          {contractMessages[b.id] && (
+                            <div style={{ fontSize: 11, color: '#1B5E20', marginTop: 2 }}>
+                              {contractMessages[b.id]}
                             </div>
                           )}
                         </td>

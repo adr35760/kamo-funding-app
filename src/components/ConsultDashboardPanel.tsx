@@ -20,7 +20,10 @@ import type {
  * 🔴 「読めなかった」と「0件」を混同しない。API が available=false を返したら
  *    数字を出さず、注記だけを出す（0件と誤読させない）。
  *
- * 🔴 成約（スポット／フル／ENT）は記録列が無いので未計測。0 ではなく「—」で出す。
+ * 🔴 成約（スポット／フル／ENT）は「相談（/consult）」タブで記録した実数。
+ *    定義（成約＝contract_status='成約'、金額＝contract_amount の合計、成約日基準で月に計上）は
+ *    src/lib/consult-dashboard.ts の先頭コメントが正。ここでは再計算しない。
+ *    🔴 記録列が無いDB（SQL未実行）だけ未計測（0 ではなく「—」）で出し、注記を添える。
  *
  * PII は受け取らない・出さない。直近の予定も「日付・時刻・件数」だけ。
  */
@@ -48,6 +51,15 @@ const thinNum: CSSProperties = { fontVariantNumeric: 'tabular-nums' };
 function num(v: number | null | undefined): string {
   if (v === null || v === undefined) return '—';
   return v.toLocaleString('ja-JP');
+}
+
+/** 金額を「1,200万円」の形にする（0 は 0円） */
+function amountText(yen: number | null | undefined): string {
+  if (yen === null || yen === undefined) return '—';
+  if (yen === 0) return '0円';
+  if (yen >= 100_000_000) return `${Math.round((yen / 100_000_000) * 10) / 10}億円`;
+  if (yen >= 10_000) return `${Math.round((yen / 10_000) * 10) / 10}万円`;
+  return `${yen.toLocaleString('ja-JP')}円`;
 }
 
 function rate(numerator: number, denominator: number): string {
@@ -165,12 +177,18 @@ function FunnelCard({
   rateLabel,
   prevSame,
   emphasis,
+  foot,
+  unknown,
 }: {
   label: string;
   count: number;
   rateLabel?: string;
   prevSame: number;
   emphasis?: boolean;
+  /** カード下の小さな補足（成約金額など） */
+  foot?: string;
+  /** 記録欄が無く数えられない（0 と区別して「—」で出す） */
+  unknown?: boolean;
 }) {
   const d = deltaText(count, prevSame);
   return (
@@ -187,15 +205,18 @@ function FunnelCard({
       <div style={{ fontSize: 12, color: C.gray, marginBottom: 2 }}>{label}</div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
         <span style={{ fontSize: 30, fontWeight: 900, color: emphasis ? '#8A6D1F' : C.navy, ...thinNum }}>
-          {num(count)}
+          {unknown ? '—' : num(count)}
         </span>
         <span style={{ fontSize: 12, color: C.gray }}>件</span>
       </div>
       {rateLabel && <div style={{ fontSize: 12, color: C.navy, marginTop: 2 }}>{rateLabel}</div>}
-      <div style={{ fontSize: 11, color: C.lightGray, marginTop: 4 }}>
-        前月同期間 {num(prevSame)}件
-        <span style={{ marginLeft: 4, color: d.color, fontWeight: 700 }}>{d.text}</span>
-      </div>
+      {foot && <div style={{ fontSize: 11, color: C.gray, marginTop: 2 }}>{foot}</div>}
+      {!unknown && (
+        <div style={{ fontSize: 11, color: C.lightGray, marginTop: 4 }}>
+          前月同期間 {num(prevSame)}件
+          <span style={{ marginLeft: 4, color: d.color, fontWeight: 700 }}>{d.text}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -398,7 +419,7 @@ function FunnelSection({ data }: { data: ConsultDashboardData }) {
   const { funnel, previous } = data;
   return (
     <Card>
-      <SectionTitle note={`申込＝${data.month.label}に申し込んだ人。前月同期間（${weekdayRange(data.month)}）と比べています`}>
+      <SectionTitle note={`申込＝${data.month.label}に申し込んだ人。成約だけは${data.month.label}に成約した人（成約日基準）。前月同期間（${weekdayRange(data.month)}）と比べています`}>
         今月のファネル
       </SectionTitle>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -414,7 +435,23 @@ function FunnelSection({ data }: { data: ConsultDashboardData }) {
           count={funnel.implemented}
           rateLabel={`実施率 ${rate(funnel.implemented, funnel.booked)}`}
           prevSame={previous.samePeriod.implemented}
+        />
+        <FunnelCard
+          label="成約（成約日基準）"
+          count={data.contracts.month.count}
+          unknown={!data.contracts.available}
+          rateLabel={
+            data.contracts.available
+              ? `実施→成約 ${rate(data.contracts.month.count, funnel.implemented)}`
+              : '実施→成約 —'
+          }
+          prevSame={data.contracts.previousSame.count}
           emphasis
+          foot={
+            data.contracts.available
+              ? `成約金額 ${amountText(data.contracts.month.amount)}`
+              : '記録欄が未作成'
+          }
         />
       </div>
       <div style={{ fontSize: 12, color: C.gray, lineHeight: 1.8 }}>
@@ -423,6 +460,16 @@ function FunnelSection({ data }: { data: ConsultDashboardData }) {
         <br />
         前月合計（{previous.label}）: 申込{num(previous.full.applications)}・予約{num(previous.full.booked)}・実施
         {num(previous.full.implemented)}・キャンセル{num(previous.full.cancelled)}
+        {data.contracts.available && (
+          <>
+            <br />
+            成約 {num(data.contracts.month.count)}件／{amountText(data.contracts.month.amount)}
+            <span style={{ color: C.lightGray }}>
+              （前月同期間 {num(data.contracts.previousSame.count)}件・{amountText(data.contracts.previousSame.amount)}）
+            </span>
+            ／失注 {num(data.contracts.month.lost)}件・保留 {num(data.contracts.month.hold)}件
+          </>
+        )}
       </div>
     </Card>
   );
@@ -464,7 +511,7 @@ export function ConsultDashboardView({ data, loading, error, onReload }: Consult
         <div>
           <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>個別相談ダッシュボード</h2>
           <p style={{ fontSize: 13, color: C.gray }}>
-            {data.month.label}（{data.month.dayOfMonth}日時点）の申込から実施までを1画面で見ます。
+            {data.month.label}（{data.month.dayOfMonth}日時点）の申込から成約までを1画面で見ます。
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -514,9 +561,33 @@ export function ConsultDashboardView({ data, loading, error, onReload }: Consult
                     measured={row.measured}
                   />
                 ))}
-                <div style={{ fontSize: 11, color: C.lightGray, marginTop: 6, lineHeight: 1.7 }}>
-                  成約（スポット・フル・ENT）は相談後の結果を記録する欄がまだ無いため未計測です。目標の数字は残しています。
-                </div>
+                {data.contracts.available ? (
+                  <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.track}` }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: C.navy, marginBottom: 4 }}>
+                      今月の成約の内訳（成約日基準）
+                    </div>
+                    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, ...thinNum }}>
+                      {data.contracts.month.byType.map(t => (
+                        <div key={t.key}>
+                          <span style={{ color: C.gray }}>{t.label}</span>{' '}
+                          <strong style={{ fontSize: 13 }}>{num(t.count)}件</strong>{' '}
+                          <span style={{ color: C.lightGray }}>{amountText(t.amount)}</span>
+                        </div>
+                      ))}
+                      <div style={{ color: C.lightGray }}>
+                        失注 {num(data.contracts.month.lost)}件・保留 {num(data.contracts.month.hold)}件
+                        {data.contracts.month.undated > 0 && `・成約日なし ${num(data.contracts.month.undated)}件`}
+                      </div>
+                    </div>
+                    <div style={{ fontSize: 11, color: C.lightGray, marginTop: 4, lineHeight: 1.7 }}>
+                      記録は「相談（/consult）」タブの「成約」列から。月に計上するのは成約日（失注は失注日）で数えています。
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 11, color: C.lightGray, marginTop: 6, lineHeight: 1.7 }}>
+                    成約（スポット・フル・ENT）は記録欄がまだDBにないため未計測です（SQLを1本実行すると記録できます）。目標の数字は残しています。
+                  </div>
+                )}
               </div>
             ) : (
               <div style={{ fontSize: 13, color: C.gray }}>
@@ -629,10 +700,11 @@ export function ConsultDashboardView({ data, loading, error, onReload }: Consult
           )}
 
           <div style={{ fontSize: 11, color: C.lightGray, lineHeight: 1.8, paddingBottom: 8 }}>
-            成約（スポット・フル・ENT）は未計測（次段階で記録欄を追加）。
-            <br />
             数字の定義: 申込＝consult_bookings.created_at／予約＝booked_at またはカレンダーの実予約（cancelled除く）／
             実施＝implemented_at または appointment_status「実施」／キャンセル＝appointment_status「キャンセル」。
+            <br />
+            成約＝契約の結果が「成約」の相談。金額は成約金額の合計（円・税込）。申込・予約・実施は申込月で数えますが、
+            <strong>成約だけは成約日（失注は失注日）で数えます</strong>。失注・保留は件数だけ出し、金額には入れません。
           </div>
         </div>
       )}

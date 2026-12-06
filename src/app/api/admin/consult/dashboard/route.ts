@@ -28,6 +28,11 @@ import {
  *   4) PostgREST の1回あたり上限（1000行）を超えないよう range でページングする。
  *      上限まで読んだ場合は truncated を立て、画面に「下限である」と出す。
  *
+ * 🔴 成約の記録列（contract_status / contract_type / contract_amount / contracted_at）は
+ *   SQL（migration-consult-contracts-2026-12-06.sql）を実行したDBにだけ存在する。
+ *   無いDBでは**列なしで読み直し**、contractsAvailable=false として画面に「SQL未実行」を出す
+ *   （500 にしない・0件と混同しない）。列があるDBでは成約を実数で集計する。
+ *
  * 🔴 指標の定義は src/lib/consult-dashboard.ts の先頭コメントが正。
  *
  * 保護: /api/admin/* は middleware の認証（Googleログイン or Basic認証）で守られている。
@@ -44,6 +49,15 @@ interface PagedResult<T> {
   rows: T[];
   error: { code?: string; message?: string } | null;
   truncated: boolean;
+}
+
+/** 列が無い（SQL未実行）かの判定。PostgREST はセレクトでも update でも同じ形で返す */
+function isMissingContractColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code === '42703' || error.code === 'PGRST204') return true;
+  const m = (error.message || '').toLowerCase();
+  return /contract_(status|type|amount)|contracted_at/.test(m) &&
+    /column|does not exist|could not find|schema cache/i.test(m);
 }
 
 function isMissingTable(error: { code?: string; message?: string } | null | undefined): boolean {
@@ -95,11 +109,23 @@ export async function GET() {
     const win = dashboardWindow(now);
 
     /* 1) 申込（PII は取らない列だけ） */
-    const bookings = await fetchPaged<ConsultBookingRow>(
+    const BASE_COLUMNS =
+      'id, created_at, booked_at, source, status, amount, age, gender, appointment_status, implemented_at';
+    const CONTRACT_COLUMNS = ', contract_status, contract_type, contract_amount, contracted_at';
+    const windowQuery = (q: SupabaseQuery) =>
+      q.gte('created_at', win.windowStart).lt('created_at', win.curEnd).order('created_at', { ascending: false });
+
+    let bookings = await fetchPaged<ConsultBookingRow>(
       'consult_bookings',
-      'id, created_at, booked_at, source, status, amount, age, gender, appointment_status, implemented_at',
-      (q) => q.gte('created_at', win.windowStart).lt('created_at', win.curEnd).order('created_at', { ascending: false })
+      BASE_COLUMNS + CONTRACT_COLUMNS,
+      windowQuery
     );
+    let contractsAvailable = true;
+    if (bookings.error && isMissingContractColumn(bookings.error)) {
+      // 成約の列が無いDB（SQL未実行）。列を外して読み直す
+      contractsAvailable = false;
+      bookings = await fetchPaged<ConsultBookingRow>('consult_bookings', BASE_COLUMNS, windowQuery);
+    }
 
     if (bookings.error) {
       if (isMissingTable(bookings.error)) {
@@ -176,6 +202,7 @@ export async function GET() {
       now,
       calendarConfigured: isCalendarConfigured(),
       appointmentsAvailable,
+      contractsAvailable,
       truncated: bookings.truncated,
     });
 

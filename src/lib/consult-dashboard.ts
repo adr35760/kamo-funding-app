@@ -20,8 +20,18 @@
  *      予約は「どちらかがあれば予約」として数える（取りこぼさないため）。
  *      実予約だけを見たいときは appointmentsAvailable を見る。
  *
- *   🔴 成約（スポット／フル／ENT）は記録列が無いので**計測しない**。
- *      targets の measured=false として画面で「未計測」と出す（0 と混同させない）。
+ *   🔴 成約（2026-12-06 追加）の定義は**この1か所だけ**。画面の数字はここに従う。
+ *      ・成約＝ consult_bookings.contract_status = '成約' の行
+ *      ・金額＝ その行の contract_amount（円・税込）の合計
+ *      ・成約日＝ contracted_at。**月に計上するのは成約日（contracted_at）がその月のもの**。
+ *        申込月（created_at）ではない。11月に申し込んで12月に成約した案件は12月に数える。
+ *        （申込・予約・実施の3段は「その月に申し込んだ人がどうなったか」のコホート。
+ *          成約だけは売上として月に紐づけたいので成約日基準。ファネルに併記して明示する）
+ *      ・種別＝ contract_type（スポット／フル／ENT）。成約以外は種別に数えない。
+ *      ・失注＝ contract_status = '失注'。件数だけ出し、金額には入れない。
+ *      ・成約日が未入力の成約は、どの月にも計上されない（画面に「成約日なし」として出す）。
+ *   🔴 成約の記録列が無いDB（SQL未実行）では contracts.available=false。
+ *      targets の成約3指標は measured=false になり画面は「未計測」と出す（0 と混同させない）。
  *
  *   🔴 読めなかったときに 0 を返さない。「0件」と「障害」を混同すると判断を誤る。
  *      呼び出し側（API）は available=false を返し、画面は数字を出さずに注記だけ出す。
@@ -44,6 +54,11 @@ export interface ConsultBookingRow {
   gender: string | null;
   appointment_status: string | null;
   implemented_at: string | null;
+  /** 成約の記録（2026-12-06〜。SQL未実行のDBでは列ごと存在しない＝undefined） */
+  contract_status?: string | null;
+  contract_type?: string | null;
+  contract_amount?: number | string | null;
+  contracted_at?: string | null;
 }
 
 export interface AppointmentRow {
@@ -110,6 +125,31 @@ export interface TargetRow {
   measured: boolean;
 }
 
+/** 成約の種別ごとの件数と金額 */
+export interface ContractTypeRow {
+  key: 'スポット' | 'フル' | 'ENT' | 'unknown';
+  label: string;
+  count: number;
+  /** 円・税込。金額が未入力のものは含めない */
+  amount: number;
+}
+
+/** 1か月ぶんの成約（成約日基準） */
+export interface ContractMonth {
+  /** 成約件数（contract_status='成約' かつ 成約日がその月） */
+  count: number;
+  /** 成約金額の合計（円・税込） */
+  amount: number;
+  /** 失注件数 */
+  lost: number;
+  /** 保留件数 */
+  hold: number;
+  /** 成約日が未入力で、どの月にも計上できなかった成約 */
+  undated: number;
+  /** 種別ごとの内訳（成約のみ） */
+  byType: ContractTypeRow[];
+}
+
 export interface ConsultDashboardData {
   ok: true;
   /** 集計できたか。false のとき数字は出さない（0件と区別する） */
@@ -132,6 +172,15 @@ export interface ConsultDashboardData {
   };
   /** 対象月の暫定KPI。未設定の月は null */
   targets: { label: string; rows: TargetRow[] } | null;
+  /** 成約（成約日基準）。available=false は記録列が無い＝SQL未実行 */
+  contracts: {
+    available: boolean;
+    month: ContractMonth;
+    /** 前月の1日〜同じ日まで */
+    previousSame: { count: number; amount: number };
+    /** 前月の全期間 */
+    previousFull: { count: number; amount: number };
+  };
   monthly: MonthPoint[];
   sources: Distribution[];
   /** トップ・LPの診断フォーム（別テーブル）。取得できなければ null */
@@ -152,7 +201,8 @@ export interface ConsultDashboardData {
 /* ------------------------------------------------------------------ *
  * 暫定KPI（2026-12 t iku）
  *   診断30・予約20・実施15・スポット5・フル3・ENT2
- *   → 成約3指標は記録列が無いため measured=false（画面は「未計測」）
+ *   → 成約3指標は成約日基準の件数（contracts.month.byType）。
+ *      記録列が無いDB（SQL未実行）だけ measured=false（画面は「未計測」）
  *   月が変わったら目標が無い状態（targets=null）になる。古い目標を出し続けない。
  * ------------------------------------------------------------------ */
 const MONTHLY_TARGETS: Record<string, { label: string; values: Record<string, number> }> = {
@@ -162,14 +212,18 @@ const MONTHLY_TARGETS: Record<string, { label: string; values: Record<string, nu
   },
 };
 
-const TARGET_LABELS: { key: TargetRow['key']; label: string; measured: boolean }[] = [
-  { key: 'applications', label: '診断（申込）', measured: true },
-  { key: 'booked', label: '予約', measured: true },
-  { key: 'implemented', label: '実施', measured: true },
-  { key: 'spot', label: '成約：スポット', measured: false },
-  { key: 'full', label: '成約：フル', measured: false },
-  { key: 'ent', label: '成約：ENT', measured: false },
+const TARGET_LABELS: { key: TargetRow['key']; label: string }[] = [
+  { key: 'applications', label: '診断（申込）' },
+  { key: 'booked', label: '予約' },
+  { key: 'implemented', label: '実施' },
+  { key: 'spot', label: '成約：スポット' },
+  { key: 'full', label: '成約：フル' },
+  { key: 'ent', label: '成約：ENT' },
 ];
+
+/** 成約の種別（画面の選択肢と同じ。変えるときは API の検証と揃える） */
+const CONTRACT_TYPES = ['スポット', 'フル', 'ENT'] as const;
+
 
 const SOURCE_LABELS: Record<string, string> = {
   consult: '/consult 診断',
@@ -370,6 +424,8 @@ export interface BuildInput {
   now?: Date;
   calendarConfigured: boolean;
   appointmentsAvailable: boolean;
+  /** 成約の記録列が読めたか（SQL未実行のDBでは false） */
+  contractsAvailable?: boolean;
   /** 取得件数が上限に達した（＝集計が一部だけ） */
   truncated?: boolean;
   extraNotices?: string[];
@@ -574,8 +630,77 @@ export function buildConsultDashboard(input: BuildInput): ConsultDashboardData {
     unknownDate: followUnknown,
   };
 
+  /* 成約（成約日基準）。
+     contract_status='成約' の行だけを数える。金額は contract_amount の合計。
+     成約日（contracted_at）がその月のものを計上し、未入力は undated に分ける。 */
+  const contractsAvailable = input.contractsAvailable !== false;
+  const contractMonth = (list: ConsultBookingRow[]): ContractMonth => {
+    const typeCounts = new Map<string, { count: number; amount: number }>();
+    let count = 0;
+    let amount = 0;
+    let lost = 0;
+    let hold = 0;
+    let undated = 0;
+    for (const r of list) {
+      const status = (r.contract_status ?? '').trim();
+      if (status === '失注') {
+        lost += 1;
+        continue;
+      }
+      if (status === '保留') {
+        hold += 1;
+        continue;
+      }
+      if (status !== '成約') continue;
+      const date = (r.contracted_at ?? '').trim();
+      if (!date) {
+        undated += 1;
+        continue;
+      }
+      count += 1;
+      const yen = parseAmount(r.contract_amount);
+      if (yen !== null) amount += yen;
+      const type = (r.contract_type ?? '').trim();
+      const key = (CONTRACT_TYPES as readonly string[]).includes(type) ? type : 'unknown';
+      const cur = typeCounts.get(key) ?? { count: 0, amount: 0 };
+      cur.count += 1;
+      if (yen !== null) cur.amount += yen;
+      typeCounts.set(key, cur);
+    }
+    const byType: ContractTypeRow[] = CONTRACT_TYPES.map((key) => {
+      const c = typeCounts.get(key) ?? { count: 0, amount: 0 };
+      return { key, label: key, count: c.count, amount: c.amount };
+    });
+    const unknown = typeCounts.get('unknown');
+    if (unknown) byType.push({ key: 'unknown', label: '種別なし', ...unknown });
+    return { count, amount, lost, hold, undated, byType };
+  };
+
+  /* 成約日（date 列＝YYYY-MM-DD）を JST のその日の0時として ms にする */
+  const contractedMs = (raw: string | null | undefined): number | null => {
+    const text = (raw ?? '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+    const ms = Date.parse(`${text}T00:00:00+09:00`);
+    return Number.isFinite(ms) ? ms : null;
+  };
+
+  const rowsContractedIn = (startMs: number, endMs: number) =>
+    rows.filter((r) => {
+      const ms = contractedMs(r.contracted_at);
+      return ms !== null && ms >= startMs && ms < endMs;
+    });
+
+  const contractMonthData = contractMonth(rowsContractedIn(curStart, curEnd));
+  const contractPrevSame = contractMonth(rowsContractedIn(prevStart, samePeriodEnd));
+  const contractPrevFull = contractMonth(rowsContractedIn(prevStart, curStart));
+
   /* 注意書き */
   const notices: string[] = [];
+  if (!contractsAvailable) {
+    notices.push(
+      '成約の記録欄がまだDBにありません。supabase/migration-consult-contracts-2026-12-06.sql を1回実行すると、成約（スポット／フル／ENT）が実数で出ます。'
+    );
+  }
   if (!input.calendarConfigured) {
     notices.push(
       'カレンダーが未接続です。予約は完了画面の「予約しました」の記録だけで数えているため、実際より少なく出ます。'
@@ -597,13 +722,16 @@ export function buildConsultDashboard(input: BuildInput): ConsultDashboardData {
   const targets = targetsDef
     ? {
         label: targetsDef.label,
-        rows: TARGET_LABELS.map(({ key, label, measured }) => ({
-          key,
-          label,
-          measured,
-          target: targetsDef.values[key] ?? 0,
-          actual: measured ? funnelActual(funnel, key) : null,
-        })),
+        rows: TARGET_LABELS.map(({ key, label }) => {
+          const actual = funnelActual(funnel, key, contractMonthData, contractsAvailable);
+          return {
+            key,
+            label,
+            measured: actual !== null,
+            target: targetsDef.values[key] ?? 0,
+            actual,
+          };
+        }),
       }
     : null;
 
@@ -628,6 +756,12 @@ export function buildConsultDashboard(input: BuildInput): ConsultDashboardData {
       full: countFunnel(rowsInPrevFull),
     },
     targets,
+    contracts: {
+      available: contractsAvailable,
+      month: contractMonthData,
+      previousSame: { count: contractPrevSame.count, amount: contractPrevSame.amount },
+      previousFull: { count: contractPrevFull.count, amount: contractPrevFull.amount },
+    },
     monthly,
     sources,
     otherSources,
@@ -645,11 +779,28 @@ export function buildConsultDashboard(input: BuildInput): ConsultDashboardData {
 }
 
 /** 目標行の実績（未計測の指標は null） */
-function funnelActual(funnel: FunnelCounts, key: TargetRow['key']): number | null {
+function funnelActual(
+  funnel: FunnelCounts,
+  key: TargetRow['key'],
+  contracts: ContractMonth,
+  contractsAvailable: boolean
+): number | null {
   if (key === 'applications') return funnel.applications;
   if (key === 'booked') return funnel.booked;
   if (key === 'implemented') return funnel.implemented;
-  return null;
+  // 成約は成約日基準（記録列が無いDBでは未計測＝null）
+  if (!contractsAvailable) return null;
+  const typeLabel = key === 'spot' ? 'スポット' : key === 'full' ? 'フル' : 'ENT';
+  const row = contracts.byType.find((t) => t.key === typeLabel);
+  return row ? row.count : 0;
+}
+
+/** 成約金額を数値にする（不明・不正は null） */
+function parseAmount(raw: number | string | null | undefined): number | null {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const n = typeof raw === 'number' ? raw : Number(String(raw).replace(/,/g, ''));
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n);
 }
 
 /** 空のデータ（available=false のとき画面が数字を出さないための土台） */
@@ -676,6 +827,12 @@ export function emptyDashboard(now: Date = new Date()): ConsultDashboardData {
       full: { applications: 0, booked: 0, implemented: 0, cancelled: 0 },
     },
     targets: null,
+    contracts: {
+      available: false,
+      month: { count: 0, amount: 0, lost: 0, hold: 0, undated: 0, byType: [] },
+      previousSame: { count: 0, amount: 0 },
+      previousFull: { count: 0, amount: 0 },
+    },
     monthly: [],
     sources: [],
     otherSources: null,

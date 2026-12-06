@@ -4,12 +4,24 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 /**
  * PATCH /api/admin/consult-bookings/[id]
  *
- * 管理画面「相談（/consult）」タブから、予約の状態を手で更新する。
- * 2026-12-04 t iku 承認（P0-5）。
+ * 管理画面「相談（/consult）」タブから、予約の状態と成約の記録を手で更新する。
+ * 2026-12-04 t iku 承認（P0-5）／2026-12-06 成約の記録を追加。
  *
- * 🔴 更新してよいのは **appointment_status と implemented_at の2列だけ**。
+ * 🔴 更新してよい列は**この7つだけ**。
+ *    appointment_status / implemented_at（予約の状態）
+ *    contract_status / contract_type / contract_amount / contracted_at / contract_note（成約の記録）
  *    申込の本文（氏名・メール・企画など）や booked_at には一切触らない。
  *    body に他のキーが来ても無視する（列を増やさない）。
+ *
+ * 🔴 成約の値はサーバー側で必ず検証する（画面の選択肢を信じない）。
+ *    contract_status … 成約 / 失注 / 保留 / null（未入力に戻す）
+ *    contract_type   … スポット / フル / ENT / null（成約のときだけ入れられる）
+ *    contract_amount … 整数 0〜100,000,000（円・税込）/ null
+ *    contracted_at   … YYYY-MM-DD / null
+ *    contract_note   … 2000文字まで / null
+ *
+ * 🔴 成約の記録列が無いDB（SQL未実行）では 500 にしない。
+ *    「成約の記録欄がDBにまだありません（SQL未実行）」を 409 で返す。
  *
  * 保護: /api/admin/* は src/middleware.ts の認証（Googleログイン or Basic認証）で守られている。
  */
@@ -21,127 +33,242 @@ export const runtime = 'nodejs';
 const ALLOWED_STATUS = ['予約済', '実施', 'キャンセル', '変更'] as const;
 type AppointmentStatus = (typeof ALLOWED_STATUS)[number];
 
+const ALLOWED_CONTRACT_STATUS = ['成約', '失注', '保留'] as const;
+const ALLOWED_CONTRACT_TYPE = ['スポット', 'フル', 'ENT'] as const;
+const MAX_CONTRACT_AMOUNT = 100_000_000;
+const MAX_CONTRACT_NOTE = 2000;
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const CONTRACT_KEYS = [
+  'contract_status',
+  'contract_type',
+  'contract_amount',
+  'contracted_at',
+  'contract_note',
+] as const;
+
+const SELECT_BASE = 'id, appointment_status, implemented_at';
+const SELECT_CONTRACT = ', contract_status, contract_type, contract_amount, contracted_at, contract_note';
+
+type Body = Record<string, unknown>;
+
+function bad(error: string, status = 400) {
+  return NextResponse.json({ ok: false, error }, { status });
+}
 
 export async function PATCH(request: NextRequest, context: { params: { id: string } }) {
   const id = (context?.params?.id ?? '').trim();
-  if (!UUID_RE.test(id)) {
-    return NextResponse.json({ ok: false, error: 'invalid id' }, { status: 400 });
-  }
+  if (!UUID_RE.test(id)) return bad('invalid id');
 
-  let body: { appointment_status?: unknown; implemented_at?: unknown };
+  let body: Body;
   try {
-    body = (await request.json()) as { appointment_status?: unknown; implemented_at?: unknown };
+    body = (await request.json()) as Body;
   } catch {
-    return NextResponse.json({ ok: false, error: 'invalid body' }, { status: 400 });
+    return bad('invalid body');
+  }
+  if (!body || typeof body !== 'object') return bad('invalid body');
+
+  const patch: Record<string, unknown> = {};
+
+  /* 1) 予約の状態（未指定なら触らない） */
+  if ('appointment_status' in body) {
+    const rawStatus = body.appointment_status;
+    let nextStatus: AppointmentStatus | null = null;
+    if (rawStatus === null || rawStatus === '') {
+      nextStatus = null;
+    } else if (
+      typeof rawStatus === 'string' &&
+      (ALLOWED_STATUS as readonly string[]).includes(rawStatus)
+    ) {
+      nextStatus = rawStatus as AppointmentStatus;
+    } else {
+      return bad(`appointment_status は ${ALLOWED_STATUS.join(' / ')} のいずれかです`);
+    }
+    patch.appointment_status = nextStatus;
   }
 
-  // appointment_status: 4つのいずれか、または null（未設定に戻す）
-  if (!('appointment_status' in body)) {
-    return NextResponse.json(
-      { ok: false, error: 'appointment_status を指定してください' },
-      { status: 400 }
-    );
-  }
-  const rawStatus = body.appointment_status;
-  let nextStatus: AppointmentStatus | null = null;
-  if (rawStatus === null || rawStatus === '') {
-    nextStatus = null;
-  } else if (typeof rawStatus === 'string' && (ALLOWED_STATUS as readonly string[]).includes(rawStatus)) {
-    nextStatus = rawStatus as AppointmentStatus;
-  } else {
-    return NextResponse.json(
-      { ok: false, error: `appointment_status は ${ALLOWED_STATUS.join(' / ')} のいずれかです` },
-      { status: 400 }
-    );
-  }
-
-  // implemented_at: ISO文字列 or null（未指定なら今の値を保つ）
-  let implementedAt: string | null | undefined;
+  /* 2) 実施日時（ISO文字列 or null） */
   if ('implemented_at' in body) {
     const raw = body.implemented_at;
     if (raw === null || raw === '') {
-      implementedAt = null;
+      patch.implemented_at = null;
     } else if (typeof raw === 'string') {
       const d = new Date(raw);
-      if (Number.isNaN(d.getTime())) {
-        return NextResponse.json({ ok: false, error: 'implemented_at の日時が不正です' }, { status: 400 });
-      }
-      implementedAt = d.toISOString();
+      if (Number.isNaN(d.getTime())) return bad('implemented_at の日時が不正です');
+      patch.implemented_at = d.toISOString();
     } else {
-      return NextResponse.json({ ok: false, error: 'implemented_at の日時が不正です' }, { status: 400 });
+      return bad('implemented_at の日時が不正です');
     }
   }
+
+  /* 3) 成約の結果 */
+  if ('contract_status' in body) {
+    const raw = body.contract_status;
+    if (raw === null || raw === '') {
+      patch.contract_status = null;
+    } else if (
+      typeof raw === 'string' &&
+      (ALLOWED_CONTRACT_STATUS as readonly string[]).includes(raw)
+    ) {
+      patch.contract_status = raw;
+    } else {
+      return bad(`結果は ${ALLOWED_CONTRACT_STATUS.join(' / ')} のいずれかです`);
+    }
+  }
+
+  /* 4) 成約の種別（成約のときだけ） */
+  if ('contract_type' in body) {
+    const raw = body.contract_type;
+    if (raw === null || raw === '') {
+      patch.contract_type = null;
+    } else if (
+      typeof raw === 'string' &&
+      (ALLOWED_CONTRACT_TYPE as readonly string[]).includes(raw)
+    ) {
+      // 種別を入れるときは「成約」でなければならない（同じリクエストで結果も送る）
+      if (patch.contract_status !== '成約') {
+        return bad('種別は結果が「成約」のときだけ選べます');
+      }
+      patch.contract_type = raw;
+    } else {
+      return bad(`種別は ${ALLOWED_CONTRACT_TYPE.join(' / ')} のいずれかです`);
+    }
+  }
+
+  /* 5) 成約金額（整数・0〜1億円） */
+  if ('contract_amount' in body) {
+    const raw = body.contract_amount;
+    if (raw === null || raw === '') {
+      patch.contract_amount = null;
+    } else {
+      const n =
+        typeof raw === 'number'
+          ? raw
+          : typeof raw === 'string'
+            ? Number(raw.replace(/,/g, '').trim())
+            : NaN;
+      if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0 || n > MAX_CONTRACT_AMOUNT) {
+        return bad('成約金額は 0〜100,000,000 円の整数で入力してください');
+      }
+      patch.contract_amount = n;
+    }
+  }
+
+  /* 6) 成約日（YYYY-MM-DD） */
+  if ('contracted_at' in body) {
+    const raw = body.contracted_at;
+    if (raw === null || raw === '') {
+      patch.contracted_at = null;
+    } else if (typeof raw === 'string' && DATE_RE.test(raw.trim())) {
+      const text = raw.trim();
+      // 2026-02-31 のような存在しない日を弾く
+      const d = new Date(`${text}T00:00:00Z`);
+      if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== text) {
+        return bad('成約日が不正です（YYYY-MM-DD）');
+      }
+      patch.contracted_at = text;
+    } else {
+      return bad('成約日が不正です（YYYY-MM-DD）');
+    }
+  }
+
+  /* 7) メモ（2000文字まで） */
+  if ('contract_note' in body) {
+    const raw = body.contract_note;
+    if (raw === null || raw === '') {
+      patch.contract_note = null;
+    } else if (typeof raw === 'string') {
+      if (raw.length > MAX_CONTRACT_NOTE) {
+        return bad(`メモは${MAX_CONTRACT_NOTE}文字までにしてください`);
+      }
+      patch.contract_note = raw;
+    } else {
+      return bad('メモの形式が不正です');
+    }
+  }
+
+  if (Object.keys(patch).length === 0) {
+    return bad('更新する項目がありません');
+  }
+
+  const touchesContract = CONTRACT_KEYS.some((key) => key in patch);
 
   try {
     const supabase = getSupabaseAdmin();
 
     // 実施に変えたときに implemented_at が空なら、今の時刻を入れる（画面での手入力を省く）
-    if (implementedAt === undefined && nextStatus === '実施') {
+    if (patch.appointment_status === '実施' && !('implemented_at' in patch)) {
       const { data: current, error: readError } = await supabase
         .from('consult_bookings')
         .select('implemented_at')
         .eq('id', id)
         .maybeSingle();
       if (readError) {
-        if (isMissingColumn(readError)) {
-          return NextResponse.json(
-            {
-              ok: false,
-              error:
-                'supabase/migration-appointments-2026-12-04.sql を実行すると、この更新が使えます（未実行です）',
-            },
-            { status: 409 }
+        if (isMissingColumn(readError, ['appointment_status', 'implemented_at'])) {
+          return bad(
+            'supabase/migration-appointments-2026-12-04.sql を実行すると、この更新が使えます（未実行です）',
+            409
           );
         }
-        return NextResponse.json({ ok: false, error: readError.message }, { status: 500 });
+        return bad(readError.message, 500);
       }
-      if (!current?.implemented_at) implementedAt = new Date().toISOString();
+      if (!current?.implemented_at) patch.implemented_at = new Date().toISOString();
     }
-
-    const patch: Record<string, unknown> = { appointment_status: nextStatus };
-    if (implementedAt !== undefined) patch.implemented_at = implementedAt;
 
     const { data, error } = await supabase
       .from('consult_bookings')
       .update(patch)
       .eq('id', id)
-      .select('id, appointment_status, implemented_at')
+      .select(touchesContract ? SELECT_BASE + SELECT_CONTRACT : SELECT_BASE)
       .maybeSingle();
 
     if (error) {
-      if (isMissingColumn(error)) {
+      // 新しく足した成約の列を先に見る（両方 42703 で返るため、名前で判別する）
+      if (touchesContract && isMissingColumn(error, [...CONTRACT_KEYS])) {
         return NextResponse.json(
           {
             ok: false,
+            needsMigration: true,
             error:
-              'supabase/migration-appointments-2026-12-04.sql を実行すると、この更新が使えます（未実行です）',
+              '成約の記録欄がDBにまだありません。Supabase の SQL Editor で migration-consult-contracts-2026-12-06.sql を実行してください（1回でOK）。',
           },
           { status: 409 }
         );
       }
+      if (isMissingColumn(error, ['appointment_status', 'implemented_at'])) {
+        return bad(
+          'supabase/migration-appointments-2026-12-04.sql を実行すると、この更新が使えます（未実行です）',
+          409
+        );
+      }
       console.error('[admin/consult-bookings PATCH] 更新に失敗:', error.message);
-      return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+      return bad(error.message, 500);
     }
 
-    if (!data) {
-      return NextResponse.json({ ok: false, error: '該当する申込が見つかりません' }, { status: 404 });
-    }
+    if (!data) return bad('該当する申込が見つかりません', 404);
 
     return NextResponse.json({ ok: true, booking: data });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error('[admin/consult-bookings PATCH] error:', message);
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    return bad(message, 500);
   }
 }
 
-/** appointment_status / implemented_at 列が未追加（マイグレーション未実行）かを判定する */
-function isMissingColumn(error: { code?: string; message?: string }): boolean {
-  if (error.code === '42703' || error.code === 'PGRST204') return true;
+/**
+ * 指定した列が未追加（マイグレーション未実行）かを判定する。
+ * 42703 / PGRST204 は「どの列か」をメッセージに含めるので、列名で判別する
+ * （成約の列と予約の列を混同すると、実行するSQLの案内が食い違う）。
+ */
+function isMissingColumn(error: { code?: string; message?: string }, columns: string[]): boolean {
   const m = (error.message || '').toLowerCase();
-  return (
-    /appointment_status|implemented_at/.test(m) &&
-    /column|does not exist|could not find|schema cache/i.test(m)
-  );
+  const named = columns.some((c) => m.includes(c.toLowerCase()));
+  if (named) return true;
+  if (error.code === '42703' || error.code === 'PGRST204') {
+    // 列名が読めないときの保険（更新対象はこの列だけなので、列なしとみなす）
+    return !/row-level security|permission|violates/i.test(m);
+  }
+  return /column .* does not exist|could not find the .* column|schema cache/i.test(m);
 }
