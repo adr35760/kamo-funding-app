@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import GeneratedPageDoc, { generatedDocStyles, type GeneratedPageData } from '@/components/GeneratedPageDoc';
 import ConsultBookingsPanel from '@/components/ConsultBookingsPanel';
+import ConsultDashboardPanel from '@/components/ConsultDashboardPanel';
 import {
   summarizeSurvey,
   buildSurveyCsv,
@@ -121,6 +122,7 @@ export default function AdminPage() {
     | 'listing'
     | 'survey'
     | 'consult'
+    | 'dashboard'
   >('events');
   const [events, setEvents] = useState<Event[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -500,8 +502,10 @@ export default function AdminPage() {
         </a>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 20, borderBottom: '2px solid #E60012' }}>
+      {/* Tabs
+          🔴 スマホでタブが横にはみ出してページ全体が横スクロールするのを防ぐため折り返す。
+             タブを増やすときはここに1つ足すだけで済む（matcher の保護は /admin/:path* のまま）。 */}
+      <div style={{ display: 'flex', gap: 4, marginBottom: 20, borderBottom: '2px solid #E60012', flexWrap: 'wrap' }}>
         <TabButton active={tab === 'events'} onClick={() => setTab('events')}>
           イベント管理
         </TabButton>
@@ -529,6 +533,10 @@ export default function AdminPage() {
         {/* 2026-12-01 t iku依頼: /consult の申し込みを管理画面でも見られるようにする */}
         <TabButton active={tab === 'consult'} onClick={() => setTab('consult')}>
           相談（/consult）
+        </TabButton>
+        {/* 2026-12-06 t iku依頼: 個別相談の申込→予約→実施を1画面で見る */}
+        <TabButton active={tab === 'dashboard'} onClick={() => setTab('dashboard')}>
+          ダッシュボード
         </TabButton>
         {/* 2026-11-23 t iku指示: アクセス解析（GA4）への入口を管理画面のタブに置く */}
         <a
@@ -1049,6 +1057,7 @@ export default function AdminPage() {
           {/* 紹介リンクタブ（パートナー別の申込数） */}
           {tab === 'referral-links' && <ReferralLinksPanel />}
           {tab === 'consult' && <ConsultBookingsPanel />}
+          {tab === 'dashboard' && <ConsultDashboardPanel />}
 
           {/* AI生成結果タブ */}
           {tab === 'ai' && <AIGenerationsPanel />}
