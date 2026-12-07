@@ -470,7 +470,7 @@ export default function SeminarLanding({
           )}
           <div className="sl-schedule">
             {config.sessions.map((s, i) => (
-              <div className="sl-schedule-card" key={s.isoDate}>
+              <a href="#apply" className="sl-schedule-card sl-schedule-card-link" key={s.isoDate}>
                 <div className="sl-schedule-date">
                   <span className="sl-round">第{s.round ?? i + 1}回</span>
                   <span className="sl-date">{s.dateLabel}</span>
@@ -495,7 +495,7 @@ export default function SeminarLanding({
                     <p className="sl-venue">オンライン（Zoom）</p>
                   )}
                 </div>
-              </div>
+              </a>
             ))}
           </div>
           {/* リアル回は参加区分が2つ（どちらも同額・時間と会場が違う）。

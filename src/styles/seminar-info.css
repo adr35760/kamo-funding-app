@@ -986,3 +986,18 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 768px) {
   .seminar-info-page .learn-list--simple .learn-item p { font-size: 16px; }
 }
+
+/* 2026-12-07 t iku指示: 日程の枠は押すと下の申込フォームへ移動するリンク */
+.schedule-item-link,
+.sl-schedule-card-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.schedule-item-link:hover,
+.sl-schedule-card-link:hover {
+  border-color: #E60012;
+  box-shadow: 0 10px 24px -18px rgba(11, 29, 58, 0.5);
+  transform: translateY(-2px);
+}

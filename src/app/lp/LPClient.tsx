@@ -299,7 +299,8 @@ export default function LPClient({
               infoEvents.map(ev => {
                 const p = eventCardParts(ev.event_date, ev.duration_minutes);
                 return (
-                  <div className="schedule-item" key={ev.id}>
+                  // 2026-12-07 t iku指示: 枠を押すと下の申込フォームへ移動する
+                  <a href="#apply" className="schedule-item schedule-item-link" key={ev.id}>
                     <div className="schedule-date">
                       <div className="date-main">
                         <span className="date-month">{p.month}</span>
@@ -319,7 +320,7 @@ export default function LPClient({
                       style={ev.finished ? { background: '#9E9E9E', color: '#fff' } : undefined}>
                       {ev.finished ? '終了' : '募集中'}
                     </div>
-                  </div>
+                  </a>
                 );
               })
             ) : eventsLoaded ? (
