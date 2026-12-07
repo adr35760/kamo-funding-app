@@ -1471,7 +1471,7 @@ export interface ConsultMailInput {
   source: string;
 }
 
-const CONSULT_CONFIRMATION_SUBJECT = `【KAMOファンディング】クラファン事業資金づくり診断（無料${CONSULT_MINUTES}分）のお申し込みを受け付けました`;
+const CONSULT_CONFIRMATION_SUBJECT = `【KAMOファンディング】無料個別診断（${CONSULT_MINUTES}分）のお申し込みを受け付けました`;
 
 function consultSummaryHtml(summary: string): string {
   return escapeHtml(summary).replace(/\r?\n/g, '<br />');
@@ -1554,7 +1554,7 @@ export async function sendConsultAdminNotification(
   }
 }
 
-// ===== 事業資金づくり診断の予約前アンケート（/consult） — 2026-11-24 t iku指示 =====
+// ===== 無料個別診断45分の予約前アンケート（/consult） — 2026-11-24 t iku指示 =====
 //
 // 位置づけ:
 //  - 予約スケジュールを入れる**前に**アンケートを受け取る入り口。
@@ -1586,7 +1586,7 @@ export interface ConsultBookingMailInput {
 }
 
 const CONSULT_BOOKING_CONFIRMATION_SUBJECT =
-  `【KAMOファンディング】クラファン事業資金づくり診断（無料${CONSULT_MINUTES}分）のお申し込みを受け付けました（予約カレンダーのご案内）`;
+  `【KAMOファンディング】無料個別診断（${CONSULT_MINUTES}分）のお申し込みを受け付けました（予約カレンダーのご案内）`;
 
 function consultBookingIdeaHtml(idea: string): string {
   return escapeHtml(idea).replace(/\r?\n/g, '<br />');
@@ -1615,7 +1615,7 @@ export function consultBookingConfirmationHtml(input: ConsultBookingMailInput): 
   return `
     <div style="font-family:'Noto Sans JP',sans-serif;line-height:1.75;color:#1c1f26;font-size:15px;">
       <p>${escapeHtml(input.name)} 様</p>
-      <p>このたびはKAMOファンディングの事業資金づくり診断にお申し込みいただき、ありがとうございます。<br />
+      <p>このたびはKAMOファンディングの無料個別診断45分にお申し込みいただき、ありがとうございます。<br />
       下記の内容で受け付けました。</p>
 
       <div style="margin:20px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
@@ -1658,7 +1658,7 @@ export async function sendConsultBookingConfirmationEmail(
     );
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
-    console.error('事業資金づくり診断アンケートの自動返信メール送信に失敗:', error);
+    console.error('無料個別診断のアンケートの自動返信メール送信に失敗:', error);
     return { success: false, error };
   }
 }
@@ -1666,7 +1666,7 @@ export async function sendConsultBookingConfirmationEmail(
 /** 社内アラートの件名（カテゴリーで仕分けできるようにする） */
 export function consultBookingAdminNotificationSubject(input: ConsultBookingMailInput): string {
   const paid = input.status === CONSULT_PAID_STATUS ? '【実施中・有償】' : '';
-  return `【事業資金づくり診断】${paid}${input.name} 様（${input.category}）`;
+  return `【無料個別診断45分】${paid}${input.name} 様（${input.category}）`;
 }
 
 /** 社内アラート本文。入力された項目をすべて載せる（任意項目は未入力を明記） */
@@ -1676,7 +1676,7 @@ export function consultBookingAdminNotificationHtml(
 ): string {
   return `
     <div style="font-family:'Noto Sans JP',sans-serif;line-height:1.75;color:#1c1f26;font-size:15px;">
-      <p style="margin:0 0 12px;font-weight:700;">事業資金づくり診断の予約前アンケートが送信されました。</p>
+      <p style="margin:0 0 12px;font-weight:700;">無料個別診断45分の予約前アンケートが送信されました。</p>
       <table style="border-collapse:collapse;font-size:14px;">
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">氏名</th><td>${escapeHtml(input.name)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">メール</th><td>${escapeHtml(input.email)}</td></tr>
@@ -1722,7 +1722,7 @@ export async function sendConsultBookingAdminNotification(
     );
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
-    console.error('事業資金づくり診断アンケートの社内アラート送信に失敗:', error);
+    console.error('無料個別診断のアンケートの社内アラート送信に失敗:', error);
     return { success: false, error };
   }
 }

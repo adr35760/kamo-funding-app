@@ -8,8 +8,8 @@ interface NavItem { href: string; label: string; frame?: 'red'; wideOnly?: boole
 
 /**
  * ナビの並び（2026-12-01 t iku指示で再構成）。
- *   左から: 事業資金づくり診断（主CTA）→ 成功事例 → 掲載申し込み → AIツール（赤枠）→ パートナー系
- * 🔴 旧「事業資金づくり診断」テキストリンクと「掲載説明会」バナー（次回日付）は指示の並びに無いため外した。
+ *   左から: 無料個別診断45分（主CTA）→ 成功事例 → 掲載申し込み → AIツール（赤枠）→ パートナー系
+ * 🔴 旧「無料個別診断45分」テキストリンクと「掲載説明会」バナー（次回日付）は指示の並びに無いため外した。
  */
 const NAV_ITEMS: NavItem[] = [
   { href: '/ai-tool', label: 'AIツール', frame: 'red' },
@@ -108,7 +108,7 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
               className="site-header-cta"
               {...(actionCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >{actionCta.label}</a>
-            {/* 2026-12-01 t iku指示: 「事業資金づくり診断の横にあった掲載説明会」を復活 */}
+            {/* 2026-12-01 t iku指示: 「無料個別診断45分の横にあった掲載説明会」を復活 */}
             <a href="/seminar-info#schedule" className="is-banner">
               <span className="is-banner-label">掲載説明会</span>
               {nextSession && <span className="is-banner-date">次回 {nextSession}</span>}

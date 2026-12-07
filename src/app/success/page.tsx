@@ -376,7 +376,7 @@ export default function SuccessPage() {
               event="cta_click"
               params={{ position: 'middle' }}
             >
-              <span>事業資金づくり診断を予約する<span style={{ whiteSpace: 'nowrap' }}>（無料・{CONSULT_MINUTES}分）</span></span>
+              <span>無料個別診断45分を予約する</span>
             </TrackedLink>
             <p className="sc-fields-cta-note">{FIELD_SECTION.cta.note}</p>
           </div>
@@ -434,7 +434,7 @@ export default function SuccessPage() {
         </section>
       ))}
 
-      {/* ===== CTA（2026-11-21 t iku指示: 事業資金づくり診断をメイン・掲載説明会をサブに） ===== */}
+      {/* ===== CTA（2026-11-21 t iku指示: 無料個別診断45分をメイン・掲載説明会をサブに） ===== */}
       <section className="sc-cta" id="consult">
         <div className="sc-container">
           <h2 className="sc-cta-title">次に挑戦するのは、あなたです。</h2>
@@ -447,7 +447,7 @@ export default function SuccessPage() {
             <li>「目標金額はいくらに設定すればいいのか？」</li>
           </ul>
           <p className="sc-cta-lead">
-            まずはクラファン事業資金づくり診断（無料{CONSULT_MINUTES}分）で、あなたの企画についてお聞かせください。
+            まずは無料個別診断45分で、あなたの企画についてお聞かせください。
             企画内容や目標金額、公開までの準備について一緒に整理します。
           </p>
           <div className="sc-cta-actions">
@@ -459,7 +459,7 @@ export default function SuccessPage() {
               event="cta_click"
               params={{ position: 'footer' }}
             >
-              <span>事業資金づくり診断を予約する<span style={{ whiteSpace: 'nowrap' }}>（無料・{CONSULT_MINUTES}分）</span></span>
+              <span>無料個別診断45分を予約する</span>
             </TrackedLink>
           </div>
           <p className="sc-cta-note">
