@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sourceLabel } from '@/lib/consult-dashboard';
+import {
+  CONSULT_MAIL_TEMPLATES,
+  buildConsultMail,
+  type ConsultMailTemplateId,
+} from '@/lib/consult-mail';
 
 /**
  * 管理画面「相談（/consult）」タブ。
@@ -30,6 +35,16 @@ import { sourceLabel } from '@/lib/consult-dashboard';
  *      API が contractAvailable=false を返すので、上部に案内を出して**入力欄を無効化**する。
  *      「書いたのに保存されない」を起こさないため。
  *   🔴 成約の定義（月の計上）は src/lib/consult-dashboard.ts の先頭コメントが正。
+ *
+ * 2026-12-07 追加（t iku「説明会参加／セミナー参加／交流会参加ボタンを増やして、
+ * このページから必要なメールが送れるように」）:
+ *   1) 行ごとに**参加区分のトグル**（説明会／セミナー／交流会・複数可・もう一度押すと解除）
+ *   2) 一覧に「参加」「最終連絡」の列（参加は短縮表記で横スクロールを増やさない）
+ *   3) 行ごとの「メールを送る」→ テンプレート選択 → **宛先・件名・本文のプレビュー** →
+ *      「この内容で送信」で確定（プレビュー前に送らない）
+ *   🔴 送信の宛先・本文はサーバーがDBから組み立てる（画面からは templateId と追記だけ送る）。
+ *   🔴 SQL（migration-consult-tags-mail-2026-12-07.sql）未実行のDBでは
+ *      tagsAvailable=false が返るので、参加ボタンとメール送信を無効化して案内を1行出す。
  */
 
 interface ConsultBooking {
@@ -73,6 +88,12 @@ interface ConsultBooking {
   contracted_at?: string | null;
   /** 任意メモ（失注理由など） */
   contract_note?: string | null;
+  /** 参加した会（説明会／セミナー／交流会・複数可）。SQL未実行のDBでは undefined */
+  event_tags?: string[] | null;
+  /** 最後にこの画面からメールを送った日時 */
+  last_contacted_at?: string | null;
+  /** 連絡メモ（自由記入・2000文字まで） */
+  contact_note?: string | null;
 }
 
 type FilterKey = 'all' | 'confirmed' | 'clicked' | 'unbooked' | 'candidate';
@@ -82,6 +103,20 @@ const APPOINTMENT_STATUSES = ['予約済', '実施', 'キャンセル', '変更'
 /** 成約の結果と種別（APIの検証と同じ値。変えるときは両方そろえる） */
 const CONTRACT_STATUSES = ['成約', '失注', '保留'] as const;
 const CONTRACT_TYPES = ['スポット', 'フル', 'ENT'] as const;
+/** 参加区分（APIの許可値と同じ。変えるときは両方そろえる） */
+const EVENT_TAGS = ['説明会', 'セミナー', '交流会'] as const;
+/** 一覧では短く出す（狭い画面で横スクロールを増やさないため） */
+const EVENT_TAG_SHORT: Record<string, string> = {
+  説明会: '説明',
+  セミナー: 'セミ',
+  交流会: '交流',
+};
+const MAX_CONTACT_NOTE = 2000;
+
+/** 参加区分を配列で返す（未実行・null は空） */
+function tagsOf(b: ConsultBooking): string[] {
+  return Array.isArray(b.event_tags) ? b.event_tags : [];
+}
 const MAX_CONTRACT_AMOUNT = 100_000_000;
 
 /** 金額を「120万円」の形にする（円表示が必要なのは入力欄の下だけ） */
@@ -381,6 +416,316 @@ function ContractForm({
   );
 }
 
+/**
+ * 1行ぶんの「メールを送る」パネル。
+ *
+ * テンプレートを選ぶ → **宛先・件名・本文のプレビュー** → 「この内容で送信」で確定する。
+ * 🔴 文面を作る関数はサーバーと同じ（src/lib/consult-mail.ts）なので、
+ *    画面で見た文面がそのまま送られる。画面から送るのは templateId と追記だけ。
+ * 🔴 プレビューを見るだけでは送信しない（送信はボタンを押したときだけ）。
+ */
+function MailForm({
+  booking,
+  disabled,
+  onPatch,
+  onClose,
+}: {
+  booking: ConsultBooking;
+  disabled: boolean;
+  onPatch: (patch: Partial<ConsultBooking>) => void;
+  onClose: () => void;
+}) {
+  const [templateId, setTemplateId] = useState<ConsultMailTemplateId>('schedule');
+  const [extraNote, setExtraNote] = useState('');
+  const [note, setNote] = useState(booking.contact_note ?? '');
+  const [savingNote, setSavingNote] = useState(false);
+  const [noteMessage, setNoteMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<{ sentTo: string; lastContactedAt: string | null } | null>(null);
+
+  const content = useMemo(
+    () => buildConsultMail(templateId, { name: booking.name, extraNote }),
+    [templateId, booking.name, extraNote]
+  );
+
+  const send = async () => {
+    setError('');
+    setResult(null);
+    setSending(true);
+    try {
+      const res = await fetch(`/api/admin/consult-bookings/${booking.id}/email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateId, extraNote: extraNote.trim() ? extraNote : null }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        sentTo?: string;
+        lastContactedAt?: string | null;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setError(json.error || 'メールを送信できませんでした');
+        return;
+      }
+      const sentTo = json.sentTo || booking.email;
+      const lastContactedAt = json.lastContactedAt ?? null;
+      setResult({ sentTo, lastContactedAt });
+      onPatch({ last_contacted_at: lastContactedAt ?? booking.last_contacted_at ?? null });
+    } catch {
+      setError('メールを送信できませんでした（通信エラー）');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const saveNote = async () => {
+    setNoteMessage('');
+    if (note.length > MAX_CONTACT_NOTE) {
+      setError(`連絡メモは${MAX_CONTACT_NOTE}文字までにしてください`);
+      return;
+    }
+    setSavingNote(true);
+    try {
+      const res = await fetch(`/api/admin/consult-bookings/${booking.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contact_note: note.trim() ? note : null }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        booking?: Partial<ConsultBooking>;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setError(json.error || '連絡メモを保存できませんでした');
+        return;
+      }
+      onPatch({ contact_note: json.booking?.contact_note ?? (note.trim() ? note : null) });
+      setNoteMessage('保存しました');
+    } catch {
+      setError('連絡メモを保存できませんでした（通信エラー）');
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
+  const labelStyle: React.CSSProperties = { fontSize: 11, color: '#666', marginBottom: 4, display: 'block' };
+  const boxStyle: React.CSSProperties = {
+    background: '#fff',
+    border: '1px solid #e5e5e5',
+    borderRadius: 8,
+    padding: 12,
+  };
+
+  return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        <strong style={{ fontSize: 13, color: '#1A2332' }}>{booking.name} さんにメールを送る</strong>
+        <span style={{ fontSize: 11, color: '#888' }}>
+          文面を選ぶと下にプレビューが出ます。内容を確かめてから送信してください。
+        </span>
+      </div>
+
+      {/* 1) テンプレートを選ぶ */}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        {CONSULT_MAIL_TEMPLATES.map(t => {
+          const active = templateId === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => { setTemplateId(t.id); setResult(null); setError(''); }}
+              disabled={disabled || sending}
+              title={t.description}
+              style={{
+                flex: '0 1 auto',
+                textAlign: 'left',
+                padding: '7px 12px',
+                borderRadius: 6,
+                border: '1px solid ' + (active ? '#1A2332' : '#ddd'),
+                background: active ? '#1A2332' : '#fff',
+                color: active ? '#fff' : '#333',
+                fontSize: 12,
+                fontWeight: active ? 700 : 400,
+                cursor: disabled || sending ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+      <p style={{ fontSize: 11, color: '#666', margin: '0 0 10px' }}>
+        {CONSULT_MAIL_TEMPLATES.find(t => t.id === templateId)?.description}
+      </p>
+
+      {/* 2) 追記（任意） */}
+      <div style={{ marginBottom: 10 }}>
+        <label style={labelStyle}>追記（任意・差し込みたい一文があれば）</label>
+        <textarea
+          value={extraNote}
+          disabled={disabled || sending}
+          maxLength={2000}
+          rows={2}
+          placeholder="例: 12月10日（木）の回はいかがでしょうか。"
+          onChange={e => { setExtraNote(e.target.value); setResult(null); }}
+          style={{
+            width: '100%',
+            padding: '6px 8px',
+            borderRadius: 4,
+            border: '1px solid #ddd',
+            fontSize: 12,
+            fontFamily: 'inherit',
+            resize: 'vertical',
+          }}
+        />
+      </div>
+
+      {/* 3) プレビュー（宛先・件名・本文） */}
+      <div style={boxStyle}>
+        <div style={{ fontSize: 12, marginBottom: 6 }}>
+          <strong>宛先：</strong>
+          {booking.email}
+        </div>
+        <div style={{ fontSize: 12, marginBottom: 8 }}>
+          <strong>件名：</strong>
+          {content.subject}
+        </div>
+        <label style={labelStyle}>本文</label>
+        <pre
+          style={{
+            margin: 0,
+            padding: 12,
+            background: '#FAFAFA',
+            border: '1px solid #eee',
+            borderRadius: 6,
+            fontSize: 12,
+            lineHeight: 1.7,
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+            maxHeight: 260,
+            overflowY: 'auto',
+            fontFamily: 'inherit',
+            color: '#333',
+          }}
+        >
+          {content.text}
+        </pre>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
+        <button
+          type="button"
+          onClick={() => void send()}
+          disabled={disabled || sending}
+          style={{
+            padding: '8px 18px',
+            borderRadius: 6,
+            border: 'none',
+            background: disabled ? '#ccc' : '#E60012',
+            color: '#fff',
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: disabled || sending ? 'not-allowed' : 'pointer',
+          }}
+        >
+          {sending ? '送信中…' : 'この内容で送信'}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={sending}
+          style={{
+            padding: '8px 12px',
+            borderRadius: 6,
+            border: '1px solid #ddd',
+            background: '#fff',
+            color: '#666',
+            fontSize: 12,
+            cursor: sending ? 'not-allowed' : 'pointer',
+          }}
+        >
+          閉じる
+        </button>
+        <span style={{ fontSize: 11, color: '#888' }}>
+          送信はこのボタンを押したときだけです（読み込みでは送りません）。
+        </span>
+      </div>
+
+      {error && <div style={{ fontSize: 12, color: '#B71C1C', marginTop: 8 }}>{error}</div>}
+      {result && (
+        <div
+          style={{
+            marginTop: 10,
+            padding: 10,
+            background: '#E8F5E9',
+            border: '1px solid #A5D6A7',
+            borderRadius: 6,
+            fontSize: 12,
+            color: '#1B5E20',
+          }}
+        >
+          <strong>送信しました（{result.sentTo}）</strong>
+          <div style={{ fontSize: 11, color: '#2E7D32', marginTop: 2 }}>
+            {result.lastContactedAt
+              ? `最終連絡：${formatJst(result.lastContactedAt)}`
+              : '最終連絡日時は、SQL実行後に記録されるようになります（送信は完了しています）'}
+          </div>
+        </div>
+      )}
+
+      {/* 4) 連絡メモ（メールを送らなくても保存できる） */}
+      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid #eee' }}>
+        <label style={labelStyle}>連絡メモ（任意・2000文字まで）</label>
+        <textarea
+          value={note}
+          disabled={disabled || savingNote}
+          maxLength={MAX_CONTACT_NOTE}
+          rows={2}
+          placeholder="例: 12/9に電話。返信待ち。"
+          onChange={e => { setNote(e.target.value); setNoteMessage(''); }}
+          style={{
+            width: '100%',
+            padding: '6px 8px',
+            borderRadius: 4,
+            border: '1px solid #ddd',
+            fontSize: 12,
+            fontFamily: 'inherit',
+            resize: 'vertical',
+          }}
+        />
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
+          <button
+            type="button"
+            onClick={() => void saveNote()}
+            disabled={disabled || savingNote}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 6,
+              border: '1px solid #C9D2DD',
+              background: '#fff',
+              color: '#1A4E7A',
+              fontSize: 12,
+              cursor: disabled || savingNote ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {savingNote ? '保存中…' : 'メモを保存'}
+          </button>
+          {noteMessage && <span style={{ fontSize: 11, color: '#1B5E20' }}>{noteMessage}</span>}
+        </div>
+      </div>
+
+      {disabled && (
+        <div style={{ fontSize: 11, color: '#795548', marginTop: 8 }}>
+          参加区分・連絡メモの欄がDBにないため、送信と保存はできません（上の案内のSQLを1回実行してください）。
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ConsultBookingsPanel() {
   const [bookings, setBookings] = useState<ConsultBooking[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -405,6 +750,12 @@ export default function ConsultBookingsPanel() {
   const [openContractId, setOpenContractId] = useState<string | null>(null);
   /** 成約を保存した行の短いメッセージ */
   const [contractMessages, setContractMessages] = useState<Record<string, string>>({});
+  /** 参加区分・連絡メモの列がDBにあるか（SQL未実行なら false＝ボタンとメールを無効化） */
+  const [tagsAvailable, setTagsAvailable] = useState(true);
+  /** 参加区分を送信中の「行ID:区分」（二重送信よけ） */
+  const [savingTag, setSavingTag] = useState<string | null>(null);
+  /** メールのパネルを開いている行（1行だけ） */
+  const [openMailId, setOpenMailId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -419,6 +770,7 @@ export default function ConsultBookingsPanel() {
         appointmentsAvailable?: boolean;
         appointmentsError?: string | null;
         contractAvailable?: boolean;
+        tagsAvailable?: boolean;
         error?: string;
       };
       if (!res.ok || !json.ok) {
@@ -431,6 +783,7 @@ export default function ConsultBookingsPanel() {
         setAppointmentsAvailable(json.appointmentsAvailable !== false);
         setAppointmentsError(json.appointmentsError ?? null);
         setContractAvailable(json.contractAvailable !== false);
+        setTagsAvailable(json.tagsAvailable !== false);
       }
     } catch {
       setBookings(null);
@@ -487,6 +840,48 @@ export default function ConsultBookingsPanel() {
       setRowErrors(prev => ({ ...prev, [id]: '予約状態を更新できませんでした（通信エラー）' }));
     } finally {
       setSavingId(null);
+    }
+  };
+
+  /**
+   * 参加区分のトグル（説明会／セミナー／交流会・複数可）。
+   * 押すと即時に PATCH して event_tags を**配列ごと**置き換える（もう一度押すと解除）。
+   * 🔴 楽観更新はしない（保存できた値だけを画面に反映し、失敗はその行に出す）。
+   */
+  const toggleTag = async (booking: ConsultBooking, tag: string) => {
+    const key = `${booking.id}:${tag}`;
+    const current = tagsOf(booking);
+    const next = current.includes(tag) ? current.filter(t => t !== tag) : [...current, tag];
+    setSavingTag(key);
+    setRowErrors(prev => {
+      const copy = { ...prev };
+      delete copy[booking.id];
+      return copy;
+    });
+    try {
+      const res = await fetch(`/api/admin/consult-bookings/${booking.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event_tags: next }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        booking?: { event_tags?: string[] | null };
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setRowErrors(prev => ({ ...prev, [booking.id]: json.error || '参加を記録できませんでした' }));
+        return;
+      }
+      setBookings(prev =>
+        (prev ?? []).map(b =>
+          b.id === booking.id ? { ...b, event_tags: json.booking?.event_tags ?? next } : b
+        )
+      );
+    } catch {
+      setRowErrors(prev => ({ ...prev, [booking.id]: '参加を記録できませんでした（通信エラー）' }));
+    } finally {
+      setSavingTag(null);
     }
   };
 
@@ -556,6 +951,30 @@ export default function ConsultBookingsPanel() {
     [rows, openContractId]
   );
   const contractCardRef = useRef<HTMLDivElement | null>(null);
+  const mailCardRef = useRef<HTMLDivElement | null>(null);
+
+  /** メールのパネルに出す行（開いている1行だけ） */
+  const mailBooking = useMemo(
+    () => rows.find(b => b.id === openMailId) ?? null,
+    [rows, openMailId]
+  );
+
+  /** 「メールを送る」の開閉。成約カードとは同時に出さない（表が縦に伸びすぎないように） */
+  const toggleMail = (id: string) => {
+    const next = openMailId === id ? null : id;
+    setOpenMailId(next);
+    if (next) {
+      setOpenContractId(null);
+      window.setTimeout(() => {
+        mailCardRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 60);
+    }
+  };
+
+  /** メール送信・連絡メモの保存で行の値を差し替える */
+  const onMailPatch = (id: string, patch: Partial<ConsultBooking>) => {
+    setBookings(prev => (prev ?? []).map(b => (b.id === id ? { ...b, ...patch } : b)));
+  };
 
   /**
    * 成約の入力欄を開く。
@@ -758,6 +1177,29 @@ export default function ConsultBookingsPanel() {
         </div>
       )}
 
+      {!tagsAvailable && (
+        <div
+          style={{
+            background: '#FFF8E1',
+            border: '1px solid #FFE082',
+            borderRadius: 8,
+            padding: 16,
+            marginBottom: 16,
+            fontSize: 13,
+            color: '#795548',
+            lineHeight: 1.8,
+          }}
+        >
+          <strong>参加区分・連絡メモの欄はまだDBにありません（SQL1本で追加できます）。</strong>
+          <br />
+          Supabase の SQL Editor で
+          <code style={{ background: '#fff', padding: '1px 6px', borderRadius: 4, margin: '0 4px' }}>
+            migration-consult-tags-mail-2026-12-07.sql
+          </code>
+          を実行すると、参加のボタンとメール送信が使えるようになります（実行するまでは無効です）。
+        </div>
+      )}
+
       {!calendarConfigured && (
         <div
           style={{
@@ -832,6 +1274,29 @@ export default function ConsultBookingsPanel() {
             GA4の booking_click / booking_confirmed も同じく補助指標です。
           </p>
 
+          {mailBooking && (
+            <div
+              ref={mailCardRef}
+              style={{
+                background: '#FBFAF6',
+                border: '1px solid #E8E2D2',
+                borderLeft: '4px solid #E60012',
+                borderRadius: 8,
+                padding: 14,
+                marginBottom: 14,
+                scrollMarginTop: 12,
+              }}
+            >
+              <MailForm
+                key={mailBooking.id}
+                booking={mailBooking}
+                disabled={!tagsAvailable}
+                onPatch={patch => onMailPatch(mailBooking.id, patch)}
+                onClose={() => setOpenMailId(null)}
+              />
+            </div>
+          )}
+
           {openBooking && (
             <div
               ref={contractCardRef}
@@ -879,6 +1344,8 @@ export default function ConsultBookingsPanel() {
                     <th style={thStyle}>その他</th>
                     <th style={thStyle}>予約日時（カレンダー）</th>
                     <th style={thStyle}>予約状態</th>
+                    <th style={thStyle}>参加</th>
+                    <th style={thStyle}>最終連絡</th>
                     <th style={thStyle}>成約</th>
                     <th style={thStyle}>突合</th>
                     <th style={thStyle}>「予約しました」クリック</th>
@@ -957,6 +1424,81 @@ export default function ConsultBookingsPanel() {
                           {rowErrors[b.id] && (
                             <div style={{ fontSize: 11, color: '#B71C1C', marginTop: 2, maxWidth: 220 }}>
                               {rowErrors[b.id]}
+                            </div>
+                          )}
+                        </td>
+                        <td style={tdStyle}>
+                          <div style={{ display: 'flex', gap: 3, flexWrap: 'nowrap' }}>
+                            {EVENT_TAGS.map(tag => {
+                              const active = tagsOf(b).includes(tag);
+                              const busy = savingTag === `${b.id}:${tag}`;
+                              return (
+                                <button
+                                  key={tag}
+                                  type="button"
+                                  onClick={() => void toggleTag(b, tag)}
+                                  disabled={!tagsAvailable || busy}
+                                  title={active ? `${tag}参加を取り消す` : `${tag}参加を記録`}
+                                  style={{
+                                    padding: '3px 5px',
+                                    borderRadius: 4,
+                                    border: '1px solid ' + (active ? '#1A2332' : '#ddd'),
+                                    background: active ? '#1A2332' : '#fff',
+                                    color: active ? '#fff' : tagsAvailable ? '#666' : '#bbb',
+                                    fontSize: 11,
+                                    fontWeight: active ? 700 : 400,
+                                    cursor: !tagsAvailable || busy ? 'not-allowed' : 'pointer',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {active ? '✓' : ''}
+                                  {EVENT_TAG_SHORT[tag] ?? tag}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </td>
+                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
+                          <div style={{ fontSize: 12 }}>
+                            {b.last_contacted_at ? (
+                              <span style={{ color: '#333' }}>{formatJst(b.last_contacted_at)}</span>
+                            ) : (
+                              <span style={{ color: '#999' }}>未送信</span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleMail(b.id)}
+                            disabled={!tagsAvailable}
+                            title={tagsAvailable ? 'テンプレートを選んで案内メールを送ります' : 'SQLを実行すると使えます'}
+                            style={{
+                              marginTop: 4,
+                              padding: '3px 8px',
+                              borderRadius: 4,
+                              border: '1px solid ' + (tagsAvailable ? '#C9D2DD' : '#E5E5E5'),
+                              background: openMailId === b.id ? '#1A2332' : '#fff',
+                              color: openMailId === b.id ? '#fff' : tagsAvailable ? '#1A4E7A' : '#aaa',
+                              fontSize: 11,
+                              cursor: tagsAvailable ? 'pointer' : 'not-allowed',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {openMailId === b.id ? '閉じる' : 'メールを送る'}
+                          </button>
+                          {b.contact_note && (
+                            <div
+                              title={b.contact_note}
+                              style={{
+                                fontSize: 11,
+                                color: '#795548',
+                                marginTop: 4,
+                                maxWidth: 180,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {b.contact_note}
                             </div>
                           )}
                         </td>

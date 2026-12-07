@@ -7,6 +7,7 @@ import { CONSULT_CALENDAR_URL, CONSULT_MINUTES } from '@/lib/seminar-info-conten
 import { CONSULT_PAID_STATUS } from '@/lib/consult-booking-shared';
 import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/referral-message';
 import { formatMentorList } from '@/lib/mentors';
+import { buildConsultMail, type ConsultMailTemplateId } from '@/lib/consult-mail';
 import {
   AI_SEMINAR,
   REAL_SEMINAR,
@@ -183,7 +184,9 @@ async function sendEmail(
   /** 単一アドレス、または複数宛先（Resendは配列を受け付ける） */
   to: string | string[],
   subject: string,
-  html: string
+  html: string,
+  /** テキスト版（任意）。付けるとHTMLが読めない環境でも本文が読める */
+  options?: { text?: string }
 ): Promise<EmailResult> {
   if (!RESEND_API_KEY) {
     return { success: false, error: 'メール送信の設定（APIキー）が未登録です。運営側の設定エラーです' };
@@ -209,6 +212,7 @@ async function sendEmail(
       to: recipients,
       subject,
       html,
+      ...(options?.text ? { text: options.text } : {}),
     });
 
     if (error) {
@@ -1844,6 +1848,36 @@ export async function sendContactAdminNotification(
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     console.error('お問い合わせの社内アラート送信に失敗:', error);
+    return { success: false, error };
+  }
+}
+
+/**
+ * 管理画面の「相談（/consult）」から送る案内メール（2026-12-07 t iku 依頼）。
+ *
+ * 🔴 文面は src/lib/consult-mail.ts の4テンプレート。宛先・氏名は**サーバーがDBから引く**
+ *    （クライアントから本文や宛先を受け取らない＝改ざん防止）。
+ * 🔴 人が画面で押したときだけ送る。読み込み時に自動送信しない・一括送信もしない。
+ * 例外は投げない（呼び出し側がエラーをそのまま画面に返せるように成否を返す）。
+ */
+export async function sendConsultMail(params: {
+  to: string;
+  name: string;
+  templateId: ConsultMailTemplateId;
+  extraNote?: string | null;
+}): Promise<EmailResult & { subject?: string }> {
+  try {
+    const content = buildConsultMail(params.templateId, {
+      name: params.name,
+      extraNote: params.extraNote,
+    });
+    const result = await sendEmail(params.to, content.subject, content.html, {
+      text: content.text,
+    });
+    return { ...result, subject: content.subject };
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    console.error('相談の案内メール送信に失敗:', error);
     return { success: false, error };
   }
 }

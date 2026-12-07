@@ -21,6 +21,10 @@ import { isCalendarConfigured } from '@/lib/google-calendar';
  *   🔴 カレンダーの鍵が未設定でもこのAPIは200で返す（calendarConfigured=false）。
  *      「未接続」は画面の注意表示に使うだけで、申込一覧の表示は止めない。
  *
+ * 2026-12-07 追加（参加区分・連絡メモ）:
+ *   event_tags / contact_note / last_contacted_at も同じSQLで足す。
+ *   列が無いDBでは tagsAvailable=false を返し、画面は参加ボタンとメール送信を無効化する。
+ *
  * 2026-12-06 追加（成約の記録）:
  *   成約の列（contract_status など）は SQL を実行したDBにだけある。
  *   `select('*')` は列が無くても失敗しないので、別に1件だけ覗いて
@@ -72,6 +76,7 @@ export async function GET() {
           calendarConfigured: isCalendarConfigured(),
           appointmentsAvailable: false,
           contractAvailable: false,
+          tagsAvailable: false,
           error:
             '保存先テーブル（consult_bookings）が未作成です。supabase/migration-consult-bookings-booked-2026-12-01.sql を Supabase の SQL Editor で実行してください。',
         });
@@ -131,6 +136,21 @@ export async function GET() {
       }
     }
 
+    // 参加区分・連絡メモの列があるか（2026-12-07 追加分・SQL未実行なら false）
+    let tagsAvailable = true;
+    const tagsProbe = await supabase
+      .from('consult_bookings')
+      .select('event_tags')
+      .limit(1);
+    if (tagsProbe.error) {
+      tagsAvailable = false;
+      const m = tagsProbe.error.message || '';
+      const missing = tagsProbe.error.code === '42703' || tagsProbe.error.code === 'PGRST204' || /event_tags/i.test(m);
+      if (!missing && !isMissingTable(tagsProbe.error)) {
+        console.error('[admin/consult] tags probe error:', m);
+      }
+    }
+
     const bookings = (data ?? []).map((row: Record<string, unknown>) => {
       const appt = appointments.get(String(row.id)) ?? null;
       return {
@@ -149,6 +169,7 @@ export async function GET() {
       appointmentsAvailable,
       appointmentsError,
       contractAvailable,
+      tagsAvailable,
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
