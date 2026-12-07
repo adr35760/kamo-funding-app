@@ -535,3 +535,16 @@
     min-width: 0;
   }
 }
+
+/* 2026-12-07: 5枚目（60分クラファンなんでも相談）を他プランと見分けられるように */
+.pricing-page .anytime-card {
+  border-color: rgba(200, 144, 26, 0.55);
+  background: #fffdf7;
+}
+.pricing-page .anytime-card .anytime-help {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-sub);
+  text-align: center;
+}

@@ -14,7 +14,7 @@
  *    「無料診断・説明会でご案内します」に寄せる。運営者への確認事項は報告に列挙する。
  */
 
-import { CONSULT_MINUTES, CONSULT_URL } from './seminar-info-content';
+import { CONSULT_MINUTES, CONSULT_URL, FLOW_ENTRY_HREF } from './seminar-info-content';
 import { SPOT_PLAN_PRICE, yen } from './pricing-plans';
 import {
   PAYMENT_FEE_INCLUDED_NOTE,
@@ -172,5 +172,6 @@ export const TOP_FAQ = {
   // 2026-12-05: トップ内のCTA文言を統一（依頼 §10）
   cta: '無料個別相談に申し込む',
   ctaNote: `無料・オンライン${CONSULT_MINUTES}分`,
-  ctaHref: CONSULT_URL,
+  // 2026-12-07 t iku指示: まず説明会ページ（/seminar-info#schedule）へ送る
+  ctaHref: FLOW_ENTRY_HREF,
 } as const;

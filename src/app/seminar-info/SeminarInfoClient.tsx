@@ -349,8 +349,10 @@ export default function SeminarInfoClient({
         </div>
       </section>
 
-      {/* ===== ⑥ 説明会はこんな方に（既存コンテンツの集約＋日程＋申込） ===== */}
-      <section className="seminar-detail">
+      {/* ===== ⑥ 説明会はこんな方に（既存コンテンツの集約＋日程＋申込） =====
+          2026-12-07 t iku指示: #schedule は「ここからは別のお申し込み」の先頭に着地させる
+          （日程リストではなく、掲載説明会の説明＋申込の入り口を見せる） */}
+      <section className="seminar-detail" id="schedule">
         <div className="container">
           {/* 2026-11-03 t iku指示: 無料個別診断45分の予約と掲載の申込は別の手続きなので、間に区切りを入れる */}
           <div className="seminar-divider" role="separator" aria-label="ここからは別のお申し込みです">
@@ -438,7 +440,7 @@ export default function SeminarInfoClient({
 
           {/* 日程が0件のときは空の箱を出さない（上の案内に集約） */}
           {!noSchedule && (
-          <div id="schedule" className="schedule-block">
+          <div id="dates" className="schedule-block">
             <h3 className="seminar-block-title">説明会の開催日程</h3>
             <div className="schedule-list">
               {eventsLoaded && events.length === 0 && (
