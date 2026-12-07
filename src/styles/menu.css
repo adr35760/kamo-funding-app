@@ -401,6 +401,18 @@
   line-height: 1.6;
   margin: 0 0 15px;
 }
+/* 2026-12-07: 実施中のキャンペーン注記（フルサポートの特別割引） */
+.pricing-page .promo {
+  background: #fff8e6;
+  border: 1px solid rgba(200, 144, 26, 0.45);
+  color: #7a5300;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  margin: 0 0 15px;
+}
 .pricing-page .creditField {
   display: flex;
   align-items: center;

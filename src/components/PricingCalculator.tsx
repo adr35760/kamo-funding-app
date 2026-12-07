@@ -18,7 +18,8 @@ import {
 } from '@/lib/site-fees';
 
 const ENTERPRISE = 'enterprise';
-const FULL = '385000';
+// 料金は pricing-plans.ts が正（ここに金額を直書きしない）
+const FULL = String(CONSULT_PLANS.find((p) => p.name === 'フルサポートプラン')?.price ?? '');
 
 /**
  * 費用シミュレーション（/menu の中盤）。

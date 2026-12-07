@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = {
   title: '料金・サポートプラン｜KAMOファンディング',
   description:
-    'KAMOファンディングのコンサルティングプラン（スポット33,000円／セルフ220,000円／フルサポート385,000円／エンタープライズ個別見積）、事務局サポート、その他の制作・運用費用をまとめています。目標支援額から概算費用を試算できます。',
+    'KAMOファンディングのコンサルティングプラン（スポット33,000円／セルフ220,000円／フルサポート485,000円／エンタープライズ個別見積）、事務局サポート、その他の制作・運用費用をまとめています。目標支援額から概算費用を試算できます。',
 };
 
 /**
@@ -106,6 +106,7 @@ export default function MenuPage() {
                       ))}
                     </ul>
                     {plan.creditNote ? <p className="credit">{plan.creditNote}</p> : null}
+                    {plan.promoNote ? <p className="promo">{plan.promoNote}</p> : null}
                     {isSpot || isEnterprise ? (
                       <a className="btn" href="/consult">
                         {isEnterprise ? '個別見積を相談する' : '相談する'}

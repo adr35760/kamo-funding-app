@@ -38,6 +38,8 @@ export interface ConsultPlan {
   enterprise?: boolean;
   /** カード内の注記（スポットの控除案内） */
   creditNote?: string;
+  /** カード内の注記（実施中のキャンペーンなど） */
+  promoNote?: string;
 }
 
 export const CONSULT_PLANS: ConsultPlan[] = [
@@ -58,17 +60,23 @@ export const CONSULT_PLANS: ConsultPlan[] = [
   },
   {
     name: 'フルサポートプラン',
-    price: 385000,
+    // 2026-12-07 t iku指示: 385,000円 → 485,000円
+    price: 485000,
     sub: '掲載・決済費用20％別途',
     tagline: '企画から終了後まで伴走を希望する方',
     features: [
       '企画・商品戦略',
       'ページ下書き・リターン設計',
-      '最低5回の面談',
+      // 2026-12-07 t iku指示: 担当者1名の明記
+      '最低5回の面談と担当者1名が付きます',
       '公開前後の戦略支援',
       'LIVE登壇・Voicy紹介',
+      // 2026-12-07 t iku指示: 終了後のメンター紹介（メンターはページ参照）
+      '終了後、サポートメンター17名を紹介（＊メンターはページ参照）',
       '経営者との交流・専門家紹介',
     ],
+    // 2026-12-07 t iku指示: 掲載説明会後の個別相談参加者向けの特別割引
+    promoNote: '掲載説明会後の個別相談に参加された方は、特別割引を実施中です。',
     featured: true,
   },
   {
@@ -122,7 +130,7 @@ export const OFFICE_PLANS: OfficePlan[] = [
 export const COMPARISON_HEAD = ['サポート内容', 'スポット', 'セルフ', 'フル', 'エンタープライズ'];
 
 export const COMPARISON_ROWS: { label: string; values: [string, string, string, string] }[] = [
-  { label: '税込料金', values: ['33,000円', '220,000円', '385,000円', '個別見積'] },
+  { label: '税込料金', values: ['33,000円', '220,000円', '485,000円', '個別見積'] },
   { label: '対象', values: ['個別相談', '自主運営', '伴走支援', '1,000万円以上を目指す事業者'] },
   { label: '面談', values: ['オンライン面談', '原則2回', '最低5回', '毎週（生島担当）'] },
   { label: 'クラファンページ作成AIツール', values: ['提供', '—', '—', '—'] },
