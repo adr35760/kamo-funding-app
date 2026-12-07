@@ -380,6 +380,37 @@
 .pricing-page .grid.four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+/* 2026-12-07 t iku指示: 5枚を横一列に（60分なんでも相談を5枚目に追加したため） */
+.pricing-page .grid.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.pricing-page .grid.five .card {
+  padding: 18px;
+}
+.pricing-page .grid.five .card h3 {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.pricing-page .grid.five .price {
+  font-size: 23px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.pricing-page .grid.five .price small {
+  font-size: 11px;
+  margin-left: 2px;
+}
+.pricing-page .grid.five .tag {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.pricing-page .grid.five .card ul li {
+  font-size: 13px;
+}
+.pricing-page .grid.five .btn {
+  padding: 12px 10px;
+  font-size: 14px;
+}
 .pricing-page #consultCards .card {
   padding: 20px;
 }
@@ -430,12 +461,14 @@
 }
 
 @media (max-width: 1000px) {
-  .pricing-page .grid.four {
+  .pricing-page .grid.four,
+  .pricing-page .grid.five {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 600px) {
-  .pricing-page .grid.four {
+  .pricing-page .grid.four,
+  .pricing-page .grid.five {
     grid-template-columns: 1fr;
   }
 }

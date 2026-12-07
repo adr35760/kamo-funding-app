@@ -80,7 +80,7 @@ export default function MenuPage() {
               <p>取り組み方に合わせて、5つのプランからお選びください。</p>
             </div>
 
-            <div className="grid four" id="consultCards">
+            <div className="grid five" id="consultCards">
               {CONSULT_PLANS.map((plan) => {
                 const isEnterprise = Boolean(plan.enterprise);
                 const isSpot = plan.price !== null && plan.price < 200000;
