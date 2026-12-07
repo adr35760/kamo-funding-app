@@ -4008,6 +4008,7 @@
 }
 .tlp-page .tlp-reasons-h2 {
   letter-spacing: 0.04em;
+  text-align: center; /* 2026-12-07 t iku指示: 見出しを中央揃えに */
 }
 .tlp-reasons-lead {
   max-width: 760px;
@@ -4112,6 +4113,21 @@
 /* 指定文言を句点の位置で2行に置く（語中で折れないように） */
 .tlp-reasons-message-line {
   display: block;
+}
+/* 2026-12-07 t iku指示: 5つの理由の下に「伴走支援は有料」の注記＋料金メニューへのリンク */
+.tlp-reasons-fee {
+  margin: 12px auto 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-sub);
+}
+.tlp-reasons-fee-link {
+  margin-left: 8px;
+  font-weight: 700;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
 .tlp-reasons-cta {
   display: flex;

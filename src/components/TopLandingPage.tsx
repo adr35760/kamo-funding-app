@@ -678,6 +678,14 @@ export default function TopLandingPage() {
                   <span className="tlp-reasons-message-line" key={line}>{line}</span>
                 ))}
               </p>
+              {/* 2026-12-07 t iku指示: 5つの理由の下に「伴走支援は有料」の注記＋/menu へのリンク */}
+              <p className="tlp-reasons-fee">
+                {LP_REASONS.feeNote}
+                <a className="tlp-reasons-fee-link" href={LP_REASONS.feeNoteHref}>
+                  {LP_REASONS.feeNoteLink}
+                  <span className="tlp-reasons-fee-arrow" aria-hidden="true"> →</span>
+                </a>
+              </p>
               <div className="tlp-reasons-cta">
                 <a
                   className="tlp-btn tlp-btn-primary"
