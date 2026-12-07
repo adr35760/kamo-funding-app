@@ -302,11 +302,17 @@ function deriveHistory(b: ConsultBooking): ConsultHistoryItem[] {
 function HistoryPanel({
   booking,
   state,
+  tagsAvailable,
+  savingTag,
+  onToggleTag,
   onReload,
   onClose,
 }: {
   booking: ConsultBooking;
   state: HistoryState | undefined;
+  tagsAvailable: boolean;
+  savingTag: string | null;
+  onToggleTag: (tag: string) => void;
   onReload: () => void;
   onClose: () => void;
 }) {
@@ -331,6 +337,15 @@ function HistoryPanel({
         </span>
         <span style={{ fontSize: 11, color: '#888' }}>
           申込から成約までの流れを、古い順に出しています。
+        </span>
+        <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginLeft: 'auto' }}>
+          <span style={{ fontSize: 10, color: '#8a8474' }}>参加</span>
+          <EventTagButtons
+            booking={booking}
+            available={tagsAvailable}
+            savingKey={savingTag}
+            onToggle={onToggleTag}
+          />
         </span>
       </div>
 
@@ -1858,6 +1873,9 @@ export default function ConsultBookingsPanel() {
                 key={historyBooking.id}
                 booking={historyBooking}
                 state={historyByBooking[historyBooking.id]}
+                tagsAvailable={tagsAvailable}
+                savingTag={savingTag}
+                onToggleTag={(tag) => void toggleTag(historyBooking, tag)}
                 onReload={() => void loadHistory(historyBooking.id)}
                 onClose={() => setOpenHistoryId(null)}
               />
