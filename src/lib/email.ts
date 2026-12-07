@@ -1855,8 +1855,9 @@ export async function sendContactAdminNotification(
 /**
  * 管理画面の「相談（/consult）」から送る案内メール（2026-12-07 t iku 依頼）。
  *
- * 🔴 文面は src/lib/consult-mail.ts の4テンプレート。宛先・氏名は**サーバーがDBから引く**
- *    （クライアントから本文や宛先を受け取らない＝改ざん防止）。
+ * 🔴 文面は src/lib/consult-mail.ts の7テンプレート（案内4・リマインド2・未予約フォロー1）。
+ *    宛先・氏名は**サーバーがDBから引く**（クライアントから本文や宛先を受け取らない＝改ざん防止）。
+ * 🔴 リマインドの日時は params.appointment で受け取る（DBの予約が正。画面の値は使わない）。
  * 🔴 人が画面で押したときだけ送る。読み込み時に自動送信しない・一括送信もしない。
  * 例外は投げない（呼び出し側がエラーをそのまま画面に返せるように成否を返す）。
  */
@@ -1865,11 +1866,13 @@ export async function sendConsultMail(params: {
   name: string;
   templateId: ConsultMailTemplateId;
   extraNote?: string | null;
+  appointment?: { startAt: string | null; minutes?: number };
 }): Promise<EmailResult & { subject?: string }> {
   try {
     const content = buildConsultMail(params.templateId, {
       name: params.name,
       extraNote: params.extraNote,
+      appointment: params.appointment,
     });
     const result = await sendEmail(params.to, content.subject, content.html, {
       text: content.text,

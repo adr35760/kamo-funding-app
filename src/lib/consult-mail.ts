@@ -19,14 +19,27 @@ import { REAL_SEMINAR, pendingLabel } from '@/lib/seminar-config';
  *    追記（extraNote）は運営が打った自由文で、2000文字まで・HTMLはエスケープする。
  */
 
-export type ConsultMailTemplateId = 'schedule' | 'seminar' | 'thanks' | 'materials';
+export type ConsultMailTemplateId =
+  | 'schedule'
+  | 'seminar'
+  | 'thanks'
+  | 'materials'
+  | 'reminder_day_before'
+  | 'reminder_same_day'
+  | 'followup_unbooked';
 
 export const CONSULT_MAIL_TEMPLATE_IDS: ConsultMailTemplateId[] = [
   'schedule',
   'seminar',
   'thanks',
   'materials',
+  'reminder_day_before',
+  'reminder_same_day',
+  'followup_unbooked',
 ];
+
+/** 画面の選択肢をまとめる見出し（2026-12-07 追加分） */
+export type ConsultMailTemplateGroup = '案内' | 'リマインド' | 'フォロー';
 
 export interface ConsultMailTemplateMeta {
   id: ConsultMailTemplateId;
@@ -34,6 +47,10 @@ export interface ConsultMailTemplateMeta {
   label: string;
   /** どんなときに使うかの1行 */
   description: string;
+  group: ConsultMailTemplateGroup;
+  /** 予約日時が要る（リマインド）／予約が無い人向け（未予約フォロー） */
+  needsAppointment?: boolean;
+  onlyWhenUnbooked?: boolean;
 }
 
 /** 画面の選択肢（この順に出す） */
@@ -42,21 +59,46 @@ export const CONSULT_MAIL_TEMPLATES: ConsultMailTemplateMeta[] = [
     id: 'schedule',
     label: '日程案内',
     description: '無料相談の日程調整。カレンダーの予約リンクを案内します。',
+    group: '案内',
   },
   {
     id: 'seminar',
     label: 'セミナー案内',
     description: '12/8 リアル回（セミナー＋懇親会）の日時・会場・参加費のご案内。',
+    group: '案内',
   },
   {
     id: 'thanks',
     label: 'お礼・フォロー',
     description: '相談のあとのお礼と、次に進む一歩のご案内。',
+    group: '案内',
   },
   {
     id: 'materials',
     label: '資料送付',
     description: 'ご案内資料の代わりに、サイトのページ（料金・事例・相談）をご案内。',
+    group: '案内',
+  },
+  {
+    id: 'reminder_day_before',
+    label: 'リマインド（前日）',
+    description: '予約日の前日に送る定型文。日時と当日のご案内を添えます。',
+    group: 'リマインド',
+    needsAppointment: true,
+  },
+  {
+    id: 'reminder_same_day',
+    label: 'リマインド（当日）',
+    description: '予約日の当日に送る定型文。開始時刻と今日のご案内を添えます。',
+    group: 'リマインド',
+    needsAppointment: true,
+  },
+  {
+    id: 'followup_unbooked',
+    label: '未予約フォロー',
+    description: '申し込んだがまだ予約が入っていない人へ、日程の再案内を送ります。',
+    group: 'フォロー',
+    onlyWhenUnbooked: true,
   },
 ];
 
@@ -66,6 +108,26 @@ export function isConsultMailTemplateId(value: unknown): value is ConsultMailTem
 
 export function consultMailTemplateMeta(id: ConsultMailTemplateId): ConsultMailTemplateMeta {
   return CONSULT_MAIL_TEMPLATES.find(t => t.id === id) ?? CONSULT_MAIL_TEMPLATES[0];
+}
+
+/**
+ * その行でこの文面を送れるか。
+ * リマインドは予約日時が要り、未予約フォローは予約が無い人にだけ使う
+ * （日時が入っていないのに「明日」と書いたメールを送らないため）。
+ */
+export function isConsultMailTemplateAllowed(
+  id: ConsultMailTemplateId,
+  hasAppointment: boolean
+): boolean {
+  const meta = consultMailTemplateMeta(id);
+  if (meta.needsAppointment) return hasAppointment;
+  if (meta.onlyWhenUnbooked) return !hasAppointment;
+  return true;
+}
+
+/** 管理画面で「前回いつ送ったか」を出すための email_logs の template_type */
+export function consultMailLogType(id: ConsultMailTemplateId): string {
+  return `consult_${id}`;
 }
 
 export interface ConsultMailContent {
@@ -168,6 +230,30 @@ function fullDateJa(iso: string | undefined): string {
     new Date(Date.UTC(year, month - 1, day)).getUTCDay()
   ];
   return `${year}年${month}月${day}日（${weekday}）`;
+}
+
+/**
+ * ISO日時から、日本時間での「2026年12月8日（火）15:00」を作る。
+ * 🔴 UTCのまま日付を切ると前日になる事故があるので、必ず Asia/Tokyo に直してから読む。
+ *    読めない値は空文字を返す（推測で日付を書かない）。
+ */
+function dateTimeJa(iso: string | null | undefined): { date: string; time: string; full: string } {
+  if (!iso) return { date: '', time: '', full: '' };
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { date: '', time: '', full: '' };
+  const parts = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    weekday: 'short',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find(p => p.type === t)?.value ?? '';
+  const date = `${get('year')}年${get('month')}月${get('day')}日（${get('weekday')}）`;
+  const time = `${get('hour')}:${get('minute')}`;
+  return { date, time, full: `${date} ${time}` };
 }
 
 /* ------------------------------------------------------------------ */
@@ -364,16 +450,127 @@ ${seminarUrl}
   return { subject, html, text };
 }
 
+/* ------------------------------------------------------------------ */
+/* リマインド・未予約フォロー（2026-12-07 t iku 依頼）                 */
+/* ------------------------------------------------------------------ */
+
+export interface ConsultAppointmentFacts {
+  /** 予約日時（ISO）。カレンダーの実予約が正 */
+  startAt: string | null;
+  /** 予約の長さ（分）。未指定は45分 */
+  minutes?: number;
+}
+
+/**
+ * リマインドの文面。前日／当日で書き出しだけ変える。
+ * 🔴 予約日時が読めないときは**日付を書かない**（推測で「明日」と言わない。
+ *    呼び出し側は日時が無い行でこのテンプレートを選べないようにしている）。
+ */
+function buildReminder(
+  note: string | null,
+  appointment: ConsultAppointmentFacts | undefined,
+  timing: 'day_before' | 'same_day'
+): ConsultMailContent {
+  const at = dateTimeJa(appointment?.startAt);
+  const minutes = appointment?.minutes ?? CONSULT_MINUTES;
+  const whenLine = at.full ? `${at.date} ${at.time}` : '';
+  const subject =
+    timing === 'day_before'
+      ? `【KAMOファンディング】明日${at.time ? ` ${at.time}` : ''}からのご相談のご案内`
+      : `【KAMOファンディング】本日${at.time ? ` ${at.time}` : ''}からのご相談のご案内`;
+
+  const opening =
+    timing === 'day_before'
+      ? `明日、${whenLine}から、オンラインの無料相談（${minutes}分）をお願いしています。`
+      : `本日、${whenLine}から、オンラインの無料相談（${minutes}分）をお願いしています。`;
+  const closing =
+    timing === 'day_before'
+      ? 'ご都合が変わった場合は、このメールにご返信ください。別の日程をご案内します。'
+      : 'ご都合が変わった場合は、このメールにご返信ください。別の日程をご案内します。';
+
+  const html = wrapHtml(`
+    <p>__NAME__ 様</p>
+    <p>${escapeHtml(opening)}</p>
+    <div style="margin:18px 0;padding:16px;background:#F4F8FF;border:1px solid #CCE0FF;border-radius:10px;">
+      <p style="margin:0;font-size:16px;font-weight:700;color:#1A2332;">${escapeHtml(whenLine || '（日時はご予約時のご案内をご確認ください）')}</p>
+      <p style="margin:6px 0 0;font-size:13px;color:#555;">オンライン（Zoom）・${minutes}分・無料</p>
+    </div>
+    <p>当日は、ご予約時に届くGoogleカレンダーのご案内にあるZoomリンクからご参加ください。<br />
+    開始5分前までに、静かな場所でお待ちいただけますと助かります。</p>
+    <p>事前に共有いただけると助かること</p>
+    <ul style="padding-left:20px;">
+      <li>今の状況（これから挑戦したい／すでに実施中）</li>
+      <li>集めたい金額の目安</li>
+      <li>相談したいこと</li>
+    </ul>
+    <p>${escapeHtml(closing)}</p>
+  `, note);
+
+  const text = `__NAME__ 様
+
+${opening}
+
+■ 日時
+${whenLine || '（日時はご予約時のご案内をご確認ください）'}
+オンライン（Zoom）・${minutes}分・無料
+
+当日は、ご予約時に届くGoogleカレンダーのご案内にあるZoomリンクからご参加ください。
+開始5分前までに、静かな場所でお待ちいただけますと助かります。
+
+事前に共有いただけると助かること
+・今の状況（これから挑戦したい／すでに実施中）
+・集めたい金額の目安
+・相談したいこと
+
+${closing}
+`;
+  return { subject, html, text };
+}
+
+/** 申込だけで予約が入っていない人へのフォロー（日程の再案内） */
+function buildUnbookedFollowUp(note: string | null): ConsultMailContent {
+  const subject = '【KAMOファンディング】無料相談の日程がまだ決まっていません';
+  const html = wrapHtml(`
+    <p>__NAME__ 様</p>
+    <p>KAMOファンディング事務局です。<br />
+    先日は無料相談にお申し込みいただき、ありがとうございます。</p>
+    <p>まだご都合のよい日時が決まっていないようです。<br />
+    下記の予約カレンダーから、お好きな日時をお選びください（オンライン${CONSULT_MINUTES}分・無料）。</p>
+    ${buttonHtml(CALENDAR_URL, '予約カレンダーを開く →')}
+    <p>「まずは話だけ聞いてみたい」という段階でも大丈夫です。<br />
+    ご希望の日時が合わないときは、このメールにご返信ください。こちらから候補をご案内します。</p>
+  `, note);
+  const text = `__NAME__ 様
+
+KAMOファンディング事務局です。
+先日は無料相談にお申し込みいただき、ありがとうございます。
+
+まだご都合のよい日時が決まっていないようです。
+下記の予約カレンダーから、お好きな日時をお選びください（オンライン${CONSULT_MINUTES}分・無料）。
+
+${CALENDAR_URL}
+
+「まずは話だけ聞いてみたい」という段階でも大丈夫です。
+ご希望の日時が合わないときは、このメールにご返信ください。こちらから候補をご案内します。
+`;
+  return { subject, html, text };
+}
+
 /**
  * テンプレートを組み立てる。
  *
- * @param templateId 4つのどれか
+ * @param templateId 7つのどれか
  * @param params.name 相談者の氏名（DBの値）
  * @param params.extraNote 追記（運営の自由文・任意）
+ * @param params.appointment 予約日時（リマインドで使う。サーバーがDBから渡す）
  */
 export function buildConsultMail(
   templateId: ConsultMailTemplateId,
-  params: { name: string; extraNote?: string | null }
+  params: {
+    name: string;
+    extraNote?: string | null;
+    appointment?: ConsultAppointmentFacts;
+  }
 ): ConsultMailContent {
   const note = normalizeNote(params.extraNote);
   const base =
@@ -383,7 +580,13 @@ export function buildConsultMail(
         ? buildThanks(note)
         : templateId === 'materials'
           ? buildMaterials(note)
-          : buildSchedule(note);
+          : templateId === 'reminder_day_before'
+            ? buildReminder(note, params.appointment, 'day_before')
+            : templateId === 'reminder_same_day'
+              ? buildReminder(note, params.appointment, 'same_day')
+              : templateId === 'followup_unbooked'
+                ? buildUnbookedFollowUp(note)
+                : buildSchedule(note);
 
   const name = safeName(params.name);
 

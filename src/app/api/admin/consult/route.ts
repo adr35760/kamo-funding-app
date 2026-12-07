@@ -77,6 +77,9 @@ export async function GET() {
           appointmentsAvailable: false,
           contractAvailable: false,
           tagsAvailable: false,
+          mailLogAvailable: false,
+          mailSends: {},
+          historyAvailable: false,
           error:
             '保存先テーブル（consult_bookings）が未作成です。supabase/migration-consult-bookings-booked-2026-12-01.sql を Supabase の SQL Editor で実行してください。',
         });
@@ -151,6 +154,54 @@ export async function GET() {
       }
     }
 
+    // 送信ログ（email_logs）から「種別ごとの前回送信日時」を集める（2026-12-07 追加）。
+    // 🔴 二重送信を防ぐために画面へ返すだけ。ここでは送信しない。
+    //    列が無いDB（SQL未実行）では mailLogAvailable=false で続行する。
+    const mailSends: Record<string, Record<string, string>> = {};
+    let mailLogAvailable = true;
+    const bookingIds = (data ?? []).map((row: Record<string, unknown>) => String(row.id));
+    if (bookingIds.length > 0) {
+      try {
+        // URL長を抑えるため300件ずつ読む（一覧は最大1000件）
+        for (let i = 0; i < bookingIds.length; i += 300) {
+          const chunk = bookingIds.slice(i, i + 300);
+          const { data: logRows, error: logError } = await supabase
+            .from('email_logs')
+            .select('consult_booking_id, template_type, sent_at, status')
+            .in('consult_booking_id', chunk)
+            .order('sent_at', { ascending: false })
+            .limit(3000);
+          if (logError) {
+            mailLogAvailable = false;
+            console.warn('[admin/consult] email_logs を読めません（前回送信日時は出ません）:', logError.message);
+            break;
+          }
+          for (const row of logRows ?? []) {
+            const bookingId = String(row.consult_booking_id ?? '');
+            const type = String(row.template_type ?? '');
+            const sentAt = row.sent_at ? String(row.sent_at) : '';
+            if (!bookingId || !type || !sentAt) continue;
+            if (String(row.status ?? '') === 'failed') continue;
+            const perBooking = mailSends[bookingId] ?? (mailSends[bookingId] = {});
+            const key = type.startsWith('consult_') ? type.slice('consult_'.length) : type;
+            // 新しい順に来るので、最初に入った値が最新
+            if (!perBooking[key]) perBooking[key] = sentAt;
+          }
+        }
+      } catch (e) {
+        mailLogAvailable = false;
+        console.warn('[admin/consult] email_logs の集計に失敗:', e);
+      }
+    }
+
+    // 変更履歴の保存先（consult_booking_events）があるか（SQL未実行なら false）
+    let historyAvailable = true;
+    const historyProbe = await supabase.from('consult_booking_events').select('id').limit(1);
+    if (historyProbe.error) {
+      historyAvailable = false;
+      console.warn('[admin/consult] consult_booking_events を読めません（履歴は無効）:', historyProbe.error.message);
+    }
+
     const bookings = (data ?? []).map((row: Record<string, unknown>) => {
       const appt = appointments.get(String(row.id)) ?? null;
       return {
@@ -170,6 +221,9 @@ export async function GET() {
       appointmentsError,
       contractAvailable,
       tagsAvailable,
+      mailLogAvailable,
+      mailSends,
+      historyAvailable,
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

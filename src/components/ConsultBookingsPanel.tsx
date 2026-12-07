@@ -5,8 +5,20 @@ import { sourceLabel } from '@/lib/consult-dashboard';
 import {
   CONSULT_MAIL_TEMPLATES,
   buildConsultMail,
+  consultMailTemplateMeta,
+  isConsultMailTemplateAllowed,
   type ConsultMailTemplateId,
+  type ConsultMailTemplateGroup,
 } from '@/lib/consult-mail';
+import {
+  currentStage,
+  historyKindMeta,
+  nextAction,
+  sortHistory,
+  stageDates,
+  type ConsultHistoryItem,
+} from '@/lib/consult-history';
+import styles from './ConsultBookingsPanel.module.css';
 
 /**
  * 管理画面「相談（/consult）」タブ。
@@ -29,83 +41,77 @@ import {
  *
  * 2026-12-06 追加（t iku「成約の記録欄も作って」）:
  *   「成約」列（成約・種別・金額／失注／—）と、行ごとに開く成約の入力欄を足した。
- *   保存は既存の PATCH /api/admin/consult-bookings/[id] に成約の5項目を送るだけ。
- *   入力欄は行を開いたときだけ出す（表が縦に伸びすぎないように）。
- *   🔴 SQL（migration-consult-contracts-2026-12-06.sql）未実行のDBでは
- *      API が contractAvailable=false を返すので、上部に案内を出して**入力欄を無効化**する。
- *      「書いたのに保存されない」を起こさないため。
  *   🔴 成約の定義（月の計上）は src/lib/consult-dashboard.ts の先頭コメントが正。
  *
- * 2026-12-07 追加（t iku「説明会参加／セミナー参加／交流会参加ボタンを増やして、
- * このページから必要なメールが送れるように」）:
- *   1) 行ごとに**参加区分のトグル**（説明会／セミナー／交流会・複数可・もう一度押すと解除）
- *   2) 一覧に「参加」「最終連絡」の列（参加は短縮表記で横スクロールを増やさない）
- *   3) 行ごとの「メールを送る」→ テンプレート選択 → **宛先・件名・本文のプレビュー** →
- *      「この内容で送信」で確定（プレビュー前に送らない）
- *   🔴 送信の宛先・本文はサーバーがDBから組み立てる（画面からは templateId と追記だけ送る）。
- *   🔴 SQL（migration-consult-tags-mail-2026-12-07.sql）未実行のDBでは
- *      tagsAvailable=false が返るので、参加ボタンとメール送信を無効化して案内を1行出す。
+ * 2026-12-07 追加（t iku「説明会参加／セミナー参加／交流会参加ボタン…メールが送れるように」）:
+ *   1) 行ごとに**参加区分のトグル**（説明会／セミナー／交流会・複数可）
+ *   2) 一覧に「参加」「最終連絡」の列
+ *   3) 行ごとのメール送信 → **宛先・件名・本文のプレビュー** → 送信
+ *
+ * 2026-12-07 追加（t iku「相談タブを3点改善」＝この改修）:
+ *   ① 申込→予約→実施／キャンセル→成約の流れを追えるようにした
+ *      - 一覧に 申込／予約／実施／成約 の**日付の列**（各段の日付が一目で分かる）
+ *      - 「今の状態」と「次にやること」の列（1行見ただけで次に何をするか分かる）
+ *      - 行ごとの**履歴パネル**（いつ何が変わったかの時系列。consult_booking_events）
+ *      - 管理画面での変更（予約状態・参加・メモ・成約・メール送信）は自動で履歴に残る
+ *   ② 長文（アイディア・企画／その他）は**3行で省略**し「もっと見る」で全文を開く。
+ *      行の高さ・列幅を揃え、PC は表／スマホはカード（CSSモジュールのメディアクエリ）。
+ *   ③ 一覧から**メールを送れる**ようにした（既存の4種＋リマインド前日・当日＋未予約フォロー）。
+ *      種別ごとの**前回送信日時**を出して二重送信を防ぐ。送信はプレビューを見てから。
+ *      🔴 文面はサーバーと同じ関数（consult-mail.ts）で作り、プレビューと送信内容を一致させる。
+ *
+ * 🔴 SQL（migration-consult-history-mail-2026-12-07.sql）未実行のDBでは
+ *    historyAvailable=false / mailLogAvailable=false が返る。画面は使える範囲で動かし、
+ *    実行するSQLを案内する（「書いたのに残らない」を起こさない）。
  */
 
 interface ConsultBooking {
   id: string;
   created_at: string;
   name: string;
-  /** 2026-12-04〜任意（未入力は null） */
   gender: string | null;
   status: string;
-  /** 2026-12-04〜任意（未入力は null） */
   age: number | null;
   email: string;
-  /** 挑戦したいことのカテゴリー（2026-12-04〜必須） */
   category: string | null;
   idea: string | null;
   amount: string | null;
-  /** その他の相談事項（2026-12-04〜任意） */
   other: string | null;
-  /** 入口（consult＝/consult診断、top-lp＝トップページ、lp＝/lp …）2026-12-07〜一覧に表示 */
   source: string | null;
-  /** 完了画面で「予約しました」を押した記録（クリックの記録） */
   booked_at: string | null;
-  /** 手動で更新する予約の状態（予約済／実施／キャンセル／変更） */
   appointment_status?: string | null;
-  /** 実施した日時 */
   implemented_at?: string | null;
-  /** カレンダー上の実際の予約日時（**正**） */
   appointment_start_at?: string | null;
   appointment_end_at?: string | null;
-  /** confirmed / cancelled / tentative */
   appointment_state?: string | null;
-  /** email_exact / email_normalized / time_window / none */
   match_method?: string | null;
-  /** 成約の結果（成約／失注／保留／null）。SQL未実行のDBでは undefined */
   contract_status?: string | null;
-  /** 成約の種別（スポット／フル／ENT） */
   contract_type?: string | null;
-  /** 成約金額（円・税込） */
   contract_amount?: number | null;
-  /** 成約日（YYYY-MM-DD） */
   contracted_at?: string | null;
-  /** 任意メモ（失注理由など） */
   contract_note?: string | null;
-  /** 参加した会（説明会／セミナー／交流会・複数可）。SQL未実行のDBでは undefined */
   event_tags?: string[] | null;
-  /** 最後にこの画面からメールを送った日時 */
   last_contacted_at?: string | null;
-  /** 連絡メモ（自由記入・2000文字まで） */
   contact_note?: string | null;
 }
 
-type FilterKey = 'all' | 'confirmed' | 'clicked' | 'unbooked' | 'candidate';
+/** 種別ごとの前回送信日時（bookingId → templateId → ISO） */
+type MailSendMap = Record<string, Record<string, string>>;
+
+interface HistoryState {
+  loading: boolean;
+  available: boolean;
+  items: ConsultHistoryItem[];
+  error?: string;
+}
+
+type FilterKey = 'all' | 'confirmed' | 'clicked' | 'unbooked' | 'candidate' | 'due';
 
 const APPOINTMENT_STATUSES = ['予約済', '実施', 'キャンセル', '変更'] as const;
 
-/** 成約の結果と種別（APIの検証と同じ値。変えるときは両方そろえる） */
 const CONTRACT_STATUSES = ['成約', '失注', '保留'] as const;
 const CONTRACT_TYPES = ['スポット', 'フル', 'ENT'] as const;
-/** 参加区分（APIの許可値と同じ。変えるときは両方そろえる） */
 const EVENT_TAGS = ['説明会', 'セミナー', '交流会'] as const;
-/** 一覧では短く出す（狭い画面で横スクロールを増やさないため） */
 const EVENT_TAG_SHORT: Record<string, string> = {
   説明会: '説明',
   セミナー: 'セミ',
@@ -113,13 +119,14 @@ const EVENT_TAG_SHORT: Record<string, string> = {
 };
 const MAX_CONTACT_NOTE = 2000;
 
-/** 参加区分を配列で返す（未実行・null は空） */
+const MAIL_GROUPS: ConsultMailTemplateGroup[] = ['案内', 'リマインド', 'フォロー'];
+
 function tagsOf(b: ConsultBooking): string[] {
   return Array.isArray(b.event_tags) ? b.event_tags : [];
 }
+
 const MAX_CONTRACT_AMOUNT = 100_000_000;
 
-/** 金額を「120万円」の形にする（円表示が必要なのは入力欄の下だけ） */
 function formatYenShort(yen: number | null | undefined): string {
   if (yen === null || yen === undefined || !Number.isFinite(yen)) return '';
   if (yen >= 100_000_000) {
@@ -133,19 +140,19 @@ function formatYenShort(yen: number | null | undefined): string {
   return `${yen.toLocaleString('ja-JP')}円`;
 }
 
-/** 一覧の「成約」列に出す文字と色（未入力は —） */
 function contractCell(b: ConsultBooking): { text: string; color: string; sub: string } {
   const status = (b.contract_status ?? '').trim();
   if (status === '成約') {
     const parts = ['成約'];
     if (b.contract_type) parts.push(b.contract_type);
-    const amount = b.contract_amount === null || b.contract_amount === undefined
-      ? ''
-      : formatYenShort(Number(b.contract_amount));
+    const amount =
+      b.contract_amount === null || b.contract_amount === undefined
+        ? ''
+        : formatYenShort(Number(b.contract_amount));
     return {
       text: amount ? `${parts.join('・')} ${amount}` : parts.join('・'),
       color: '#1B5E20',
-      sub: b.contracted_at ? `${b.contracted_at} 成約` : '成約日 未入力',
+      sub: b.contracted_at ? `${b.contracted_at}` : '成約日 未入力',
     };
   }
   if (status === '失注') return { text: '失注', color: '#B71C1C', sub: '' };
@@ -154,18 +161,19 @@ function contractCell(b: ConsultBooking): { text: string; color: string; sub: st
 }
 
 const thStyle: React.CSSProperties = {
-  padding: '10px 12px',
-  fontSize: 12,
-  color: '#666',
+  padding: '10px 10px',
+  fontSize: 11,
+  color: '#6b6455',
   textAlign: 'left',
   whiteSpace: 'nowrap',
-  borderBottom: '1px solid #e5e5e5',
+  borderBottom: '1px solid #e8e2d2',
+  fontWeight: 700,
 };
 const tdStyle: React.CSSProperties = {
-  padding: '10px 12px',
+  padding: '10px 10px',
   fontSize: 13,
   verticalAlign: 'top',
-  borderBottom: '1px solid #f0f0f0',
+  borderBottom: '1px solid #f1eee6',
 };
 
 function formatJst(iso: string | null | undefined): string {
@@ -182,7 +190,33 @@ function formatJst(iso: string | null | undefined): string {
   });
 }
 
-/** 突合の表示（一致／候補／なし） */
+/** 一覧の列用に日付だけ（M/D）を出す。年は今年でなければ付ける */
+function formatDateShort(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const parts = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('month')}/${get('day')}(${get('weekday')})`;
+}
+
+/** 時刻だけ（HH:mm）を出す（列に日付を2回書かないため） */
+function formatTimeJst(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 function matchLabel(method: string | null | undefined): { text: string; color: string } {
   if (method === 'email_exact' || method === 'email_normalized') {
     return { text: '一致', color: '#2E7D32' };
@@ -191,7 +225,6 @@ function matchLabel(method: string | null | undefined): { text: string; color: s
   return { text: 'なし', color: '#999' };
 }
 
-/** カレンダー上の予定の状態 */
 function stateLabel(state: string | null | undefined): { text: string; color: string } {
   if (state === 'cancelled') return { text: 'キャンセル', color: '#B71C1C' };
   if (state === 'tentative') return { text: '仮', color: '#B26A00' };
@@ -199,15 +232,255 @@ function stateLabel(state: string | null | undefined): { text: string; color: st
   return { text: '—', color: '#999' };
 }
 
-/** 実予約があるか（キャンセルは除く） */
-function hasLiveAppointment(b: ConsultBooking): boolean {
+function hasAppointment(b: ConsultBooking): boolean {
   return Boolean(b.appointment_start_at) && b.appointment_state !== 'cancelled';
 }
 
 /**
- * 1行ぶんの成約の入力欄（行を開いたときだけ描く）。
- * 保存は既存の PATCH に成約の5項目を送る。予約状態には触らない。
+ * 長文を3行で切って「もっと見る」で開く（2026-12-07 追加・依頼の②）。
+ * 🔴 省略は CSS の line-clamp で行う（文字数で切ると改行や全角で崩れる）。
+ *    全文に開いたときは高さの上限を外す。
  */
+function LongText({ value }: { value: string | null }) {
+  const [open, setOpen] = useState(false);
+  const text = (value ?? '').trim();
+  if (!text) return <span style={{ color: '#999' }}>—</span>;
+  const long = text.length > 60 || text.split('\n').length > 3;
+  return (
+    <>
+      <div className={open ? styles.fullText : styles.clamp3} title={open ? undefined : text}>
+        {text}
+      </div>
+      {long && (
+        <button type="button" className={styles.moreBtn} onClick={() => setOpen((v) => !v)}>
+          {open ? '閉じる' : 'もっと見る'}
+        </button>
+      )}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 履歴パネル                                                          */
+/* ------------------------------------------------------------------ */
+
+/** 履歴テーブルが空のときに、今のデータから分かる流れを出す（記録開始前の行のため） */
+function deriveHistory(b: ConsultBooking): ConsultHistoryItem[] {
+  const s = stageDates(b);
+  const items: ConsultHistoryItem[] = [];
+  const push = (kind: string, title: string, at: string | null, detail?: string | null) => {
+    if (!at) return;
+    items.push({
+      id: `derived-${kind}`,
+      booking_id: b.id,
+      kind,
+      title,
+      detail: detail ?? null,
+      from_value: null,
+      to_value: null,
+      actor: 'データから表示',
+      occurred_at: at,
+    });
+  };
+  push('application', '申込を受け付けた', s.appliedAt, b.source ? sourceLabel(b.source) : null);
+  push(
+    'appointment',
+    s.bookedSource === 'click' ? '「予約しました」を押した（サイト）' : 'カレンダーに予約が入った',
+    s.bookedAt,
+    s.bookedSource === 'click' ? '予約クリック（実予約は未確認）' : matchLabel(b.match_method).text
+  );
+  push('implemented', '相談を実施した', s.implementedAt);
+  push(
+    'contract',
+    b.contract_status === '成約' ? '成約した' : b.contract_status === '失注' ? '失注した' : '保留にした',
+    b.contract_status ? `${b.contracted_at ?? ''}T12:00:00+09:00` : null,
+    [b.contract_type, formatYenShort(Number(b.contract_amount ?? 0))].filter(Boolean).join(' / ') || null
+  );
+  return sortHistory(items);
+}
+
+function HistoryPanel({
+  booking,
+  state,
+  onReload,
+  onClose,
+}: {
+  booking: ConsultBooking;
+  state: HistoryState | undefined;
+  onReload: () => void;
+  onClose: () => void;
+}) {
+  const stage = currentStage(booking);
+  const items = state?.items?.length ? sortHistory(state.items) : deriveHistory(booking);
+  const derived = !state?.items?.length;
+  const fmtRow = (label: string, at: string | null) => (
+    <div style={{ fontSize: 12, color: at ? '#1c1f26' : '#999' }}>
+      <span style={{ display: 'inline-block', minWidth: 42, color: '#8a8474', fontSize: 11 }}>
+        {label}
+      </span>
+      {at ? formatJst(at) : '—'}
+    </div>
+  );
+
+  return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        <strong style={{ fontSize: 14, color: '#1A2332' }}>{booking.name} さんの履歴</strong>
+        <span className={styles.badge} style={{ color: stage.color, background: stage.background }}>
+          {stage.label}
+        </span>
+        <span style={{ fontSize: 11, color: '#888' }}>
+          申込から成約までの流れを、古い順に出しています。
+        </span>
+      </div>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+          gap: 4,
+          marginBottom: 12,
+          padding: '8px 10px',
+          background: '#FBFAF6',
+          border: '1px solid #eee7d8',
+          borderRadius: 8,
+        }}
+      >
+        {fmtRow('申込', stageDates(booking).appliedAt)}
+        {fmtRow('予約', stageDates(booking).bookedAt)}
+        {fmtRow('実施', stageDates(booking).implementedAt)}
+        {fmtRow('成約', stageDates(booking).contractedAt)}
+      </div>
+
+      <details style={{ marginBottom: 12 }}>
+        <summary style={{ fontSize: 12, color: '#1A4E7A', cursor: 'pointer' }}>相談内容（全文）</summary>
+        <div style={{ marginTop: 6, padding: '8px 10px', background: '#fff', border: '1px solid #eee', borderRadius: 6 }}>
+          <div style={{ fontSize: 10, color: '#8a8474' }}>アイディア・企画</div>
+          <div className={styles.fullText}>{booking.idea?.trim() || '—'}</div>
+          <div style={{ fontSize: 10, color: '#8a8474', marginTop: 8 }}>その他</div>
+          <div className={styles.fullText}>{booking.other?.trim() || '—'}</div>
+          {booking.contact_note && (
+            <>
+              <div style={{ fontSize: 10, color: '#8a8474', marginTop: 8 }}>連絡メモ</div>
+              <div className={styles.fullText}>{booking.contact_note}</div>
+            </>
+          )}
+        </div>
+      </details>
+
+      {state?.loading && <div style={{ fontSize: 12, color: '#888' }}>履歴を読み込み中…</div>}
+
+      {!state?.loading && items.length === 0 && (
+        <div style={{ fontSize: 12, color: '#888' }}>まだ履歴がありません。</div>
+      )}
+
+      {items.length > 0 && (
+        <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {items.map((it, i) => {
+            const meta = historyKindMeta(it.kind);
+            return (
+              <li key={it.id} style={{ display: 'flex', gap: 10, paddingBottom: i === items.length - 1 ? 0 : 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 14 }}>
+                  <span
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: 999,
+                      background: meta.dot,
+                      marginTop: 4,
+                      flex: '0 0 auto',
+                    }}
+                  />
+                  {i !== items.length - 1 && (
+                    <span style={{ flex: '1 1 auto', width: 2, background: '#eee7d8', marginTop: 2 }} />
+                  )}
+                </div>
+                <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+                  <div style={{ fontSize: 11, color: '#8a8474' }}>{formatJst(it.occurred_at)}</div>
+                  <div style={{ fontSize: 13, color: '#1c1f26', fontWeight: 600 }}>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        fontSize: 10,
+                        color: meta.color,
+                        border: '1px solid currentColor',
+                        borderRadius: 4,
+                        padding: '0 4px',
+                        marginRight: 6,
+                        verticalAlign: 'middle',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {meta.label}
+                    </span>
+                    {it.title}
+                  </div>
+                  {(it.from_value || it.to_value) && (
+                    <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>
+                      {it.from_value ?? '—'} → <strong>{it.to_value ?? '—'}</strong>
+                    </div>
+                  )}
+                  {it.detail && (
+                    <div style={{ fontSize: 12, color: '#666', marginTop: 2, whiteSpace: 'pre-wrap' }}>
+                      {it.detail}
+                    </div>
+                  )}
+                  {it.actor && <div style={{ fontSize: 10, color: '#aaa', marginTop: 2 }}>{it.actor}</div>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {derived && (
+        <p style={{ fontSize: 11, color: '#888', marginTop: 10, lineHeight: 1.7 }}>
+          {state && state.available === false
+            ? '変更履歴の保存先がまだDBにありません（上の案内のSQLを1回実行すると、以降の変更が残ります）。いまは今のデータから分かる範囲を出しています。'
+            : '変更の記録はまだありません。いまは今のデータから分かる範囲を出しています。'}
+        </p>
+      )}
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+        <button
+          type="button"
+          onClick={onReload}
+          style={{
+            padding: '6px 12px',
+            borderRadius: 6,
+            border: '1px solid #ddd',
+            background: '#fff',
+            color: '#666',
+            fontSize: 12,
+            cursor: 'pointer',
+          }}
+        >
+          再読み込み
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          style={{
+            padding: '6px 12px',
+            borderRadius: 6,
+            border: '1px solid #ddd',
+            background: '#fff',
+            color: '#666',
+            fontSize: 12,
+            cursor: 'pointer',
+          }}
+        >
+          閉じる
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 成約の入力欄                                                        */
+/* ------------------------------------------------------------------ */
+
 function ContractForm({
   booking,
   disabled,
@@ -252,7 +525,6 @@ function ContractForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contract_status: status || null,
-          // 種別・金額は「成約」のときだけ送る（失注・保留・未入力では消す）
           contract_type: isWon && type ? type : null,
           contract_amount: isWon && amountText !== '' ? Number(amountText) : null,
           contracted_at: date || null,
@@ -309,12 +581,17 @@ function ContractForm({
           <select
             value={status}
             disabled={disabled || saving}
-            onChange={e => { setStatus(e.target.value); setSaved(''); }}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setSaved('');
+            }}
             style={fieldStyle}
           >
             <option value="">未入力</option>
-            {CONTRACT_STATUSES.map(v => (
-              <option key={v} value={v}>{v}</option>
+            {CONTRACT_STATUSES.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
             ))}
           </select>
         </div>
@@ -323,12 +600,17 @@ function ContractForm({
           <select
             value={type}
             disabled={disabled || saving || !isWon}
-            onChange={e => { setType(e.target.value); setSaved(''); }}
+            onChange={(e) => {
+              setType(e.target.value);
+              setSaved('');
+            }}
             style={fieldStyle}
           >
             <option value="">未選択</option>
-            {CONTRACT_TYPES.map(v => (
-              <option key={v} value={v}>{v}</option>
+            {CONTRACT_TYPES.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
             ))}
           </select>
         </div>
@@ -340,11 +622,16 @@ function ContractForm({
             value={amount}
             disabled={disabled || saving || !isWon}
             placeholder="1200000"
-            onChange={e => { setAmount(e.target.value); setSaved(''); }}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              setSaved('');
+            }}
             style={fieldStyle}
           />
           <span style={{ fontSize: 10, color: '#888' }}>
-            {isWon && amount.replace(/[,\s]/g, '') !== '' && !Number.isNaN(Number(amount.replace(/[,\s]/g, '')))
+            {isWon &&
+            amount.replace(/[,\s]/g, '') !== '' &&
+            !Number.isNaN(Number(amount.replace(/[,\s]/g, '')))
               ? formatYenShort(Number(amount.replace(/[,\s]/g, '')))
               : '例: 1200000 → 120万円'}
           </span>
@@ -355,7 +642,10 @@ function ContractForm({
             type="date"
             value={date}
             disabled={disabled || saving}
-            onChange={e => { setDate(e.target.value); setSaved(''); }}
+            onChange={(e) => {
+              setDate(e.target.value);
+              setSaved('');
+            }}
             style={fieldStyle}
           />
         </div>
@@ -367,7 +657,10 @@ function ContractForm({
             maxLength={2000}
             disabled={disabled || saving}
             placeholder="例: 時期を改めて検討"
-            onChange={e => { setNote(e.target.value); setSaved(''); }}
+            onChange={(e) => {
+              setNote(e.target.value);
+              setSaved('');
+            }}
             style={fieldStyle}
           />
         </div>
@@ -416,38 +709,58 @@ function ContractForm({
   );
 }
 
-/**
- * 1行ぶんの「メールを送る」パネル。
- *
- * テンプレートを選ぶ → **宛先・件名・本文のプレビュー** → 「この内容で送信」で確定する。
- * 🔴 文面を作る関数はサーバーと同じ（src/lib/consult-mail.ts）なので、
- *    画面で見た文面がそのまま送られる。画面から送るのは templateId と追記だけ。
- * 🔴 プレビューを見るだけでは送信しない（送信はボタンを押したときだけ）。
- */
+/* ------------------------------------------------------------------ */
+/* メール送信                                                          */
+/* ------------------------------------------------------------------ */
+
 function MailForm({
   booking,
   disabled,
+  lastSends,
+  tagsAvailable,
+  savingTag,
+  onToggleTag,
   onPatch,
+  onSent,
   onClose,
 }: {
   booking: ConsultBooking;
   disabled: boolean;
+  lastSends: Record<string, string> | undefined;
+  tagsAvailable: boolean;
+  savingTag: string | null;
+  onToggleTag: (tag: string) => void;
   onPatch: (patch: Partial<ConsultBooking>) => void;
+  onSent: (templateId: ConsultMailTemplateId, sentAt: string) => void;
   onClose: () => void;
 }) {
-  const [templateId, setTemplateId] = useState<ConsultMailTemplateId>('schedule');
+  const appt = hasAppointment(booking) ? booking.appointment_start_at ?? null : null;
+  const suggested = nextAction(booking).template;
+  const [templateId, setTemplateId] = useState<ConsultMailTemplateId>(
+    suggested && isConsultMailTemplateAllowed(suggested, Boolean(appt)) ? suggested : 'schedule'
+  );
   const [extraNote, setExtraNote] = useState('');
   const [note, setNote] = useState(booking.contact_note ?? '');
   const [savingNote, setSavingNote] = useState(false);
   const [noteMessage, setNoteMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<{ sentTo: string; lastContactedAt: string | null } | null>(null);
+  const [result, setResult] = useState<{
+    sentTo: string;
+    lastContactedAt: string | null;
+    templateId: ConsultMailTemplateId;
+    sentAt: string;
+  } | null>(null);
 
+  const meta = consultMailTemplateMeta(templateId);
   const content = useMemo(
-    () => buildConsultMail(templateId, { name: booking.name, extraNote }),
-    [templateId, booking.name, extraNote]
+    () => buildConsultMail(templateId, { name: booking.name, extraNote, appointment: { startAt: appt } }),
+    [templateId, booking.name, extraNote, appt]
   );
+
+  const prevSentAt = lastSends?.[templateId] ?? null;
+  const recent =
+    prevSentAt !== null && Date.now() - new Date(prevSentAt).getTime() < 24 * 60 * 60 * 1000;
 
   const send = async () => {
     setError('');
@@ -471,8 +784,10 @@ function MailForm({
       }
       const sentTo = json.sentTo || booking.email;
       const lastContactedAt = json.lastContactedAt ?? null;
-      setResult({ sentTo, lastContactedAt });
+      const sentAt = lastContactedAt ?? new Date().toISOString();
+      setResult({ sentTo, lastContactedAt, templateId, sentAt });
       onPatch({ last_contacted_at: lastContactedAt ?? booking.last_contacted_at ?? null });
+      onSent(templateId, sentAt);
     } catch {
       setError('メールを送信できませんでした（通信エラー）');
     } finally {
@@ -528,38 +843,91 @@ function MailForm({
         </span>
       </div>
 
-      {/* 1) テンプレートを選ぶ */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-        {CONSULT_MAIL_TEMPLATES.map(t => {
-          const active = templateId === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => { setTemplateId(t.id); setResult(null); setError(''); }}
-              disabled={disabled || sending}
-              title={t.description}
-              style={{
-                flex: '0 1 auto',
-                textAlign: 'left',
-                padding: '7px 12px',
-                borderRadius: 6,
-                border: '1px solid ' + (active ? '#1A2332' : '#ddd'),
-                background: active ? '#1A2332' : '#fff',
-                color: active ? '#fff' : '#333',
-                fontSize: 12,
-                fontWeight: active ? 700 : 400,
-                cursor: disabled || sending ? 'not-allowed' : 'pointer',
-              }}
-            >
-              {t.label}
-            </button>
-          );
-        })}
+      {/* 0) 参加記録（どの会に参加したか。送る文面を選ぶときの手がかり） */}
+      <div
+        style={{
+          display: 'flex',
+          gap: 8,
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          marginBottom: 10,
+          padding: '6px 10px',
+          background: '#fff',
+          border: '1px solid #eee7d8',
+          borderRadius: 6,
+        }}
+      >
+        <span style={{ fontSize: 11, color: '#6b6455' }}>参加記録:</span>
+        <EventTagButtons
+          booking={booking}
+          available={tagsAvailable}
+          savingKey={savingTag}
+          onToggle={onToggleTag}
+        />
+        <span style={{ fontSize: 10, color: '#8a8474' }}>
+          {tagsAvailable ? '押すと記録・もう一度押すと解除（履歴にも残ります）' : 'SQLを実行すると使えます'}
+        </span>
       </div>
-      <p style={{ fontSize: 11, color: '#666', margin: '0 0 10px' }}>
-        {CONSULT_MAIL_TEMPLATES.find(t => t.id === templateId)?.description}
-      </p>
+
+      {/* 1) テンプレートを選ぶ（案内／リマインド／フォロー） */}
+      {MAIL_GROUPS.map((group) => {
+        const items = CONSULT_MAIL_TEMPLATES.filter((t) => t.group === group);
+        if (items.length === 0) return null;
+        return (
+          <div key={group} style={{ marginBottom: 8 }}>
+            <div style={{ fontSize: 10, color: '#8a8474', fontWeight: 700, marginBottom: 4 }}>{group}</div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {items.map((t) => {
+                const active = templateId === t.id;
+                const allowed = isConsultMailTemplateAllowed(t.id, Boolean(appt));
+                const prev = lastSends?.[t.id];
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      if (!allowed) return;
+                      setTemplateId(t.id);
+                      setResult(null);
+                      setError('');
+                    }}
+                    disabled={disabled || sending || !allowed}
+                    title={allowed ? t.description : t.needsAppointment ? 'カレンダーの予約が入っていないため使えません' : '予約が入っているため使えません'}
+                    style={{
+                      textAlign: 'left',
+                      padding: '6px 10px',
+                      borderRadius: 6,
+                      border: '1px solid ' + (active ? '#1A2332' : '#ddd'),
+                      background: active ? '#1A2332' : '#fff',
+                      color: active ? '#fff' : !allowed ? '#bbb' : '#333',
+                      fontSize: 11,
+                      fontWeight: active ? 700 : 400,
+                      cursor: disabled || sending || !allowed ? 'not-allowed' : 'pointer',
+                      opacity: allowed ? 1 : 0.6,
+                    }}
+                  >
+                    {t.label}
+                    {prev && (
+                      <span
+                        style={{
+                          display: 'block',
+                          fontSize: 9,
+                          fontWeight: 400,
+                          color: active ? '#cfd8e3' : '#8a8474',
+                          marginTop: 1,
+                        }}
+                      >
+                        前回 {formatJst(prev)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      <p style={{ fontSize: 11, color: '#666', margin: '2px 0 10px' }}>{meta.description}</p>
 
       {/* 2) 追記（任意） */}
       <div style={{ marginBottom: 10 }}>
@@ -570,7 +938,10 @@ function MailForm({
           maxLength={2000}
           rows={2}
           placeholder="例: 12月10日（木）の回はいかがでしょうか。"
-          onChange={e => { setExtraNote(e.target.value); setResult(null); }}
+          onChange={(e) => {
+            setExtraNote(e.target.value);
+            setResult(null);
+          }}
           style={{
             width: '100%',
             padding: '6px 8px',
@@ -615,6 +986,26 @@ function MailForm({
         </pre>
       </div>
 
+      {prevSentAt && (
+        <div
+          style={{
+            marginTop: 8,
+            padding: '8px 10px',
+            background: recent ? '#FDECEA' : '#F3F5F9',
+            border: '1px solid ' + (recent ? '#F5C6C6' : '#DDE3EC'),
+            borderRadius: 6,
+            fontSize: 11,
+            color: recent ? '#B71C1C' : '#4A5568',
+            lineHeight: 1.7,
+          }}
+        >
+          この種別（{meta.label}）は <strong>{formatJst(prevSentAt)}</strong> に送っています。
+          {recent
+            ? ' 24時間以内の再送です。二重送信にならないか、本文をご確認ください。'
+            : ' 二重送信しないよう、必要かどうかをご確認ください。'}
+        </div>
+      )}
+
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
         <button
           type="button"
@@ -624,14 +1015,14 @@ function MailForm({
             padding: '8px 18px',
             borderRadius: 6,
             border: 'none',
-            background: disabled ? '#ccc' : '#E60012',
+            background: disabled ? '#ccc' : recent ? '#B26A00' : '#E60012',
             color: '#fff',
             fontSize: 12,
             fontWeight: 700,
             cursor: disabled || sending ? 'not-allowed' : 'pointer',
           }}
         >
-          {sending ? '送信中…' : 'この内容で送信'}
+          {sending ? '送信中…' : recent ? '確認して送信（再送）' : 'この内容で送信'}
         </button>
         <button
           type="button"
@@ -667,11 +1058,13 @@ function MailForm({
             color: '#1B5E20',
           }}
         >
-          <strong>送信しました（{result.sentTo}）</strong>
+          <strong>
+            送信しました（{result.sentTo}・{consultMailTemplateMeta(result.templateId).label}）
+          </strong>
           <div style={{ fontSize: 11, color: '#2E7D32', marginTop: 2 }}>
             {result.lastContactedAt
-              ? `最終連絡：${formatJst(result.lastContactedAt)}`
-              : '最終連絡日時は、SQL実行後に記録されるようになります（送信は完了しています）'}
+              ? `最終連絡：${formatJst(result.lastContactedAt)}／この人の履歴にも残しました`
+              : '送信は完了しました（最終連絡日時はSQL実行後に記録されます）'}
           </div>
         </div>
       )}
@@ -681,11 +1074,14 @@ function MailForm({
         <label style={labelStyle}>連絡メモ（任意・2000文字まで）</label>
         <textarea
           value={note}
-          disabled={disabled || savingNote}
+          disabled={!tagsAvailable || savingNote}
           maxLength={MAX_CONTACT_NOTE}
           rows={2}
           placeholder="例: 12/9に電話。返信待ち。"
-          onChange={e => { setNote(e.target.value); setNoteMessage(''); }}
+          onChange={(e) => {
+            setNote(e.target.value);
+            setNoteMessage('');
+          }}
           style={{
             width: '100%',
             padding: '6px 8px',
@@ -700,7 +1096,7 @@ function MailForm({
           <button
             type="button"
             onClick={() => void saveNote()}
-            disabled={disabled || savingNote}
+            disabled={!tagsAvailable || savingNote}
             style={{
               padding: '6px 14px',
               borderRadius: 6,
@@ -711,18 +1107,113 @@ function MailForm({
               cursor: disabled || savingNote ? 'not-allowed' : 'pointer',
             }}
           >
-            {savingNote ? '保存中…' : 'メモを保存'}
+            {savingNote ? '保存中…' : tagsAvailable ? 'メモを保存' : 'メモはSQL実行後'}
           </button>
           {noteMessage && <span style={{ fontSize: 11, color: '#1B5E20' }}>{noteMessage}</span>}
         </div>
       </div>
 
-      {disabled && (
+      {!tagsAvailable && (
         <div style={{ fontSize: 11, color: '#795548', marginTop: 8 }}>
-          参加区分・連絡メモの欄がDBにないため、送信と保存はできません（上の案内のSQLを1回実行してください）。
+          参加区分・連絡メモの欄がDBにないため、この2つだけ使えません（メール送信は使えます）。
         </div>
       )}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 一覧                                                                */
+/* ------------------------------------------------------------------ */
+
+/** 予約状態のセレクト（一覧の予約列・スマホのカードで共用） */
+function AppointmentSelect({
+  booking,
+  saving,
+  onChange,
+}: {
+  booking: ConsultBooking;
+  saving: boolean;
+  onChange: (next: string) => void;
+}) {
+  return (
+    <select
+      value={booking.appointment_status ?? ''}
+      disabled={saving}
+      onChange={(e) => onChange(e.target.value)}
+      style={{
+        marginTop: 4,
+        padding: '3px 4px',
+        borderRadius: 4,
+        border: '1px solid #ddd',
+        background: '#fff',
+        fontSize: 11,
+        maxWidth: 96,
+      }}
+      title="予約の状態を手で更新します（カレンダーの日時は変わりません）"
+    >
+      <option value="">状態: 未設定</option>
+      {APPOINTMENT_STATUSES.map((s) => (
+        <option key={s} value={s}>
+          {s}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** 参加区分のボタン（共用） */
+function EventTagButtons({
+  booking,
+  available,
+  savingKey,
+  onToggle,
+}: {
+  booking: ConsultBooking;
+  available: boolean;
+  savingKey: string | null;
+  onToggle: (tag: string) => void;
+}) {
+  return (
+    <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+      {EVENT_TAGS.map((tag) => {
+        const active = tagsOf(booking).includes(tag);
+        const busy = savingKey === `${booking.id}:${tag}`;
+        return (
+          <button
+            key={tag}
+            type="button"
+            onClick={() => onToggle(tag)}
+            disabled={!available || busy}
+            title={active ? `${tag}参加を取り消す` : `${tag}参加を記録`}
+            style={{
+              padding: '2px 4px',
+              borderRadius: 4,
+              border: '1px solid ' + (active ? '#1A2332' : '#ddd'),
+              background: active ? '#1A2332' : '#fff',
+              color: active ? '#fff' : available ? '#666' : '#bbb',
+              fontSize: 10,
+              fontWeight: active ? 700 : 400,
+              cursor: !available || busy ? 'not-allowed' : 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {active ? '✓' : ''}
+            {EVENT_TAG_SHORT[tag] ?? tag}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 一覧の1行に出す「今の状態」バッジ */
+function StageBadge({ booking }: { booking: ConsultBooking }) {
+  const stage = currentStage(booking);
+  return (
+    <span className={styles.badge} style={{ color: stage.color, background: stage.background }}>
+      {stage.label}
+    </span>
   );
 }
 
@@ -735,27 +1226,25 @@ export default function ConsultBookingsPanel() {
   const [appointmentsAvailable, setAppointmentsAvailable] = useState(true);
   const [appointmentsError, setAppointmentsError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>('all');
-  /** 更新中の申込ID（二重送信よけ） */
   const [savingId, setSavingId] = useState<string | null>(null);
-  /** 行ごとの更新エラー */
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
-  /** 「今すぐ取得」の実行中 */
   const [syncing, setSyncing] = useState(false);
-  /** 「今すぐ取得」の結果メッセージ */
   const [syncMessage, setSyncMessage] = useState('');
   const [syncError, setSyncError] = useState('');
-  /** 成約の記録列がDBにあるか（SQL未実行なら false＝入力欄を無効化） */
   const [contractAvailable, setContractAvailable] = useState(true);
-  /** 成約の入力欄を開いている行（1行だけ） */
   const [openContractId, setOpenContractId] = useState<string | null>(null);
-  /** 成約を保存した行の短いメッセージ */
   const [contractMessages, setContractMessages] = useState<Record<string, string>>({});
-  /** 参加区分・連絡メモの列がDBにあるか（SQL未実行なら false＝ボタンとメールを無効化） */
   const [tagsAvailable, setTagsAvailable] = useState(true);
-  /** 参加区分を送信中の「行ID:区分」（二重送信よけ） */
   const [savingTag, setSavingTag] = useState<string | null>(null);
-  /** メールのパネルを開いている行（1行だけ） */
   const [openMailId, setOpenMailId] = useState<string | null>(null);
+  /** 種別ごとの前回送信日時（bookingId → templateId → ISO） */
+  const [mailSends, setMailSends] = useState<MailSendMap>({});
+  const [mailLogAvailable, setMailLogAvailable] = useState(true);
+  /** 履歴を開いている行と、その取得結果 */
+  const [openHistoryId, setOpenHistoryId] = useState<string | null>(null);
+  const [historyByBooking, setHistoryByBooking] = useState<Record<string, HistoryState>>({});
+  /** 履歴テーブルがDBにあるか（一覧APIの確認で分かる） */
+  const [historyAvailable, setHistoryAvailable] = useState<boolean | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -771,6 +1260,9 @@ export default function ConsultBookingsPanel() {
         appointmentsError?: string | null;
         contractAvailable?: boolean;
         tagsAvailable?: boolean;
+        mailLogAvailable?: boolean;
+        mailSends?: MailSendMap;
+        historyAvailable?: boolean;
         error?: string;
       };
       if (!res.ok || !json.ok) {
@@ -784,6 +1276,9 @@ export default function ConsultBookingsPanel() {
         setAppointmentsError(json.appointmentsError ?? null);
         setContractAvailable(json.contractAvailable !== false);
         setTagsAvailable(json.tagsAvailable !== false);
+        setMailLogAvailable(json.mailLogAvailable !== false);
+        setMailSends(json.mailSends ?? {});
+        setHistoryAvailable(json.historyAvailable !== false);
       }
     } catch {
       setBookings(null);
@@ -798,10 +1293,52 @@ export default function ConsultBookingsPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** 予約状態の更新（appointment_status と implemented_at だけ） */
+  const loadHistory = useCallback(async (id: string) => {
+    setHistoryByBooking((prev) => ({
+      ...prev,
+      [id]: { loading: true, available: prev[id]?.available ?? true, items: prev[id]?.items ?? [] },
+    }));
+    try {
+      const res = await fetch(`/api/admin/consult-bookings/${id}`);
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        available?: boolean;
+        items?: ConsultHistoryItem[];
+        error?: string | null;
+      };
+      if (!res.ok || !json.ok) {
+        setHistoryByBooking((prev) => ({
+          ...prev,
+          [id]: {
+            loading: false,
+            available: prev[id]?.available ?? true,
+            items: prev[id]?.items ?? [],
+            error: json.error ?? '履歴を取得できませんでした',
+          },
+        }));
+        return;
+      }
+      setHistoryAvailable(json.available !== false);
+      setHistoryByBooking((prev) => ({
+        ...prev,
+        [id]: { loading: false, available: json.available !== false, items: json.items ?? [] },
+      }));
+    } catch {
+      setHistoryByBooking((prev) => ({
+        ...prev,
+        [id]: {
+          loading: false,
+          available: prev[id]?.available ?? true,
+          items: prev[id]?.items ?? [],
+          error: '履歴を取得できませんでした（通信エラー）',
+        },
+      }));
+    }
+  }, []);
+
   const updateStatus = async (id: string, next: string) => {
     setSavingId(id);
-    setRowErrors(prev => {
+    setRowErrors((prev) => {
       const copy = { ...prev };
       delete copy[id];
       return copy;
@@ -818,15 +1355,14 @@ export default function ConsultBookingsPanel() {
         error?: string;
       };
       if (!res.ok || !json.ok) {
-        setRowErrors(prev => ({
+        setRowErrors((prev) => ({
           ...prev,
           [id]: json.error || '予約状態を更新できませんでした',
         }));
         return;
       }
-      // 画面の行だけ差し替える（全件を取り直すとスクロール位置が飛ぶため）
-      setBookings(prev =>
-        (prev ?? []).map(b =>
+      setBookings((prev) =>
+        (prev ?? []).map((b) =>
           b.id === id
             ? {
                 ...b,
@@ -836,24 +1372,21 @@ export default function ConsultBookingsPanel() {
             : b
         )
       );
+      // 履歴を開いていたら取り直す（今の変更をすぐ反映する）
+      if (openHistoryId === id) void loadHistory(id);
     } catch {
-      setRowErrors(prev => ({ ...prev, [id]: '予約状態を更新できませんでした（通信エラー）' }));
+      setRowErrors((prev) => ({ ...prev, [id]: '予約状態を更新できませんでした（通信エラー）' }));
     } finally {
       setSavingId(null);
     }
   };
 
-  /**
-   * 参加区分のトグル（説明会／セミナー／交流会・複数可）。
-   * 押すと即時に PATCH して event_tags を**配列ごと**置き換える（もう一度押すと解除）。
-   * 🔴 楽観更新はしない（保存できた値だけを画面に反映し、失敗はその行に出す）。
-   */
   const toggleTag = async (booking: ConsultBooking, tag: string) => {
     const key = `${booking.id}:${tag}`;
     const current = tagsOf(booking);
-    const next = current.includes(tag) ? current.filter(t => t !== tag) : [...current, tag];
+    const next = current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag];
     setSavingTag(key);
-    setRowErrors(prev => {
+    setRowErrors((prev) => {
       const copy = { ...prev };
       delete copy[booking.id];
       return copy;
@@ -870,37 +1403,34 @@ export default function ConsultBookingsPanel() {
         error?: string;
       };
       if (!res.ok || !json.ok) {
-        setRowErrors(prev => ({ ...prev, [booking.id]: json.error || '参加を記録できませんでした' }));
+        setRowErrors((prev) => ({ ...prev, [booking.id]: json.error || '参加を記録できませんでした' }));
         return;
       }
-      setBookings(prev =>
-        (prev ?? []).map(b =>
+      setBookings((prev) =>
+        (prev ?? []).map((b) =>
           b.id === booking.id ? { ...b, event_tags: json.booking?.event_tags ?? next } : b
         )
       );
+      if (openHistoryId === booking.id) void loadHistory(booking.id);
     } catch {
-      setRowErrors(prev => ({ ...prev, [booking.id]: '参加を記録できませんでした（通信エラー）' }));
+      setRowErrors((prev) => ({ ...prev, [booking.id]: '参加を記録できませんでした（通信エラー）' }));
     } finally {
       setSavingTag(null);
     }
   };
 
-  /** 成約を保存したあと：行の値を差し替え、入力欄を閉じる */
   const onContractSaved = (id: string, patch: Partial<ConsultBooking>) => {
-    setBookings(prev => (prev ?? []).map(b => (b.id === id ? { ...b, ...patch } : b)));
-    setRowErrors(prev => {
+    setBookings((prev) => (prev ?? []).map((b) => (b.id === id ? { ...b, ...patch } : b)));
+    setRowErrors((prev) => {
       const copy = { ...prev };
       delete copy[id];
       return copy;
     });
-    setContractMessages(prev => ({ ...prev, [id]: '成約を保存しました' }));
+    setContractMessages((prev) => ({ ...prev, [id]: '成約を保存しました' }));
     setOpenContractId(null);
+    if (openHistoryId === id) void loadHistory(id);
   };
 
-  /**
-   * 「今すぐ取得」。Vercel Cron は1日1回なので、鍵を入れた直後の確認に使う。
-   * カレンダーからの読み取りだけで、書き込みはしない。
-   */
   const runSync = async () => {
     setSyncing(true);
     setSyncMessage('');
@@ -913,9 +1443,7 @@ export default function ConsultBookingsPanel() {
         fetched?: number;
         matched?: number;
         candidates?: number;
-        needsMigration?: boolean;
         error?: string;
-        message?: string;
       };
       if (json.skipped === 'no_credentials') {
         setSyncError('カレンダーが未接続のため取得できません（設定待ち）');
@@ -938,52 +1466,68 @@ export default function ConsultBookingsPanel() {
   const rows = useMemo(() => bookings ?? [], [bookings]);
 
   const counts = useMemo(() => {
-    const confirmed = rows.filter(hasLiveAppointment).length;
-    const clicked = rows.filter(b => b.booked_at).length;
-    const unbooked = rows.filter(b => !b.booked_at && !hasLiveAppointment(b)).length;
-    const candidate = rows.filter(b => b.match_method === 'time_window').length;
+    const confirmed = rows.filter(hasAppointment).length;
+    const clicked = rows.filter((b) => b.booked_at).length;
+    const unbooked = rows.filter((b) => !b.booked_at && !hasAppointment(b)).length;
+    const candidate = rows.filter((b) => b.match_method === 'time_window').length;
     return { confirmed, clicked, unbooked, candidate };
   }, [rows]);
 
-  /** 成約の入力欄に出す行（開いている1行だけ） */
   const openBooking = useMemo(
-    () => rows.find(b => b.id === openContractId) ?? null,
+    () => rows.find((b) => b.id === openContractId) ?? null,
     [rows, openContractId]
   );
   const contractCardRef = useRef<HTMLDivElement | null>(null);
   const mailCardRef = useRef<HTMLDivElement | null>(null);
+  const historyCardRef = useRef<HTMLDivElement | null>(null);
 
-  /** メールのパネルに出す行（開いている1行だけ） */
-  const mailBooking = useMemo(
-    () => rows.find(b => b.id === openMailId) ?? null,
-    [rows, openMailId]
+  const mailBooking = useMemo(() => rows.find((b) => b.id === openMailId) ?? null, [rows, openMailId]);
+  const historyBooking = useMemo(
+    () => rows.find((b) => b.id === openHistoryId) ?? null,
+    [rows, openHistoryId]
   );
 
-  /** 「メールを送る」の開閉。成約カードとは同時に出さない（表が縦に伸びすぎないように） */
   const toggleMail = (id: string) => {
     const next = openMailId === id ? null : id;
     setOpenMailId(next);
     if (next) {
       setOpenContractId(null);
+      setOpenHistoryId(null);
       window.setTimeout(() => {
         mailCardRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }, 60);
     }
   };
 
-  /** メール送信・連絡メモの保存で行の値を差し替える */
-  const onMailPatch = (id: string, patch: Partial<ConsultBooking>) => {
-    setBookings(prev => (prev ?? []).map(b => (b.id === id ? { ...b, ...patch } : b)));
+  const toggleHistory = (id: string) => {
+    const next = openHistoryId === id ? null : id;
+    setOpenHistoryId(next);
+    if (next) {
+      setOpenMailId(null);
+      setOpenContractId(null);
+      if (!historyByBooking[id]) void loadHistory(id);
+      else void loadHistory(id);
+      window.setTimeout(() => {
+        historyCardRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 60);
+    }
   };
 
-  /**
-   * 成約の入力欄を開く。
-   * 🔴 表は横スクロールする（スマホでもPCでも）ので、入力欄は表の外の全幅カードに出す。
-   *    開いたときにカードが見えるところまでスクロールする（下の行から開いたとき用）。
-   */
+  const onMailPatch = (id: string, patch: Partial<ConsultBooking>) => {
+    setBookings((prev) => (prev ?? []).map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  };
+
+  /** 送信後に「前回送信日時」を画面にも反映する */
+  const onMailSent = (id: string, templateId: ConsultMailTemplateId, sentAt: string) => {
+    setMailSends((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] ?? {}), [templateId]: sentAt },
+    }));
+  };
+
   const toggleContract = useCallback(
     (id: string) => {
-      setContractMessages(prev => {
+      setContractMessages((prev) => {
         const copy = { ...prev };
         delete copy[id];
         return copy;
@@ -991,6 +1535,8 @@ export default function ConsultBookingsPanel() {
       const next = openContractId === id ? null : id;
       setOpenContractId(next);
       if (next) {
+        setOpenMailId(null);
+        setOpenHistoryId(null);
         window.setTimeout(() => {
           contractCardRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }, 60);
@@ -999,11 +1545,21 @@ export default function ConsultBookingsPanel() {
     [openContractId]
   );
 
+  /** 予約日が近い（前日・当日）人だけに絞る */
+  const isDueSoon = (b: ConsultBooking): boolean => {
+    if (!hasAppointment(b)) return false;
+    const t = new Date(b.appointment_start_at as string).getTime();
+    if (Number.isNaN(t)) return false;
+    const diff = t - Date.now();
+    return diff > -12 * 60 * 60 * 1000 && diff < 48 * 60 * 60 * 1000;
+  };
+
   const shown = useMemo(() => {
-    if (filter === 'confirmed') return rows.filter(hasLiveAppointment);
-    if (filter === 'clicked') return rows.filter(b => b.booked_at);
-    if (filter === 'unbooked') return rows.filter(b => !b.booked_at && !hasLiveAppointment(b));
-    if (filter === 'candidate') return rows.filter(b => b.match_method === 'time_window');
+    if (filter === 'confirmed') return rows.filter(hasAppointment);
+    if (filter === 'clicked') return rows.filter((b) => b.booked_at);
+    if (filter === 'unbooked') return rows.filter((b) => !b.booked_at && !hasAppointment(b));
+    if (filter === 'candidate') return rows.filter((b) => b.match_method === 'time_window');
+    if (filter === 'due') return rows.filter(isDueSoon);
     return rows;
   }, [rows, filter]);
 
@@ -1020,20 +1576,16 @@ export default function ConsultBookingsPanel() {
         }}
       >
         <div>
-          <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>
-            相談（/consult）の申し込み
-          </h2>
+          <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>相談（/consult）の申し込み</h2>
           <p style={{ fontSize: 13, color: '#666' }}>
-            予約前アンケートの送信内容です。<strong>カレンダーの実予約</strong>と
+            申込 → 予約 → 実施 → 成約 の流れを1行で追えます。<strong>カレンダーの実予約</strong>と
             <strong>「予約しました」のクリック</strong>は別の列・別の件数で出しています。
           </p>
         </div>
-        {/* 🔴 スマホ（390px）でコントロール行がはみ出してページ全体が横スクロールするため、
-            折り返し（flexWrap）と縮小許可（minWidth:0）を入れる。 */}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
           <select
             value={filter}
-            onChange={e => setFilter(e.target.value as FilterKey)}
+            onChange={(e) => setFilter(e.target.value as FilterKey)}
             style={{
               padding: '8px 10px',
               borderRadius: 6,
@@ -1044,10 +1596,11 @@ export default function ConsultBookingsPanel() {
             }}
           >
             <option value="all">すべて表示</option>
+            <option value="due">前日・当日の予約（リマインド対象）</option>
             <option value="confirmed">予約確定だけ（カレンダー）</option>
             <option value="candidate">突合の候補あり</option>
             <option value="clicked">「予約しました」を押した人</option>
-            <option value="unbooked">未予約だけ（クリックも実予約もなし）</option>
+            <option value="unbooked">未予約だけ（フォロー対象）</option>
           </select>
           {calendarConfigured && (
             <button
@@ -1154,7 +1707,7 @@ export default function ConsultBookingsPanel() {
         </div>
       )}
 
-      {!contractAvailable && (
+      {(!contractAvailable || !tagsAvailable || historyAvailable === false || !mailLogAvailable) && (
         <div
           style={{
             background: '#FFF8E1',
@@ -1167,36 +1720,14 @@ export default function ConsultBookingsPanel() {
             lineHeight: 1.8,
           }}
         >
-          <strong>成約の記録欄はまだDBにありません（SQL1本で追加できます）。</strong>
+          <strong>相談タブの新しい欄（履歴・成約・連絡・参加）がまだDBにありません。</strong>
           <br />
           Supabase の SQL Editor で
           <code style={{ background: '#fff', padding: '1px 6px', borderRadius: 4, margin: '0 4px' }}>
-            migration-consult-contracts-2026-12-06.sql
+            migration-consult-history-mail-2026-12-07.sql
           </code>
-          を実行すると、下の「成約」から記録できるようになります（実行するまで入力欄は無効です）。
-        </div>
-      )}
-
-      {!tagsAvailable && (
-        <div
-          style={{
-            background: '#FFF8E1',
-            border: '1px solid #FFE082',
-            borderRadius: 8,
-            padding: 16,
-            marginBottom: 16,
-            fontSize: 13,
-            color: '#795548',
-            lineHeight: 1.8,
-          }}
-        >
-          <strong>参加区分・連絡メモの欄はまだDBにありません（SQL1本で追加できます）。</strong>
-          <br />
-          Supabase の SQL Editor で
-          <code style={{ background: '#fff', padding: '1px 6px', borderRadius: 4, margin: '0 4px' }}>
-            migration-consult-tags-mail-2026-12-07.sql
-          </code>
-          を実行すると、参加のボタンとメール送信が使えるようになります（実行するまでは無効です）。
+          を1回実行すると、履歴の記録・成約・連絡メモ・参加区分・メールの送信ログが全部使えます
+          （実行するまでは、使える欄だけで動きます）。
         </div>
       )}
 
@@ -1249,23 +1780,38 @@ export default function ConsultBookingsPanel() {
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
             <div style={{ flex: '1 1 160px', background: '#f9f9f9', borderRadius: 8, padding: 16 }}>
               <div style={{ fontSize: 12, color: '#888' }}>申し込み</div>
-              <div style={{ fontSize: 26, fontWeight: 700 }}>{rows.length}<span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span></div>
+              <div style={{ fontSize: 26, fontWeight: 700 }}>
+                {rows.length}
+                <span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span>
+              </div>
             </div>
             <div style={{ flex: '1 1 160px', background: '#f9f9f9', borderRadius: 8, padding: 16 }}>
               <div style={{ fontSize: 12, color: '#888' }}>予約確定（カレンダー）</div>
-              <div style={{ fontSize: 26, fontWeight: 700, color: '#2E7D32' }}>{counts.confirmed}<span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span></div>
+              <div style={{ fontSize: 26, fontWeight: 700, color: '#2E7D32' }}>
+                {counts.confirmed}
+                <span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span>
+              </div>
             </div>
             <div style={{ flex: '1 1 160px', background: '#f9f9f9', borderRadius: 8, padding: 16 }}>
               <div style={{ fontSize: 12, color: '#888' }}>「予約しました」クリック</div>
-              <div style={{ fontSize: 26, fontWeight: 700, color: '#1A73E8' }}>{counts.clicked}<span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span></div>
+              <div style={{ fontSize: 26, fontWeight: 700, color: '#1A73E8' }}>
+                {counts.clicked}
+                <span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span>
+              </div>
             </div>
             <div style={{ flex: '1 1 160px', background: '#f9f9f9', borderRadius: 8, padding: 16 }}>
               <div style={{ fontSize: 12, color: '#888' }}>未予約</div>
-              <div style={{ fontSize: 26, fontWeight: 700, color: '#E60012' }}>{counts.unbooked}<span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span></div>
+              <div style={{ fontSize: 26, fontWeight: 700, color: '#E60012' }}>
+                {counts.unbooked}
+                <span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span>
+              </div>
             </div>
             <div style={{ flex: '1 1 160px', background: '#f9f9f9', borderRadius: 8, padding: 16 }}>
               <div style={{ fontSize: 12, color: '#888' }}>突合の候補（要確認）</div>
-              <div style={{ fontSize: 26, fontWeight: 700, color: '#B26A00' }}>{counts.candidate}<span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span></div>
+              <div style={{ fontSize: 26, fontWeight: 700, color: '#B26A00' }}>
+                {counts.candidate}
+                <span style={{ fontSize: 13, color: '#888', marginLeft: 4 }}>件</span>
+              </div>
             </div>
           </div>
           <p style={{ fontSize: 12, color: '#888', marginBottom: 16, lineHeight: 1.7 }}>
@@ -1273,6 +1819,29 @@ export default function ConsultBookingsPanel() {
             サイト側の補助的な記録で、押しただけで予約が入っていないこともあります。
             GA4の booking_click / booking_confirmed も同じく補助指標です。
           </p>
+
+          {historyBooking && (
+            <div
+              ref={historyCardRef}
+              style={{
+                background: '#FBFAF6',
+                border: '1px solid #E8E2D2',
+                borderLeft: '4px solid #1A4E7A',
+                borderRadius: 8,
+                padding: 14,
+                marginBottom: 14,
+                scrollMarginTop: 12,
+              }}
+            >
+              <HistoryPanel
+                key={historyBooking.id}
+                booking={historyBooking}
+                state={historyByBooking[historyBooking.id]}
+                onReload={() => void loadHistory(historyBooking.id)}
+                onClose={() => setOpenHistoryId(null)}
+              />
+            </div>
+          )}
 
           {mailBooking && (
             <div
@@ -1290,8 +1859,13 @@ export default function ConsultBookingsPanel() {
               <MailForm
                 key={mailBooking.id}
                 booking={mailBooking}
-                disabled={!tagsAvailable}
-                onPatch={patch => onMailPatch(mailBooking.id, patch)}
+                disabled={!mailLogAvailable}
+                lastSends={mailSends[mailBooking.id]}
+                tagsAvailable={tagsAvailable}
+                savingTag={savingTag}
+                onToggleTag={(tag) => void toggleTag(mailBooking, tag)}
+                onPatch={(patch) => onMailPatch(mailBooking.id, patch)}
+                onSent={(templateId, sentAt) => onMailSent(mailBooking.id, templateId, sentAt)}
                 onClose={() => setOpenMailId(null)}
               />
             </div>
@@ -1314,7 +1888,7 @@ export default function ConsultBookingsPanel() {
                 key={openBooking.id}
                 booking={openBooking}
                 disabled={!contractAvailable}
-                onSaved={patch => onContractSaved(openBooking.id, patch)}
+                onSaved={(patch) => onContractSaved(openBooking.id, patch)}
                 onClose={() => setOpenContractId(null)}
               />
             </div>
@@ -1329,230 +1903,402 @@ export default function ConsultBookingsPanel() {
               この条件に当てはまる申し込みはありません。
             </div>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                <thead>
-                  <tr>
-                    <th style={thStyle}>受信日時</th>
-                    <th style={thStyle}>氏名</th>
-                    <th style={thStyle}>入口</th>
-                    <th style={thStyle}>カテゴリー</th>
-                    <th style={thStyle}>年齢</th>
-                    <th style={thStyle}>メール</th>
-                    <th style={thStyle}>希望金額</th>
-                    <th style={thStyle}>アイディア・企画</th>
-                    <th style={thStyle}>その他</th>
-                    <th style={thStyle}>予約日時（カレンダー）</th>
-                    <th style={thStyle}>予約状態</th>
-                    <th style={thStyle}>参加</th>
-                    <th style={thStyle}>最終連絡</th>
-                    <th style={thStyle}>成約</th>
-                    <th style={thStyle}>突合</th>
-                    <th style={thStyle}>「予約しました」クリック</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map(b => {
-                    const match = matchLabel(b.match_method);
-                    const state = stateLabel(b.appointment_state);
-                    const cancelledAppt = b.appointment_state === 'cancelled';
-                    const contract = contractCell(b);
-                    return (
-                      <tr key={b.id}>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{formatJst(b.created_at)}</td>
-                        <td style={{ ...tdStyle, fontWeight: 700, whiteSpace: 'nowrap' }}>{b.name}</td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap', fontSize: 12, color: '#333' }}>
-                          {b.source ? sourceLabel(b.source) : '—'}
-                        </td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{b.category ?? '—'}</td>
-                        <td style={tdStyle}>{b.age ?? '—'}</td>
-                        <td style={tdStyle}>
-                          <a href={`mailto:${b.email}`} style={{ color: '#1A73E8' }}>
-                            {b.email}
-                          </a>
-                        </td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{b.amount || '—'}</td>
-                        <td style={{ ...tdStyle, minWidth: 260, whiteSpace: 'pre-wrap' }}>{b.idea || '—'}</td>
-                        <td style={{ ...tdStyle, minWidth: 200, whiteSpace: 'pre-wrap' }}>{b.other || '—'}</td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
-                          {b.appointment_start_at ? (
-                            <span
-                              style={{
-                                textDecoration: cancelledAppt ? 'line-through' : 'none',
-                                color: cancelledAppt ? '#999' : '#111',
-                              }}
-                            >
-                              {formatJst(b.appointment_start_at)}
-                            </span>
-                          ) : (
-                            <span style={{ color: '#999' }}>—</span>
-                          )}
-                          {b.appointment_start_at && (
-                            <span style={{ marginLeft: 6, fontSize: 11, color: state.color }}>
-                              {state.text}
-                            </span>
-                          )}
-                        </td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
-                          <select
-                            value={b.appointment_status ?? ''}
-                            disabled={savingId === b.id}
-                            onChange={e => void updateStatus(b.id, e.target.value)}
-                            style={{
-                              padding: '4px 6px',
-                              borderRadius: 4,
-                              border: '1px solid #ddd',
-                              background: '#fff',
-                              fontSize: 12,
-                            }}
-                          >
-                            <option value="">未取得</option>
-                            {APPOINTMENT_STATUSES.map(s => (
-                              <option key={s} value={s}>
-                                {s}
-                              </option>
-                            ))}
-                          </select>
-                          {savingId === b.id && (
-                            <span style={{ marginLeft: 4, fontSize: 11, color: '#888' }}>保存中…</span>
-                          )}
-                          {b.appointment_status === '実施' && b.implemented_at && (
-                            <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
-                              実施 {formatJst(b.implemented_at)}
-                            </div>
-                          )}
-                          {rowErrors[b.id] && (
-                            <div style={{ fontSize: 11, color: '#B71C1C', marginTop: 2, maxWidth: 220 }}>
-                              {rowErrors[b.id]}
-                            </div>
-                          )}
-                        </td>
-                        <td style={tdStyle}>
-                          <div style={{ display: 'flex', gap: 3, flexWrap: 'nowrap' }}>
-                            {EVENT_TAGS.map(tag => {
-                              const active = tagsOf(b).includes(tag);
-                              const busy = savingTag === `${b.id}:${tag}`;
-                              return (
-                                <button
-                                  key={tag}
-                                  type="button"
-                                  onClick={() => void toggleTag(b, tag)}
-                                  disabled={!tagsAvailable || busy}
-                                  title={active ? `${tag}参加を取り消す` : `${tag}参加を記録`}
+            <>
+              {/* PC: 表 / スマホ: カード（同じデータ・同じ操作） */}
+              <div className={styles.desktopOnly}>
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <colgroup>
+                      <col style={{ width: 132 }} />
+                      <col style={{ width: 136 }} />
+                      <col style={{ width: 122 }} />
+                      <col style={{ width: 70 }} />
+                      <col style={{ width: 92 }} />
+                      <col style={{ width: 70 }} />
+                      <col style={{ width: 90 }} />
+                      <col style={{ width: 140 }} />
+                      <col style={{ width: 124 }} />
+                      <col style={{ width: 84 }} />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th style={{ ...thStyle, width: 132, left: 0 }} className={styles.stickyCol}>
+                          氏名／入口
+                        </th>
+                        <th style={{ ...thStyle, width: 136 }}>連絡先・メール</th>
+                        <th style={{ ...thStyle, width: 122 }}>今の状態／次にやること</th>
+                        <th style={{ ...thStyle, width: 70 }}>申込</th>
+                        <th style={{ ...thStyle, width: 92 }}>予約</th>
+                        <th style={{ ...thStyle, width: 70 }}>実施</th>
+                        <th style={{ ...thStyle, width: 90 }}>成約</th>
+                        <th style={{ ...thStyle, width: 140 }}>アイディア・企画</th>
+                        <th style={{ ...thStyle, width: 124 }}>その他</th>
+                        <th style={{ ...thStyle, width: 84 }}>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shown.map((b) => {
+                        const match = matchLabel(b.match_method);
+                        const state = stateLabel(b.appointment_state);
+                        const cancelledAppt = b.appointment_state === 'cancelled';
+                        const contract = contractCell(b);
+                        const sd = stageDates(b);
+                        const nxt = nextAction(b);
+                        return (
+                          <tr key={b.id}>
+                            <td className={`${styles.stickyCol}`} style={{ ...tdStyle, width: 132 }}>
+                              <button
+                                type="button"
+                                onClick={() => toggleHistory(b.id)}
+                                style={{
+                                  padding: 0,
+                                  border: 'none',
+                                  background: 'none',
+                                  textAlign: 'left',
+                                  cursor: 'pointer',
+                                  fontWeight: 700,
+                                  fontSize: 13,
+                                  color: '#1A2332',
+                                }}
+                                title="この行の履歴（時系列）を開きます"
+                              >
+                                {openHistoryId === b.id ? '▾ ' : '▸ '}
+                                {b.name}
+                              </button>
+                              <div style={{ fontSize: 10, color: '#8a8474', marginTop: 2, lineHeight: 1.6 }}>
+                                <span
                                   style={{
-                                    padding: '3px 5px',
-                                    borderRadius: 4,
-                                    border: '1px solid ' + (active ? '#1A2332' : '#ddd'),
-                                    background: active ? '#1A2332' : '#fff',
-                                    color: active ? '#fff' : tagsAvailable ? '#666' : '#bbb',
-                                    fontSize: 11,
-                                    fontWeight: active ? 700 : 400,
-                                    cursor: !tagsAvailable || busy ? 'not-allowed' : 'pointer',
+                                    display: 'inline-block',
+                                    padding: '0 5px',
+                                    marginRight: 4,
+                                    borderRadius: 999,
+                                    border: '1px solid #e0d9c6',
+                                    color: '#6b6455',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                  title="入口（どこから申し込んだか）"
+                                >
+                                  {b.source ? sourceLabel(b.source) : '入口不明'}
+                                </span>
+                                {b.category ?? 'カテゴリー未入力'}
+                              </div>
+                              <div style={{ fontSize: 10, color: '#8a8474', lineHeight: 1.6 }}>
+                                {b.age ? `${b.age}歳` : ''}
+                                {b.age && b.gender ? '／' : ''}
+                                {b.gender ?? ''}
+                              </div>
+                            </td>
+                            <td style={{ ...tdStyle, width: 136 }}>
+                              <a href={`mailto:${b.email}`} style={{ color: '#1A73E8', wordBreak: 'break-all', fontSize: 12 }}>
+                                {b.email}
+                              </a>
+                              {b.contact_note && (
+                                <div
+                                  title={b.contact_note}
+                                  style={{
+                                    fontSize: 10,
+                                    color: '#795548',
+                                    marginTop: 3,
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
                                     whiteSpace: 'nowrap',
                                   }}
                                 >
-                                  {active ? '✓' : ''}
-                                  {EVENT_TAG_SHORT[tag] ?? tag}
+                                  メモ: {b.contact_note}
+                                </div>
+                              )}
+                              <div style={{ fontSize: 10, color: '#8a8474', marginTop: 3 }}>
+                                最終連絡: {b.last_contacted_at ? formatJst(b.last_contacted_at) : '未送信'}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => toggleMail(b.id)}
+                                disabled={!mailLogAvailable}
+                                title={mailLogAvailable ? 'テンプレートを選んで案内メールを送ります' : 'SQLを実行すると使えます'}
+                                style={{
+                                  marginTop: 5,
+                                  padding: '4px 9px',
+                                  borderRadius: 4,
+                                  border: '1px solid ' + (mailLogAvailable ? '#E60012' : '#E5E5E5'),
+                                  background: openMailId === b.id ? '#E60012' : '#fff',
+                                  color: openMailId === b.id ? '#fff' : mailLogAvailable ? '#E60012' : '#aaa',
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  cursor: mailLogAvailable ? 'pointer' : 'not-allowed',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {openMailId === b.id ? '閉じる' : 'メールを送る'}
+                              </button>
+                            </td>
+                            <td style={{ ...tdStyle, width: 122 }}>
+                              <StageBadge booking={b} />
+                              <div style={{ fontSize: 11, color: '#795548', marginTop: 4, lineHeight: 1.5 }}>
+                                次: {nxt.label}
+                              </div>
+                              {rowErrors[b.id] && (
+                                <div style={{ fontSize: 10, color: '#B71C1C', marginTop: 3, lineHeight: 1.5 }}>
+                                  {rowErrors[b.id]}
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ ...tdStyle, width: 70 }}>
+                              <span className={styles.stageDate}>{formatDateShort(sd.appliedAt)}</span>
+                            </td>
+                            <td style={{ ...tdStyle, width: 92 }}>
+                              <span className={styles.stageDate}>
+                                {sd.bookedAt ? (
+                                  <>
+                                    {formatDateShort(sd.bookedAt)}
+                                    {sd.bookedSource === 'click' && (
+                                      <span style={{ fontSize: 9, color: '#B26A00', marginLeft: 3 }}>
+                                        (クリック)
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span style={{ color: '#999' }}>—</span>
+                                )}
+                              </span>
+                              <span className={styles.stageSub} style={{ color: match.color }}>
+                                {b.appointment_start_at
+                                  ? `${formatTimeJst(b.appointment_start_at)} 突合 ${match.text}`
+                                  : ''}
+                                {b.appointment_start_at && cancelledAppt ? `・${state.text}` : ''}
+                              </span>
+                              <AppointmentSelect
+                                booking={b}
+                                saving={savingId === b.id}
+                                onChange={(next) => void updateStatus(b.id, next)}
+                              />
+                            </td>
+                            <td style={{ ...tdStyle, width: 70 }}>
+                              <span className={styles.stageDate}>
+                                {sd.implementedAt ? (
+                                  formatDateShort(sd.implementedAt)
+                                ) : (
+                                  <span style={{ color: '#999' }}>—</span>
+                                )}
+                              </span>
+                              {sd.implementedAt && (
+                                <span className={styles.stageSub}>{formatTimeJst(sd.implementedAt)}</span>
+                              )}
+                            </td>
+                            <td style={{ ...tdStyle, width: 90 }}>
+                              <div style={{ color: contract.color, fontWeight: 700, fontSize: 12 }}>
+                                {contract.text}
+                              </div>
+                              {contract.sub && (
+                                <div style={{ fontSize: 10, color: '#888', fontWeight: 400 }}>
+                                  {contract.sub}
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ ...tdStyle, width: 140 }}>
+                              <LongText value={b.idea} />
+                            </td>
+                            <td style={{ ...tdStyle, width: 124 }}>
+                              <LongText value={b.other} />
+                            </td>
+                            <td style={{ ...tdStyle, width: 84 }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleHistory(b.id)}
+                                  title="この行の履歴（時系列）を開きます"
+                                  style={{
+                                    padding: '4px 8px',
+                                    borderRadius: 4,
+                                    border: '1px solid #C9D2DD',
+                                    background: openHistoryId === b.id ? '#1A4E7A' : '#fff',
+                                    color: openHistoryId === b.id ? '#fff' : '#1A4E7A',
+                                    fontSize: 11,
+                                    cursor: 'pointer',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  履歴
                                 </button>
-                              );
-                            })}
+                                <button
+                                  onClick={() => toggleContract(b.id)}
+                                  disabled={!contractAvailable}
+                                  title={
+                                    contractAvailable
+                                      ? b.contract_status
+                                        ? '成約・失注・保留を変更します'
+                                        : '成約・失注・保留を記録します'
+                                      : 'SQLを実行すると使えます'
+                                  }
+                                  style={{
+                                    padding: '4px 8px',
+                                    borderRadius: 4,
+                                    border: '1px solid ' + (contractAvailable ? '#D4A017' : '#E5E5E5'),
+                                    background: '#fff',
+                                    color: contractAvailable ? '#8A6D1F' : '#aaa',
+                                    fontSize: 11,
+                                    cursor: contractAvailable ? 'pointer' : 'not-allowed',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {openContractId === b.id ? '閉じる' : '成約'}
+                                </button>
+                                {contractMessages[b.id] && (
+                                  <div style={{ fontSize: 10, color: '#1B5E20' }}>{contractMessages[b.id]}</div>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className={styles.mobileOnly}>
+                {shown.map((b) => {
+                  const sd = stageDates(b);
+                  const nxt = nextAction(b);
+                  const contract = contractCell(b);
+                  return (
+                    <div key={b.id} className={styles.mobileCard}>
+                      <div className={styles.mobileHead}>
+                        <div style={{ minWidth: 0 }}>
+                          <div className={styles.mobileName}>{b.name}</div>
+                          <div className={styles.mobileMeta}>
+                            {b.source ? sourceLabel(b.source) : '入口不明'}
+                            {b.category ? `／${b.category}` : ''}
+                            {b.age ? `／${b.age}歳` : ''}
                           </div>
-                        </td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
-                          <div style={{ fontSize: 12 }}>
-                            {b.last_contacted_at ? (
-                              <span style={{ color: '#333' }}>{formatJst(b.last_contacted_at)}</span>
-                            ) : (
-                              <span style={{ color: '#999' }}>未送信</span>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleMail(b.id)}
-                            disabled={!tagsAvailable}
-                            title={tagsAvailable ? 'テンプレートを選んで案内メールを送ります' : 'SQLを実行すると使えます'}
-                            style={{
-                              marginTop: 4,
-                              padding: '3px 8px',
-                              borderRadius: 4,
-                              border: '1px solid ' + (tagsAvailable ? '#C9D2DD' : '#E5E5E5'),
-                              background: openMailId === b.id ? '#1A2332' : '#fff',
-                              color: openMailId === b.id ? '#fff' : tagsAvailable ? '#1A4E7A' : '#aaa',
-                              fontSize: 11,
-                              cursor: tagsAvailable ? 'pointer' : 'not-allowed',
-                              whiteSpace: 'nowrap',
-                            }}
+                          <a
+                            href={`mailto:${b.email}`}
+                            style={{ fontSize: 12, color: '#1A73E8', wordBreak: 'break-all' }}
                           >
-                            {openMailId === b.id ? '閉じる' : 'メールを送る'}
-                          </button>
-                          {b.contact_note && (
-                            <div
-                              title={b.contact_note}
-                              style={{
-                                fontSize: 11,
-                                color: '#795548',
-                                marginTop: 4,
-                                maxWidth: 180,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {b.contact_note}
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
-                          <div style={{ color: contract.color, fontWeight: 700 }}>{contract.text}</div>
-                          {contract.sub && (
-                            <div style={{ fontSize: 11, color: '#888', fontWeight: 400 }}>{contract.sub}</div>
-                          )}
-                          <button
-                            onClick={() => toggleContract(b.id)}
-                            disabled={!contractAvailable}
-                            title={contractAvailable ? '成約・失注・保留を記録します' : 'SQLを実行すると使えます'}
-                            style={{
-                              marginTop: 4,
-                              padding: '3px 8px',
-                              borderRadius: 4,
-                              border: '1px solid ' + (contractAvailable ? '#C9D2DD' : '#E5E5E5'),
-                              background: '#fff',
-                              color: contractAvailable ? '#1A4E7A' : '#aaa',
-                              fontSize: 11,
-                              cursor: contractAvailable ? 'pointer' : 'not-allowed',
-                            }}
-                          >
-                            {openContractId === b.id
-                              ? '閉じる'
-                              : (b.contract_status ? '変更' : '記録する')}
-                          </button>
-                          {contractMessages[b.id] && (
-                            <div style={{ fontSize: 11, color: '#1B5E20', marginTop: 2 }}>
-                              {contractMessages[b.id]}
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap', color: match.color, fontWeight: 700 }}>
-                          {match.text}
-                          {b.match_method === 'time_window' && (
-                            <div style={{ fontSize: 11, color: '#888', fontWeight: 400 }}>
-                              時刻が近いだけ
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
-                          {b.booked_at ? (
-                            <span style={{ color: '#1A73E8' }}>{formatJst(b.booked_at)}</span>
-                          ) : (
-                            <span style={{ color: '#999' }}>—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                            {b.email}
+                          </a>
+                        </div>
+                        <StageBadge booking={b} />
+                      </div>
+
+                      <div className={styles.mobileStages}>
+                        <div>
+                          <span className={styles.mobileStageLabel}>申込</span>
+                          <span className={styles.mobileStageValue}>{formatJst(sd.appliedAt)}</span>
+                        </div>
+                        <div>
+                          <span className={styles.mobileStageLabel}>予約</span>
+                          <span className={styles.mobileStageValue}>
+                            {sd.bookedAt ? formatJst(sd.bookedAt) : '—'}
+                            {sd.bookedSource === 'click' ? '（クリック）' : ''}
+                          </span>
+                        </div>
+                        <div>
+                          <span className={styles.mobileStageLabel}>実施</span>
+                          <span className={styles.mobileStageValue}>
+                            {sd.implementedAt ? formatJst(sd.implementedAt) : '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className={styles.mobileStageLabel}>成約</span>
+                          <span className={styles.mobileStageValue}>
+                            {sd.contractedAt ?? contract.text}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className={styles.nextAction}>
+                        <strong>次にやること</strong>
+                        <span>{nxt.label}</span>
+                      </div>
+
+                      <div style={{ marginTop: 8 }}>
+                        <div style={{ fontSize: 10, color: '#8a8474', marginBottom: 2 }}>アイディア・企画</div>
+                        <LongText value={b.idea} />
+                      </div>
+                      {b.other && (
+                        <div style={{ marginTop: 8 }}>
+                          <div style={{ fontSize: 10, color: '#8a8474', marginBottom: 2 }}>その他</div>
+                          <LongText value={b.other} />
+                        </div>
+                      )}
+
+                      <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <AppointmentSelect
+                          booking={b}
+                          saving={savingId === b.id}
+                          onChange={(next) => void updateStatus(b.id, next)}
+                        />
+                        <EventTagButtons
+                          booking={b}
+                          available={tagsAvailable}
+                          savingKey={savingTag}
+                          onToggle={(tag) => void toggleTag(b, tag)}
+                        />
+                      </div>
+
+                      <div className={styles.mobileActions}>
+                        <button
+                          type="button"
+                          onClick={() => toggleMail(b.id)}
+                          disabled={!mailLogAvailable}
+                          style={{
+                            padding: '7px 12px',
+                            borderRadius: 6,
+                            border: '1px solid ' + (mailLogAvailable ? '#E60012' : '#ccc'),
+                            background: mailLogAvailable ? '#E60012' : '#ccc',
+                            color: '#fff',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            cursor: mailLogAvailable ? 'pointer' : 'not-allowed',
+                          }}
+                        >
+                          メールを送る
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleHistory(b.id)}
+                          title="この行の履歴（時系列）を開きます"
+                          style={{
+                            padding: '7px 12px',
+                            borderRadius: 6,
+                            border: '1px solid #C9D2DD',
+                            background: '#fff',
+                            color: '#1A4E7A',
+                            fontSize: 12,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          履歴を見る
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleContract(b.id)}
+                          disabled={!contractAvailable}
+                          style={{
+                            padding: '7px 12px',
+                            borderRadius: 6,
+                            border: '1px solid #D4A017',
+                            background: '#fff',
+                            color: contractAvailable ? '#8A6D1F' : '#aaa',
+                            fontSize: 12,
+                            cursor: contractAvailable ? 'pointer' : 'not-allowed',
+                          }}
+                        >
+                          {b.contract_status ? '成約を変更' : '成約を記録'}
+                        </button>
+                      </div>
+                      <div style={{ fontSize: 10, color: '#8a8474', marginTop: 6 }}>
+                        最終連絡: {b.last_contacted_at ? formatJst(b.last_contacted_at) : '未送信'}
+                        {b.contact_note ? `／メモ: ${b.contact_note}` : ''}
+                      </div>
+                      {rowErrors[b.id] && (
+                        <div style={{ fontSize: 11, color: '#B71C1C', marginTop: 4 }}>{rowErrors[b.id]}</div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </>
       )}

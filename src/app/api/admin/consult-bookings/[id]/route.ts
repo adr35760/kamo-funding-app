@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { appendConsultHistory, listConsultHistory } from '@/lib/consult-history-server';
+import { adminActor } from '@/lib/admin-actor';
 
 /**
  * PATCH /api/admin/consult-bookings/[id]
@@ -66,6 +69,31 @@ type Body = Record<string, unknown>;
 
 function bad(error: string, status = 400) {
   return NextResponse.json({ ok: false, error }, { status });
+}
+
+/**
+ * GET /api/admin/consult-bookings/[id]
+ *
+ * 1件分の変更履歴（時系列）を返す。一覧の行を開いたときに読む（2026-12-07 追加）。
+ * 🔴 履歴テーブルが無いDB（SQL未実行）では available=false を返す。
+ *    画面は「履歴はまだありません」と出し、一覧・更新・メールは止めない。
+ */
+export async function GET(_request: NextRequest, context: { params: { id: string } }) {
+  const id = (context?.params?.id ?? '').trim();
+  if (!UUID_RE.test(id)) return bad('invalid id');
+  try {
+    const result = await listConsultHistory(id);
+    return NextResponse.json({
+      ok: true,
+      available: result.available,
+      items: result.items,
+      error: result.error ?? null,
+    });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error('[admin/consult-bookings GET] error:', message);
+    return bad(message, 500);
+  }
 }
 
 export async function PATCH(request: NextRequest, context: { params: { id: string } }) {
@@ -248,6 +276,10 @@ export async function PATCH(request: NextRequest, context: { params: { id: strin
   try {
     const supabase = getSupabaseAdmin();
 
+    // 履歴に「何から何に変わったか」を残すため、更新前の値を持つ。
+    // 🔴 列がまだ無いDB（SQL未実行）では読めないので、読めなくても続行する（履歴だけ諦める）
+    const before = await readBeforeForHistory(supabase, id);
+
     // 実施に変えたときに implemented_at が空なら、今の時刻を入れる（画面での手入力を省く）
     if (patch.appointment_status === '実施' && !('implemented_at' in patch)) {
       const { data: current, error: readError } = await supabase
@@ -321,7 +353,16 @@ export async function PATCH(request: NextRequest, context: { params: { id: strin
 
     if (!data) return bad('該当する申込が見つかりません', 404);
 
-    return NextResponse.json({ ok: true, booking: data });
+    // 変更履歴を残す（失敗しても更新の成功は変えない）
+    const historyLogged = await recordHistoryForPatch(
+      supabase,
+      id,
+      before,
+      patch,
+      data as unknown as Record<string, unknown>
+    );
+
+    return NextResponse.json({ ok: true, booking: data, historyLogged });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error('[admin/consult-bookings PATCH] error:', message);
@@ -349,4 +390,179 @@ function isMissingColumn(error: { code?: string; message?: string }, columns: st
     return !/row-level security|permission|violates/i.test(m);
   }
   return /column .* does not exist|could not find the .* column|schema cache/i.test(m);
+}
+
+/* ------------------------------------------------------------------ */
+/* 変更履歴（2026-12-07 追加）                                          */
+/* ------------------------------------------------------------------ */
+
+/** 履歴の差分を見るために更新前に読む列 */
+const HISTORY_BEFORE_SELECT =
+  'appointment_status, implemented_at, contract_status, contract_type, contract_amount, contracted_at, event_tags, contact_note';
+
+/**
+ * 更新前の値を読む。読めなくても例外にしない（履歴が残らないだけで、更新は通す）。
+ */
+async function readBeforeForHistory(
+  supabase: SupabaseClient,
+  id: string
+): Promise<Record<string, unknown> | null> {
+  try {
+    const { data, error } = await supabase
+      .from('consult_bookings')
+      .select(HISTORY_BEFORE_SELECT)
+      .eq('id', id)
+      .maybeSingle();
+    if (error) {
+      console.warn('[admin/consult-bookings PATCH] 更新前の値を読めませんでした（履歴をスキップ）:', error.message);
+      return null;
+    }
+    return (data as unknown as Record<string, unknown>) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** 金額を「120万円」の形にする（履歴の1行用） */
+function yenShort(yen: unknown): string {
+  const n = typeof yen === 'number' ? yen : Number(yen);
+  if (!Number.isFinite(n)) return '';
+  if (n >= 100_000_000) return `${Math.round((n / 100_000_000) * 10) / 10}億円`;
+  if (n >= 10_000) return `${Math.round((n / 10_000) * 10) / 10}万円`;
+  return `${n.toLocaleString('ja-JP')}円`;
+}
+
+function text(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  return String(value).trim();
+}
+
+/**
+ * 更新内容から履歴の行を作る。
+ * 🔴 予約状態・参加区分・連絡メモ・成約の**変更**だけを残す（同じ値なら残さない）。
+ */
+async function recordHistoryForPatch(
+  supabase: SupabaseClient,
+  id: string,
+  before: Record<string, unknown> | null,
+  patch: Record<string, unknown>,
+  updated: Record<string, unknown>
+): Promise<boolean> {
+  if (!before) return false;
+  const actor = await adminActor();
+  const nowIso = new Date().toISOString();
+  const events: {
+    kind: string;
+    title: string;
+    detail?: string | null;
+    fromValue?: string | null;
+    toValue?: string | null;
+    occurredAt?: string;
+  }[] = [];
+
+  /* 予約の状態 */
+  if ('appointment_status' in patch) {
+    const prev = text(before.appointment_status) || '未設定';
+    const next = text(patch.appointment_status) || '未設定';
+    if (prev !== next) {
+      if (next === 'キャンセル') {
+        events.push({
+          kind: 'cancelled',
+          title: '予約のキャンセルを記録した',
+          fromValue: prev,
+          toValue: next,
+        });
+      } else if (next === '実施') {
+        events.push({
+          kind: 'implemented',
+          title: '相談を実施した',
+          fromValue: prev,
+          toValue: next,
+          occurredAt: text(patch.implemented_at) || text(updated.implemented_at) || nowIso,
+        });
+      } else {
+        events.push({
+          kind: 'status',
+          title: '予約の状態を変更した',
+          fromValue: prev,
+          toValue: next,
+        });
+      }
+    }
+  }
+
+  /* 参加区分 */
+  if (Array.isArray(patch.event_tags)) {
+    const prevArr = Array.isArray(before.event_tags) ? (before.event_tags as string[]) : [];
+    const nextArr = patch.event_tags as string[];
+    const prevText = prevArr.join('・') || 'なし';
+    const nextText = nextArr.join('・') || 'なし';
+    if (prevText !== nextText) {
+      events.push({
+        kind: 'tag',
+        title: '参加区分を更新した',
+        fromValue: prevText,
+        toValue: nextText,
+      });
+    }
+  }
+
+  /* 連絡メモ */
+  if ('contact_note' in patch) {
+    const prev = text(before.contact_note);
+    const next = text(patch.contact_note);
+    if (prev !== next) {
+      events.push({
+        kind: 'note',
+        title: next ? '連絡メモを更新した' : '連絡メモを消した',
+        detail: next ? next.slice(0, 200) : null,
+      });
+    }
+  }
+
+  /* 成約 */
+  if (CONTRACT_KEYS.some((key) => key in patch)) {
+    const status = text(patch.contract_status ?? before.contract_status);
+    const prevStatus = text(before.contract_status);
+    const type = text(patch.contract_type ?? before.contract_type);
+    const amount = patch.contract_amount ?? before.contract_amount;
+    const when = text(patch.contracted_at ?? before.contracted_at);
+    const detail = [type, yenShort(amount), when ? `${when} 付け` : ''].filter(Boolean).join(' / ');
+    const changed =
+      status !== prevStatus ||
+      type !== text(before.contract_type) ||
+      String(amount ?? '') !== String(before.contract_amount ?? '') ||
+      when !== text(before.contracted_at);
+    if (changed) {
+      if (status === '成約') {
+        events.push({ kind: 'contract', title: '成約を記録した', detail: detail || null, toValue: status });
+      } else if (status === '失注') {
+        events.push({ kind: 'contract', title: '失注を記録した', detail: detail || null, toValue: status });
+      } else if (status === '保留') {
+        events.push({ kind: 'contract', title: '保留にした', detail: detail || null, toValue: status });
+      } else if (prevStatus) {
+        events.push({ kind: 'contract', title: '成約の記録を消した', fromValue: prevStatus, toValue: '未入力' });
+      }
+    }
+  }
+
+  if (events.length === 0) return true;
+  let allOk = true;
+  for (const event of events) {
+    const ok = await appendConsultHistory(
+      {
+        bookingId: id,
+        kind: event.kind,
+        title: event.title,
+        detail: event.detail ?? null,
+        fromValue: event.fromValue ?? null,
+        toValue: event.toValue ?? null,
+        actor,
+        occurredAt: event.occurredAt,
+      },
+      supabase
+    );
+    if (!ok) allOk = false;
+  }
+  return allOk;
 }

@@ -1,0 +1,217 @@
+/* 相談（/consult）タブの表示最適化（2026-12-07 t iku 依頼）
+ *
+ * 🔴 ねらい:
+ *   1) 長文（アイディア・企画／その他）で一覧が崩れないように、3行で切って
+ *      「もっと見る」で開く（行の高さを揃える）
+ *   2) PC は表、スマホ（〜900px）はカード。横スクロールだけで読ませない
+ *   3) 色は既存のトーン（赤 #E60012 × 紺 #1A2332 × 金 #D4A017）から増やさない
+ */
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid #e8e2d2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.table {
+  width: 100%;
+  min-width: 1046px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  box-sizing: border-box;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #FBFAF6;
+  border-bottom: 1px solid #e8e2d2;
+  padding: 10px 10px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #6b6455;
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 10px 10px;
+  border-bottom: 1px solid #f1eee6;
+  vertical-align: top;
+  color: #1c1f26;
+}
+
+.table tbody tr:hover td {
+  background: #FFFDF7;
+}
+
+/* 氏名の列は横スクロールしても残す（誰の行か見失わない） */
+.stickyCol {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #fff;
+}
+.table tbody tr:hover .stickyCol {
+  background: #FFFDF7;
+}
+.table thead .stickyCol {
+  z-index: 3;
+  background: #FBFAF6;
+}
+
+/* 3行で切る（高さを揃える）。全文は expanded で出す */
+.clamp3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.55;
+  max-height: 4.65em;
+}
+
+.fullText {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.65;
+  font-size: 12px;
+}
+
+.moreBtn {
+  margin-top: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #1A4E7A;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stageDate {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.stageSub {
+  display: block;
+  font-size: 10px;
+  color: #8a8474;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.dateCol {
+  width: 92px;
+}
+
+.nameCol {
+  width: 148px;
+}
+
+/* スマホ用カード（900px以下で表と入れ替える） */
+.mobileOnly {
+  display: none;
+}
+.desktopOnly {
+  display: block;
+}
+
+.mobileCard {
+  border: 1px solid #e8e2d2;
+  border-radius: 10px;
+  background: #fff;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.mobileHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobileName {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A2332;
+}
+
+.mobileMeta {
+  font-size: 11px;
+  color: #6b6455;
+  margin-top: 2px;
+  line-height: 1.6;
+}
+
+.mobileStages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #FBFAF6;
+  border-radius: 8px;
+}
+
+.mobileStageLabel {
+  font-size: 10px;
+  color: #8a8474;
+  display: block;
+}
+
+.mobileStageValue {
+  font-size: 12px;
+  color: #1c1f26;
+  font-variant-numeric: tabular-nums;
+}
+
+.nextAction {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 6px 10px;
+  background: #FFF8E1;
+  border: 1px solid #FFE082;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #795548;
+}
+
+.mobileActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .mobileOnly {
+    display: block;
+  }
+  .desktopOnly {
+    display: none;
+  }
+}
