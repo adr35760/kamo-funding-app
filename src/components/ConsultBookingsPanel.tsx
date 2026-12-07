@@ -716,6 +716,7 @@ function ContractForm({
 function MailForm({
   booking,
   disabled,
+  logAvailable,
   lastSends,
   tagsAvailable,
   savingTag,
@@ -726,6 +727,8 @@ function MailForm({
 }: {
   booking: ConsultBooking;
   disabled: boolean;
+  /** 送信ログ（email_logs）が読めるか。読めなくても送信はできる */
+  logAvailable: boolean;
   lastSends: Record<string, string> | undefined;
   tagsAvailable: boolean;
   savingTag: string | null;
@@ -985,6 +988,24 @@ function MailForm({
           {content.text}
         </pre>
       </div>
+
+      {!logAvailable && (
+        <div
+          style={{
+            marginTop: 8,
+            padding: '8px 10px',
+            background: '#FFF8E1',
+            border: '1px solid #FFE082',
+            borderRadius: 6,
+            fontSize: 11,
+            color: '#795548',
+            lineHeight: 1.7,
+          }}
+        >
+          送信ログの欄がまだDBにないため、「前回の送信日時」と履歴への記録は出ません（メールの送信はできます）。
+          上の案内のSQLを1回実行すると有効になります。
+        </div>
+      )}
 
       {prevSentAt && (
         <div
@@ -1859,7 +1880,8 @@ export default function ConsultBookingsPanel() {
               <MailForm
                 key={mailBooking.id}
                 booking={mailBooking}
-                disabled={!mailLogAvailable}
+                disabled={false}
+                logAvailable={mailLogAvailable}
                 lastSends={mailSends[mailBooking.id]}
                 tagsAvailable={tagsAvailable}
                 savingTag={savingTag}
@@ -2013,18 +2035,17 @@ export default function ConsultBookingsPanel() {
                               <button
                                 type="button"
                                 onClick={() => toggleMail(b.id)}
-                                disabled={!mailLogAvailable}
-                                title={mailLogAvailable ? 'テンプレートを選んで案内メールを送ります' : 'SQLを実行すると使えます'}
+                                title="テンプレートを選んで案内メールを送ります（宛先・本文を確認してから送信）"
                                 style={{
                                   marginTop: 5,
                                   padding: '4px 9px',
                                   borderRadius: 4,
-                                  border: '1px solid ' + (mailLogAvailable ? '#E60012' : '#E5E5E5'),
+                                  border: '1px solid #E60012',
                                   background: openMailId === b.id ? '#E60012' : '#fff',
-                                  color: openMailId === b.id ? '#fff' : mailLogAvailable ? '#E60012' : '#aaa',
+                                  color: openMailId === b.id ? '#fff' : '#E60012',
                                   fontSize: 11,
                                   fontWeight: 700,
-                                  cursor: mailLogAvailable ? 'pointer' : 'not-allowed',
+                                  cursor: 'pointer',
                                   whiteSpace: 'nowrap',
                                 }}
                               >
@@ -2240,16 +2261,15 @@ export default function ConsultBookingsPanel() {
                         <button
                           type="button"
                           onClick={() => toggleMail(b.id)}
-                          disabled={!mailLogAvailable}
                           style={{
                             padding: '7px 12px',
                             borderRadius: 6,
-                            border: '1px solid ' + (mailLogAvailable ? '#E60012' : '#ccc'),
-                            background: mailLogAvailable ? '#E60012' : '#ccc',
+                            border: '1px solid #E60012',
+                            background: '#E60012',
                             color: '#fff',
                             fontSize: 12,
                             fontWeight: 700,
-                            cursor: mailLogAvailable ? 'pointer' : 'not-allowed',
+                            cursor: 'pointer',
                           }}
                         >
                           メールを送る
