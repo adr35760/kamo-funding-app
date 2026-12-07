@@ -13,7 +13,7 @@
  *    表示しない（2026-11-08 t iku指示「確認済みの値のみ」）。
  */
 
-import { CONSULT_URL, CONSULT_MINUTES, FLOW_ENTRY_HREF } from './seminar-info-content';
+import { CONSULT_URL, CONSULT_MINUTES } from './seminar-info-content';
 
 import { REWARD_CONFIG } from './reward-calc';
 import { SPOT_PLAN_PRICE } from './pricing-plans';
@@ -119,8 +119,8 @@ export const LP_HERO = {
   cta: '無料個別相談に申し込む',
   /** ボタン直下に「45分・オンライン・無料」を必ず出す（t iku依頼 §4） */
   ctaNote: `無料・オンライン${CONSULT_MINUTES}分・初めての方も歓迎`,
-  /** 2026-12-07 t iku指示: まず説明会ページ（/seminar-info#schedule）へ送る */
-  ctaHref: FLOW_ENTRY_HREF,
+  /** 2026-12-07 t iku指示: 相談CTAは /consult に統一 */
+  ctaHref: CONSULT_URL,
   /**
    * 補助導線（説明会LPへ）。2026-12-05: 「クラファンの集まる仕組み！全体像を…！」
    *   は日本語として不自然（何が集まる仕組みなのか）なので、指す内容をそのまま書く。
@@ -299,8 +299,8 @@ export const LP_CARDS: LpCard[] = [
     // 「診断無料・最短24時間返信」は「最短24時間」の意味が逆（早くても24時間）なので、
     // 確実に言える「無料・オンライン45分」に置き換えた（2026-12-05）
     note: `無料・オンライン${CONSULT_MINUTES}分`,
-    // 2026-12-07 t iku指示: まず説明会ページ（/seminar-info#schedule）へ送る
-    href: FLOW_ENTRY_HREF,
+    // 2026-12-07 t iku指示: 相談CTAは /consult に統一
+    href: CONSULT_URL,
   },
   {
     id: 2,
@@ -466,8 +466,8 @@ export const LP_REASONS = {
   // 2026-12-05: トップ内のCTA文言を統一（依頼 §10）
   cta: '無料個別相談に申し込む',
   ctaNote: `無料・オンライン${CONSULT_MINUTES}分`,
-  // 2026-12-07 t iku指示: まず説明会ページ（/seminar-info#schedule）へ送る
-  ctaHref: FLOW_ENTRY_HREF,
+  // 2026-12-07 t iku指示: 相談CTAは /consult に統一
+  ctaHref: CONSULT_URL,
 } as const;
 
 // ===== Z4.8 5つの価値（2026-12-05 t iku依頼・§5／旧「ブランド価値」を統合） =====

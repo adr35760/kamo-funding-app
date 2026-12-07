@@ -61,12 +61,6 @@ export const CONSULT_CALENDAR_EMBED_URL =
  * そのためサイト内の「無料個別診断45分」CTAはすべてこの定数を参照し、外部カレンダーへ
  * 直リンクしない（URLの差し替えはこの1箇所で済ませる）。
  */
-/**
- * 2026-12-07 t iku指示: トップなどの「無料個別相談に申し込む」は、
- * いきなり診断フォーム（/consult）ではなく、まず掲載説明会ページの
- * 「掲載説明会はこんな方に」へ送る（そこから無料個別診断45分へ進む2段階）。
- */
-export const FLOW_ENTRY_HREF = '/seminar-info#schedule';
 
 export const CONSULT_URL = '/consult';
 
