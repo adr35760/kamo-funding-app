@@ -54,6 +54,10 @@ export interface ContactInput {
   mentors?: string[];
   /** メンターの選び方（topic=mentor のときだけ送られる） */
   mentorMode?: string;
+  /** アドバイザーに応募する（任意のチェック） */
+  wantsAdvisor?: boolean;
+  /** メンターに立候補する（任意のチェック） */
+  wantsMentor?: boolean;
 }
 
 export interface ContactValue {
@@ -68,6 +72,10 @@ export interface ContactValue {
   mentors: string[];
   /** topic=mentor のときだけ入る */
   mentorMode?: MentorMode;
+  /** アドバイザーに応募する（2026-12-07 t iku指示） */
+  wantsAdvisor: boolean;
+  /** メンターに立候補する（2026-12-07 t iku指示） */
+  wantsMentor: boolean;
 }
 
 export function isContactKind(value: string): value is ContactKind {
@@ -83,6 +91,12 @@ export function isEmailLike(value: string): boolean {
  * 入力の検証。エラー文言はフォーム上部にそのまま出るので、
  * 「どの欄を直せばよいか」が分かる日本語で返す。
  */
+/** 画面のチェックボックスは真偽値で届く。'true' 文字列も受け付ける（API直叩きの保険） */
+function bodyWants(body: Partial<ContactInput>, key: 'wantsAdvisor' | 'wantsMentor'): boolean {
+  const raw = (body as Record<string, unknown>)[key];
+  return raw === true || raw === 'true';
+}
+
 export function validateContact(
   body: Partial<ContactInput>
 ): { ok: true; value: ContactValue } | { ok: false; errors: string[] } {
@@ -168,6 +182,8 @@ export function validateContact(
       agree: true,
       mentors,
       ...(mentorMode ? { mentorMode } : {}),
+      wantsAdvisor: bodyWants(body, 'wantsAdvisor'),
+      wantsMentor: bodyWants(body, 'wantsMentor'),
     },
   };
 }

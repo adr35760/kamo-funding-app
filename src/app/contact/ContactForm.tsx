@@ -41,6 +41,9 @@ interface ContactFormProps {
 
 export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
   const [kind, setKind] = useState<string>(mentorTopic ? CONTACT_MENTOR_KIND : '');
+  // 2026-12-07 t iku指示: アドバイザー応募／メンター立候補のチェック（任意）
+  const [wantsAdvisor, setWantsAdvisor] = useState(false);
+  const [wantsMentor, setWantsMentor] = useState(false);
   const [messageLength, setMessageLength] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -95,6 +98,9 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
       phone: get('phone'),
       message: get('message'),
       agree: fd.get('agree') === 'on',
+      // 2026-12-07 t iku指示: 該当する方のチェック
+      wantsAdvisor,
+      wantsMentor,
       // topic=mentor のときだけ送る。選んでいなければ「選ばずに相談する」と同じ扱い
       ...(mentorTopic
         ? {
@@ -432,6 +438,31 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                     )}
                   </div>
                   )}
+
+                  {/* 2026-12-07 t iku指示: アドバイザー応募・メンター立候補のチェック */}
+                  <div className="form-group">
+                    <label>該当する方（任意）</label>
+                    <div className="contact-checks">
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="wantsAdvisor"
+                          checked={wantsAdvisor}
+                          onChange={(e) => setWantsAdvisor(e.target.checked)}
+                        />
+                        アドバイザーに応募する
+                      </label>
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="wantsMentor"
+                          checked={wantsMentor}
+                          onChange={(e) => setWantsMentor(e.target.checked)}
+                        />
+                        メンターに立候補する
+                      </label>
+                    </div>
+                  </div>
 
                   <div className="form-group">
                     <label htmlFor="contact-name">

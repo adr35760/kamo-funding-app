@@ -78,3 +78,24 @@
   box-shadow: 0 12px 26px -14px rgba(230, 0, 18, 0.9);
 }
 .contact-page .contact-back-cta:hover { filter: brightness(1.06); }
+
+/* 2026-12-07 t iku指示: アドバイザー応募／メンター立候補のチェック */
+.contact-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.contact-checks label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.contact-checks input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--crimson, #b3122e);
+  cursor: pointer;
+}

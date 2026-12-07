@@ -37,7 +37,7 @@ async function saveContactInquiry(
 ): Promise<SaveResult> {
   try {
     const supabase = getSupabaseAdmin();
-    const { error } = await supabase.from('contact_inquiries').insert({
+    const base = {
       kind: value.kind,
       name: value.name,
       organization: value.organization || null,
@@ -48,7 +48,17 @@ async function saveContactInquiry(
       mentors: value.mentors.length > 0 ? value.mentors.join('、') : null,
       user_agent: meta.userAgent.slice(0, 500),
       ip: meta.ip,
+    };
+    // 2026-12-07: アドバイザー応募／メンター立候補。列がまだ無いDBでも
+    // 保存が止まらないよう、列エラーのときはチェック無しで1度だけ入れ直す。
+    let { error } = await supabase.from('contact_inquiries').insert({
+      ...base,
+      wants_advisor: value.wantsAdvisor,
+      wants_mentor: value.wantsMentor,
     });
+    if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+      ({ error } = await supabase.from('contact_inquiries').insert(base));
+    }
 
     if (error) {
       console.error('[api/contact] DB保存に失敗（メール送信は継続）:', error.message);
@@ -99,6 +109,9 @@ export async function POST(request: NextRequest) {
     message: value.message,
     // メンターの紹介依頼（/contact?topic=mentor）のときだけ入る
     ...(value.mentorMode ? { mentors: value.mentors, mentorMode: value.mentorMode } : {}),
+    // 2026-12-07: 該当する方のチェック（メール本文に載せる）
+    wantsAdvisor: value.wantsAdvisor,
+    wantsMentor: value.wantsMentor,
   };
 
   const [confirmation, notification] = await Promise.all([
