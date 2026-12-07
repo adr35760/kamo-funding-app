@@ -103,6 +103,17 @@ type SupabaseQuery = {
   then: Promise<{ data: unknown; error: unknown }>['then'];
 };
 
+/** 「予約」とみなす予定か（空き枠・個人の予定を除く） */
+function isBookingEvent(row: AppointmentRow): boolean {
+  const summary = row.summary ?? '';
+  if (summary.includes('特別枠')) return false;
+  const owner = (process.env.GOOGLE_CALENDAR_ID || '').trim().toLowerCase();
+  const emails = (row.attendee_emails ?? [])
+    .map((e) => (e ?? '').trim().toLowerCase())
+    .filter((e) => e.includes('@'));
+  return emails.some((e) => e !== owner);
+}
+
 export async function GET() {
   try {
     const now = new Date();
@@ -158,13 +169,16 @@ export async function GET() {
       console.error('[admin/consult/dashboard] appointment_bookings:', appointments.error.message);
     }
 
-    /* 3) 今後7日（鍵が未設定ならスキップ。時刻と件数だけ使う） */
+    /* 3) 今後7日の「予約」（鍵が未設定ならスキップ。時刻と件数だけ使う）
+       🔴 2026-12-08: カレンダー全体を同期するため、そのままでは予約ページの
+          「個別ミーティング特別枠（空き枠）」や個人の予定まで“予約”として並ぶ。
+          予約＝「自分以外の参加者がいる予定」だけに絞る（空き枠・移動などは除外）。 */
     let upcoming: AppointmentRow[] = [];
     if (appointmentsAvailable) {
       const until = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
       const res = await fetchPaged<AppointmentRow>(
         'appointment_bookings',
-        'matched_consult_id, start_at, status',
+        'matched_consult_id, start_at, status, summary, attendee_emails',
         (q) =>
           q
             .gte('start_at', now.toISOString())
@@ -172,7 +186,7 @@ export async function GET() {
             .neq('status', 'cancelled')
             .order('start_at', { ascending: true })
       );
-      if (!res.error) upcoming = res.rows;
+      if (!res.error) upcoming = res.rows.filter(isBookingEvent);
     }
 
     /* 4) お問い合わせ（/contact）。テーブルが無ければ null（0件と区別） */

@@ -65,6 +65,9 @@ export interface AppointmentRow {
   matched_consult_id: string | null;
   start_at: string | null;
   status: string | null;
+  /** 2026-12-08 追加: 「今後7日」で予約以外（空き枠・個人予定）を除くための判定用 */
+  summary?: string | null;
+  attendee_emails?: string[] | null;
 }
 
 export interface InquiryRow {
