@@ -758,7 +758,8 @@ export const LP_SUPPORT = {
   ctaSeminarLead: 'まずは仕組みや進め方を知りたい方',
   ctaSeminar: '掲載説明会に参加する',
   ctaSeminarNote: 'オンライン・参加無料',
-  ctaSeminarHref: '/seminar-info#schedule',
+  // 2026-12-07 t iku指示: トップからの掲載説明会は /lp に統一
+  ctaSeminarHref: '/lp',
 } as const;
 
 // ===== Z5 最終CTA / Z6 追従CTA =====

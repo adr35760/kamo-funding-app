@@ -170,6 +170,13 @@ img { max-width: 100%; height: auto; }
   transform: translateY(-2px);
   box-shadow: 0 6px 25px rgba(230,0,18,0.4);
 }
+/* 2026-12-07: ヒーローの主役ボタンを少し大きく（t iku指示「もう少し目立たせる」） */
+.btn-primary-large {
+  padding: 20px 48px;
+  font-size: 18px;
+  box-shadow: 0 8px 24px rgba(230, 0, 18, 0.28);
+}
+
 .btn-secondary {
   display: inline-flex; align-items: center; gap: 8px;
   background: var(--kamo-white);
@@ -687,7 +694,8 @@ img { max-width: 100%; height: auto; }
   padding: 24px 20px;
   text-align: center;
   background: #fff;
-  border: 1px solid var(--kamo-border, #e5e5e5);
+  /* 2026-12-07 t iku指示: この帯は枠で囲み、文を赤字にして目立たせる */
+  border: 2px solid var(--kamo-red, #e60012);
   border-radius: 16px;
 }
 .lp-consult-band p {
@@ -695,7 +703,8 @@ img { max-width: 100%; height: auto; }
   font-size: 15.5px;
   font-weight: 700;
   line-height: 1.7;
-  color: var(--kamo-dark, #222);
+  /* 2026-12-07 t iku指示: 赤字 */
+  color: var(--kamo-red, #e60012);
 }
 /* 主導線から外したパートナー・協業の小さな導線 */
 .lp-partner-links {

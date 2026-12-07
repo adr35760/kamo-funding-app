@@ -109,7 +109,7 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
               {...(actionCta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >{actionCta.label}</a>
             {/* 2026-12-01 t iku指示: 「無料個別診断45分の横にあった掲載説明会」を復活 */}
-            <a href="/seminar-info#schedule" className="is-banner">
+            <a href="/lp" className="is-banner">
               <span className="is-banner-label">掲載説明会</span>
               {nextSession && <span className="is-banner-date">次回 {nextSession}</span>}
             </a>
@@ -178,7 +178,7 @@ export default function SiteHeader({ current, cta, pageLinks }: SiteHeaderProps)
               {actionCta.label}
             </a>
             <a
-              href="/seminar-info#schedule"
+              href="/lp"
               className="is-banner"
               onClick={() => setOpen(false)}
             >

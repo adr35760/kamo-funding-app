@@ -171,19 +171,11 @@ export default function LPClient({
               {/* 主導線（2026-10-26 t iku決定）: 無料個別診断45分が主・説明会申込と日程が二番手。
                   URLと所要時間は seminar-info-content.ts の定数を共有する。 */}
               <div className="hero-cta-group">
-                <TrackedLink
-                  href={CONSULT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                  event="cta_click"
-                  params={{ position: 'fv' }}
-                >
-                  <span>無料個別診断45分を予約する</span>
-                </TrackedLink>
+                {/* 2026-12-07 t iku指示: ヒーローの「無料個別診断45分を予約する」は削除。
+                    説明会の申込を主役（赤地・白抜き）にする。 */}
                 <TrackedLink
                   href="#apply"
-                  className="btn-secondary"
+                  className="btn-primary btn-primary-large"
                   event="cta_click"
                   params={{ position: 'schedule' }}
                 >
