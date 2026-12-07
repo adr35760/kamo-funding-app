@@ -1,0 +1,271 @@
+/* ===== 無料個別診断45分の中身（②分かること／④実績／⑤流れ）=====
+   2026-12-07 t iku指示「/seminar-info 上部をごっそり /consult へ移動」。
+   見た目は /seminar-info（src/styles/seminar-info.css）と揃えるが、
+   あちらは * / body / .container / .form-card などページ全体に効く
+   非スコープのCSSなので /consult には読み込まない。
+   代わりに必要な定義だけを .consult-diag 配下に写して持つ。
+   🔴 値を変えるときは seminar-info.css と同じ値にそろえる（見た目の差を作らない）。
+   ============================================================ */
+
+.consult-diag {
+  /* /consult の .container は 860px（フォーム用）。この中だけ /seminar-info と同じ 920px */
+  overflow-x: hidden;
+}
+.consult-diag .container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+/* 見出し：大きく＋金の下線（seminar-info.css の強化レイヤーと同じ） */
+.consult-diag h2 {
+  font-size: clamp(23px, 3.6vw, 36px);
+  font-weight: 900;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  line-break: strict;
+  position: relative;
+  padding-bottom: 14px;
+}
+.consult-diag h2::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: 0;
+  transform: translateX(-50%);
+  width: 84px; height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--kamo-red), var(--kamo-gold));
+  box-shadow: 0 2px 10px rgba(212, 160, 23, .35);
+  animation: cdiGlow 3.2s ease-in-out infinite;
+}
+.consult-diag h2 .accent { color: var(--kamo-red); font-weight: 900; position: relative; }
+.consult-diag .accent::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 8px;
+  background: linear-gradient(90deg, rgba(212,160,23,.35), rgba(230,0,18,.18));
+  border-radius: 4px;
+  z-index: -1;
+}
+.consult-diag h3 { font-size: clamp(19px, 2.4vw, 22px); font-weight: 900; }
+
+@keyframes cdiGlow {
+  0%, 100% { opacity: .85; transform: translateX(-50%) scaleX(1); }
+  50%      { opacity: 1;   transform: translateX(-50%) scaleX(1.15); }
+}
+@keyframes cdiPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(230, 0, 18, .45), 0 8px 24px rgba(230,0,18,.30); }
+  50%      { box-shadow: 0 0 0 14px rgba(230, 0, 18, 0), 0 12px 30px rgba(230,0,18,.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .consult-diag *, .consult-diag h2::after { animation: none !important; }
+}
+
+/* 共通CTA（seminar-info.css の .hero-cta と同じ） */
+.consult-diag .hero-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 24px; }
+.consult-diag .hero-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--kamo-white); color: var(--kamo-red);
+  padding: 18px 40px; border-radius: 100px;
+  font-weight: 900; font-size: 18px; text-align: center;
+  transition: all 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.consult-diag .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+.consult-diag .hero-cta--main {
+  animation: cdiPulse 2.6s ease-in-out infinite;
+  font-size: clamp(18px, 2.4vw, 21px);
+  padding: 20px 44px;
+}
+
+@media (max-width: 520px) {
+  .consult-diag .hero-cta-row .hero-cta { justify-content: center; font-size: 16px; padding: 15px 18px; min-height: 58px; width: 100%; }
+}
+
+/* ===== ② 無料診断で分かること ===== */
+.consult-diag .learn { padding: 64px 0; background: var(--kamo-light-bg); }
+.consult-diag .learn-title { text-align: center; margin-bottom: 40px; }
+.consult-diag .learn-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px; max-width: 980px; margin: 0 auto; align-items: stretch;
+}
+.consult-diag .learn-item {
+  position: relative;
+  display: flex; gap: 16px; align-items: center;
+  height: 100%; min-width: 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F8 100%);
+  border: 2px solid rgba(230, 0, 18, .14);
+  border-radius: 18px; padding: 20px 24px;
+  box-shadow: 0 10px 26px rgba(26, 26, 26, .07), inset 0 0 0 4px #fff;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.consult-diag .learn-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(230, 0, 18, .35);
+  box-shadow: 0 16px 34px rgba(230, 0, 18, .14), inset 0 0 0 4px #fff;
+}
+.consult-diag .learn-item::before {
+  content: '';
+  position: absolute; top: 0; left: 18px;
+  width: 44px; height: 5px; border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, var(--kamo-gold), var(--kamo-gold-light));
+}
+.consult-diag .learn-list--simple .learn-item p {
+  font-size: 17px; font-weight: 700; line-height: 1.7; color: var(--kamo-dark);
+  overflow-wrap: break-word; word-break: auto-phrase; line-break: strict;
+}
+.consult-diag .learn-lead {
+  margin: 32px auto 16px; text-align: center;
+  font-size: 18px; font-weight: 700; color: var(--kamo-dark);
+}
+.consult-diag .learn-cta-row { margin-top: 0; }
+.consult-diag .learn-cta-row .hero-cta--main {
+  background: var(--kamo-red); color: var(--kamo-white);
+  box-shadow: 0 4px 16px rgba(230, 0, 18, 0.25);
+}
+.consult-diag .learn-cta-row .hero-cta--main:hover {
+  background: var(--kamo-red-dark); color: var(--kamo-white);
+}
+.consult-diag .learn-note { margin-top: 12px; text-align: center; font-size: 14px; color: var(--kamo-gray); }
+.consult-diag .learn-note + .learn-note { margin-top: 4px; }
+
+@media (max-width: 768px) {
+  .consult-diag .learn-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .consult-diag .learn-list--simple .learn-item p { font-size: 16px; }
+  .consult-diag .learn-lead { font-size: 16.5px; }
+  .consult-diag .learn { padding: 48px 0; }
+}
+
+/* ===== ④ 実績・成功事例 ===== */
+.consult-diag .results { padding: 64px 0; background: var(--kamo-white); }
+.consult-diag .results-title { text-align: center; margin-bottom: 28px; }
+.consult-diag .results-stats-banner { margin: 0 auto 32px; max-width: 980px; }
+.consult-diag .results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.consult-diag .result-card {
+  position: relative;
+  display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F8 100%);
+  border: 2px solid rgba(230, 0, 18, .14);
+  border-radius: 18px; padding: 20px;
+  box-shadow: 0 10px 26px rgba(26, 26, 26, .07), inset 0 0 0 4px #fff;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.consult-diag .result-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(230, 0, 18, .35);
+  box-shadow: 0 16px 34px rgba(230, 0, 18, .14), inset 0 0 0 4px #fff;
+}
+.consult-diag .result-card::before {
+  content: '';
+  position: absolute; top: 0; left: 18px;
+  width: 44px; height: 5px; border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, var(--kamo-gold), var(--kamo-gold-light));
+}
+.consult-diag .result-card-title { font-size: 15px; font-weight: 700; line-height: 1.6; overflow-wrap: break-word; }
+.consult-diag .result-card-nums { margin-top: auto; display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+.consult-diag .result-card-raised {
+  font-family: var(--font-en); font-size: 20px; font-weight: 900; line-height: 1.3;
+  background: linear-gradient(180deg, #E60012 0%, #B8000E 60%, #D4A017 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.consult-diag .results-more { text-align: center; margin-top: 24px; font-size: 15px; font-weight: 700; color: var(--kamo-red); }
+
+/* 成功事例カード（画像つき） */
+.consult-diag .result-card--case { padding: 0; overflow: hidden; gap: 0; color: var(--kamo-dark) !important; }
+.consult-diag .result-card-media { display: block; aspect-ratio: 16 / 9; background: var(--kamo-light-bg); overflow: hidden; }
+.consult-diag .result-card-image { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.consult-diag .result-card-label {
+  align-self: flex-start; margin: 16px 20px 0; padding: 1px 10px;
+  border-radius: 100px; background: var(--kamo-light-bg); color: var(--kamo-gray);
+  font-size: 12px; font-weight: 700; line-height: 1.8;
+}
+.consult-diag .result-card--case .result-card-title { margin: 8px 20px 0; }
+.consult-diag .result-card--case .result-card-nums { margin: 12px 20px 20px; padding-top: 0; }
+.consult-diag .result-card-raised-label { font-size: 12px; font-weight: 700; color: var(--kamo-gray); }
+
+@media (max-width: 860px) {
+  .consult-diag .results-grid { grid-template-columns: 1fr; }
+  .consult-diag .result-card-title { font-size: 16px; }
+  .consult-diag .result-card--case .result-card-title { margin: 8px 16px 0; }
+  .consult-diag .result-card--case .result-card-nums { margin: 10px 16px 18px; }
+  .consult-diag .result-card-label { margin: 14px 16px 0; }
+  .consult-diag .results { padding: 48px 0; }
+}
+
+/* ===== ⑤ 無料個別診断45分の流れ ===== */
+.consult-diag .flow { padding: 64px 0; background: var(--kamo-light-bg); }
+.consult-diag .flow-title { text-align: center; margin-bottom: 32px; }
+.consult-diag .flow-list {
+  list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  max-width: 840px; margin: 0 auto;
+}
+.consult-diag .flow-step {
+  position: relative;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F8 100%);
+  border: 2px solid rgba(230, 0, 18, .14);
+  border-radius: 18px; padding: 32px 24px 30px; text-align: center;
+  box-shadow: 0 10px 26px rgba(26, 26, 26, .07), inset 0 0 0 4px #fff;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.consult-diag .flow-step:hover {
+  transform: translateY(-3px);
+  border-color: rgba(230, 0, 18, .35);
+  box-shadow: 0 16px 34px rgba(230, 0, 18, .14), inset 0 0 0 4px #fff;
+}
+.consult-diag .flow-step::before {
+  content: '';
+  position: absolute; top: 0; left: 18px;
+  width: 44px; height: 5px; border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, var(--kamo-gold), var(--kamo-gold-light));
+}
+.consult-diag .flow-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--kamo-red); color: var(--kamo-white);
+  font-family: var(--font-en); font-weight: 900; font-size: 20px; margin-bottom: 14px;
+  box-shadow: 0 0 0 6px rgba(230, 0, 18, 0.08);
+}
+.consult-diag .flow-step h3 { font-size: 18px; font-weight: 900; letter-spacing: .02em; margin-bottom: 10px; }
+.consult-diag .flow-step p { font-size: 14.5px; color: #4A4A4A; line-height: 1.9; }
+.consult-diag .flow-body-seg { white-space: nowrap; }
+
+/* 流れの下の予約バナー（/consult では同じページのフォームへ） */
+.consult-diag .seminar-flow-banner {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: min(100%, 560px); min-height: 88px; margin: 36px auto 0; padding: 18px 28px;
+  background: linear-gradient(135deg, #EB0013 0%, #C1000E 100%);
+  color: var(--kamo-white); text-decoration: none; text-align: center;
+  border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 24px rgba(230, 0, 18, 0.18);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.consult-diag .seminar-flow-banner-text {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  font-size: clamp(17px, 4.6vw, 21px); font-weight: 900; letter-spacing: .02em; line-height: 1.4;
+}
+.consult-diag .seminar-flow-banner-arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--kamo-white); color: var(--kamo-red); font-size: 15px; font-weight: 900;
+  transition: transform .2s ease;
+}
+.consult-diag .seminar-flow-banner-note { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; opacity: 0.94; }
+.consult-diag .seminar-flow-banner:hover { transform: translateY(-2px); border-color: #fff; box-shadow: 0 14px 30px rgba(230, 0, 18, 0.26); }
+.consult-diag .seminar-flow-banner:hover .seminar-flow-banner-arrow { transform: translateX(3px); }
+
+@media (max-width: 768px) {
+  .consult-diag .flow-list { grid-template-columns: 1fr; }
+  .consult-diag .flow-step { padding: 20px 18px; }
+  .consult-diag .flow { padding: 48px 0; }
+}
+
+/* スマホのバナー：390px幅で「…予約す／る」と1文字だけ割れないよう、
+   文字を少し詰めて1行に収める（収まらない幅では矢印だけが次行に落ちる） */
+@media (max-width: 520px) {
+  .consult-diag .seminar-flow-banner { padding: 16px 16px; }
+  .consult-diag .seminar-flow-banner-text {
+    flex-wrap: wrap; gap: 6px 10px;
+    font-size: 15.5px; letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .consult-diag .seminar-flow-banner-note { font-size: 12px; }
+}

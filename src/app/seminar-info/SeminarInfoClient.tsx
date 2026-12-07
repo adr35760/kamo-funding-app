@@ -10,14 +10,6 @@ import { captureUtm, getUtmPayload } from '@/lib/utm';
 import { captureReferralCode, getReferralPayload } from '@/lib/referral-link';
 import LegalFooter from '@/components/LegalFooter';
 import {
-  allSuccessCases,
-  caseImage,
-  formatManYen,
-  CASE_IMAGE_WIDTH,
-  CASE_IMAGE_HEIGHT,
-} from '@/lib/success-cases';
-import StatsBanner from '@/components/StatsBanner';
-import {
   CONSULT_URL,
   CONSULT_MINUTES,
   NUM_JISSEKI,
@@ -27,35 +19,6 @@ import {
 import { PLATFORM_FEE_SHORT } from '@/lib/site-fees';
 import TrackedLink from '@/components/TrackedLink';
 import { track } from '@/lib/analytics';
-
-/**
- * ④実績セクションで引用する成功事例（/success と同じ既存データを読む）。
- * 2026-11-22 t iku指示: 新商品・店舗開業・出版の3分野から1件ずつ。
- * 金額・見出し・画像は success-cases.ts が正で、ここでは slug と分野名だけ選ぶ
- * （数値を本文に書かない＝データ更新時に古い数字が残らない）。
- * リンク先は /success の各事例アンカー（article id = slug）。
- */
-const FEATURED_CASES = [
-  { slug: 'tenmeikaika', label: '新商品' },
-  { slug: 'akahoshi', label: '店舗開業' },
-  { slug: 'nakajima01', label: '出版' },
-] as const;
-
-/** ②無料診断で分かること（2026-11-22 t iku原稿の5項目） */
-const CONSULT_POINTS = [
-  'あなたの企画にクラファンが適しているか',
-  '目標金額とリターンの考え方',
-  '公開前に必要な準備',
-  '応援してくれる人を集めるための方法',
-  '掲載までの流れと必要な費用',
-];
-
-/** ⑤無料個別診断45分の流れ（3ステップ） */
-const FLOW_STEPS = [
-  { title: '予約', body: 'カレンダーから日時を選ぶ' },
-  { title: '当日伺うこと！', body: '実施アイディア／集めたい金額／時期など' },
-  { title: `オンライン${CONSULT_MINUTES}分`, body: 'Zoomで直接お話しします' },
-];
 
 /** ⑥説明会はこんな方に */
 const SEMINAR_FOR_YOU = ['まず全体像を聞きたい', '他の事例も聞きたい', '日程が合う'];
@@ -195,12 +158,6 @@ export default function SeminarInfoClient({
     }
   };
 
-  const featuredCases = FEATURED_CASES.flatMap(({ slug, label }) => {
-    const found = allSuccessCases().find(c => c.slug === slug);
-    if (!found || !('heading' in found)) return [];
-    return [{ slug, label, heading: found.heading, raised: found.raised }];
-  });
-
   return (
     <div className="seminar-info-page">
       <SiteHeader
@@ -249,106 +206,9 @@ export default function SeminarInfoClient({
         </div>
       </section>
 
-      {/* ===== ② 無料診断で分かること（2026-11-22 t iku原稿） ===== */}
-      <section className="learn">
-        <div className="container">
-          <div className="learn-title"><h2>無料診断で<span className="accent">分かること</span></h2></div>
-          <div className="learn-list learn-list--simple">
-            {CONSULT_POINTS.map(item => (
-              <div className="learn-item" key={item}>
-                <div className="kamo-icon kamo-icon-check sm"></div>
-                <div><p>{item}</p></div>
-              </div>
-            ))}
-          </div>
-          <p className="learn-lead">まずは企画段階でも構いません。</p>
-          <div className="hero-cta-row learn-cta-row">
-            <TrackedLink
-              href={CONSULT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hero-cta hero-cta--main"
-              event="cta_click"
-              params={{ position: 'consult' }}
-            >
-              <span>無料個別診断45分を予約する</span>
-            </TrackedLink>
-          </div>
-          <p className="learn-note">オンライン開催・診断無料</p>
-          <p className="learn-note">※掲載手数料は{PLATFORM_FEE_SHORT}。有償サポートは料金メニューのプランから選べます。</p>
-        </div>
-      </section>
-
-      {/* ===== ④ 実績・成功事例（2026-11-22 t iku指示） =====
-          旧「17億円・95%」の数値表示は廃止し、3ページ共通の StatsBanner に統一。
-          成功事例は新商品・店舗開業・出版から1件ずつ、/success の該当アンカーへ送る。 */}
-      <section className="results">
-        <div className="container">
-          <div className="results-title"><h2>実績・<span className="accent">成功事例</span></h2></div>
-          <StatsBanner className="results-stats-banner" />
-          <div className="results-grid">
-            {featuredCases.map(c => (
-              <a
-                key={c.slug}
-                href={`/success#${c.slug}`}
-                className="result-card result-card--case"
-              >
-                <span className="result-card-media">
-                  <img
-                    src={caseImage(c.slug)}
-                    alt={`${c.heading}（プロジェクトのメイン画像）`}
-                    width={CASE_IMAGE_WIDTH}
-                    height={CASE_IMAGE_HEIGHT}
-                    loading="lazy"
-                    className="result-card-image"
-                  />
-                </span>
-                <span className="result-card-label">{c.label}</span>
-                <h3 className="result-card-title">{c.heading}</h3>
-                <span className="result-card-nums">
-                  <span className="result-card-raised-label">支援総額</span>
-                  <span className="result-card-raised">{formatManYen(c.raised)}</span>
-                </span>
-              </a>
-            ))}
-          </div>
-          <p className="results-more"><a href="/success">成功事例をすべて見る →</a></p>
-        </div>
-      </section>
-
-      {/* ===== ⑤ 無料個別診断45分の流れ ===== */}
-      <section className="flow">
-        <div className="container">
-          <div className="flow-title"><h2>無料個別診断45分の<span className="accent">流れ</span></h2></div>
-          <ol className="flow-list">
-            {FLOW_STEPS.map((step, i) => (
-              <li className="flow-step" key={step.title}>
-                <span className="flow-num">{i + 1}</span>
-                <h3>{step.title}</h3>
-                <p>
-                  {step.body.split('／').map((seg, si, arr) => (
-                    <span key={si}><span className="flow-body-seg">{seg}</span>{si < arr.length - 1 ? '／' : ''}</span>
-                  ))}
-                </p>
-              </li>
-            ))}
-          </ol>
-
-          {/* 2026-11-02 t iku指示: 無料個別診断45分の流れの下に予約バナー */}
-          <TrackedLink
-            href={CONSULT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="seminar-flow-banner"
-            event="cta_click"
-            params={{ position: 'consult' }}
-          >
-            <span className="seminar-flow-banner-text">無料個別診断45分を予約する<span className="seminar-flow-banner-arrow">→</span></span>
-            <span className="seminar-flow-banner-note">無料・{CONSULT_MINUTES}分・オンライン</span>
-          </TrackedLink>
-        </div>
-      </section>
-
+      {/* ===== 2026-12-07 t iku指示: ②無料診断で分かること／④実績・成功事例／⑤無料個別診断45分の流れは
+             /consult へ移動した（src/components/ConsultDiagnosisSections.tsx）。
+             このページには残さない（同じ内容を2ページに置かない）。 ===== */}
       {/* ===== ⑥ 説明会はこんな方に（既存コンテンツの集約＋日程＋申込） =====
           2026-12-07 t iku指示: #schedule は「ここからは別のお申し込み」の先頭に着地させる
           （日程リストではなく、掲載説明会の説明＋申込の入り口を見せる） */}
@@ -361,7 +221,8 @@ export default function SeminarInfoClient({
             <span className="seminar-divider-line" aria-hidden="true" />
           </div>
           <p className="seminar-divider-note">
-            上は<strong>無料個別診断45分のご予約</strong>、ここからは<strong>掲載のお申し込み</strong>です。
+            {/* 2026-12-07: 上（②④⑤）を /consult へ移したので「上は…」の参照を外す */}
+            ここからは<strong>掲載のお申し込み</strong>です。
           </p>
           {/* 2026-11-02 t iku指示: 説明会を経ずに掲載を希望する人向けの導線を、見出しの上に置く */}
           <a href="/apply-listing" className="seminar-listing-banner">

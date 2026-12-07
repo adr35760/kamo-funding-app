@@ -6,6 +6,10 @@
 .consult-page .apply-error p { margin: 0 0 4px; }
 .consult-page .apply-error p:last-child { margin-bottom: 0; }
 
+/* 2026-12-07: 同じページの「無料個別診断45分を予約する」バナーから
+   #apply（フォーム）へ移るとき、固定ヘッダーに隠れないようにする */
+.consult-page #apply { scroll-margin-top: 96px; }
+
 /* 送信ボタンはKAMOの主CTA色（赤）。共有元は紺・緑なので、このページだけ上書き */
 .consult-page .form-submit { background: var(--kamo-red); }
 .consult-page .form-submit:hover { background: var(--kamo-red-dark); }

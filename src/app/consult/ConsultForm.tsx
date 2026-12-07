@@ -6,6 +6,7 @@ import '@/styles/listing-apply.css';
 import '@/styles/consult.css';
 import SiteHeader from '@/components/SiteHeader';
 import LegalFooter from '@/components/LegalFooter';
+import ConsultDiagnosisSections from '@/components/ConsultDiagnosisSections';
 import {
   CONSULT_CALENDAR_URL,
   CONSULT_CALENDAR_EMBED_URL,
@@ -246,6 +247,11 @@ export default function ConsultForm() {
           </p>
         </div>
       </section>
+
+      {/* ===== 2026-12-07 t iku指示: /seminar-info 上部（②分かること／④実績／⑤流れ）を
+             ここへ移動。フォームの直前・見出しの直後に置く。
+             予約CTAは同じページのフォーム（#apply）へ移す（外部遷移にしない）。 ===== */}
+      <ConsultDiagnosisSections ctaHref="#apply" />
 
       <section className="form-section" id="apply">
         <div className="container">
