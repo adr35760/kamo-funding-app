@@ -22,6 +22,13 @@ export type ConsultCategory = (typeof CONSULT_CATEGORIES)[number];
 /** 挑戦・相談の概要の上限（§10 textarea 500字） */
 export const CONSULT_SUMMARY_MAX = 500;
 
+/**
+ * 希望する調達金額の上限（任意・自由記入）。
+ * 🔴 /consult（CONSULT_AMOUNT_MAX）と同じ100文字。2つの入口で保存先が同じ
+ *    （consult_bookings.amount）になったので、長さの上限も揃える（2026-12-07）。
+ */
+export const CONSULT_AMOUNT_MAX = 100;
+
 /** LPのフォームから送られてくる値（APIの入力） */
 export interface ConsultInput {
   name: string;
@@ -29,6 +36,8 @@ export interface ConsultInput {
   phone: string;
   category: string;
   summary: string;
+  /** 希望する調達金額（任意・自由記入。2026-12-07〜） */
+  amount?: string;
   agree: boolean;
   /** どのカードから来たか（1〜4）。計測・優先度付け用。未指定可 */
   entrance?: number;
@@ -42,6 +51,8 @@ export interface ConsultValue {
   phone: string;
   category: ConsultCategory;
   summary: string;
+  /** 未入力は空文字（DBには '' か null を入れる） */
+  amount: string;
   agree: true;
   entrance: number | null;
   source: string;
@@ -74,6 +85,8 @@ export function validateConsult(
   const phone = String(body.phone ?? '').trim();
   const category = String(body.category ?? '').trim();
   const summary = String(body.summary ?? '').trim();
+  // 希望金額は任意。長すぎる値は弾かずに切る（入力を失わせない）
+  const amount = String(body.amount ?? '').trim().slice(0, CONSULT_AMOUNT_MAX);
 
   if (!name) errors.push('氏名を入力してください');
   if (name.length > 100) errors.push('氏名が長すぎます（100文字以内）');
@@ -105,6 +118,7 @@ export function validateConsult(
       phone,
       category: category as ConsultCategory,
       summary,
+      amount,
       agree: true,
       entrance: Number.isInteger(entranceNum) && entranceNum >= 1 && entranceNum <= 4 ? entranceNum : null,
       source: String(body.source ?? 'top-lp').slice(0, 60),

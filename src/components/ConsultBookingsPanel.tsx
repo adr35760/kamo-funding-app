@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { sourceLabel } from '@/lib/consult-dashboard';
 
 /**
  * 管理画面「相談（/consult）」タブ。
@@ -47,6 +48,7 @@ interface ConsultBooking {
   amount: string | null;
   /** その他の相談事項（2026-12-04〜任意） */
   other: string | null;
+  /** 入口（consult＝/consult診断、top-lp＝トップページ、lp＝/lp …）2026-12-07〜一覧に表示 */
   source: string | null;
   /** 完了画面で「予約しました」を押した記録（クリックの記録） */
   booked_at: string | null;
@@ -868,6 +870,7 @@ export default function ConsultBookingsPanel() {
                   <tr>
                     <th style={thStyle}>受信日時</th>
                     <th style={thStyle}>氏名</th>
+                    <th style={thStyle}>入口</th>
                     <th style={thStyle}>カテゴリー</th>
                     <th style={thStyle}>年齢</th>
                     <th style={thStyle}>メール</th>
@@ -891,6 +894,9 @@ export default function ConsultBookingsPanel() {
                       <tr key={b.id}>
                         <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{formatJst(b.created_at)}</td>
                         <td style={{ ...tdStyle, fontWeight: 700, whiteSpace: 'nowrap' }}>{b.name}</td>
+                        <td style={{ ...tdStyle, whiteSpace: 'nowrap', fontSize: 12, color: '#333' }}>
+                          {b.source ? sourceLabel(b.source) : '—'}
+                        </td>
                         <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{b.category ?? '—'}</td>
                         <td style={tdStyle}>{b.age ?? '—'}</td>
                         <td style={tdStyle}>

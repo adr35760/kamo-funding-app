@@ -36,6 +36,7 @@ import {
   CASE_IMAGE_HEIGHT,
 } from '@/lib/success-cases';
 import {
+  CONSULT_AMOUNT_MAX,
   CONSULT_CATEGORIES,
   CONSULT_SUMMARY_MAX,
   validateConsult,
@@ -152,6 +153,8 @@ export default function TopLandingPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [summary, setSummary] = useState('');
+  /** 希望する調達金額（任意・自由記入。2026-12-07〜/consult と同じ項目） */
+  const [amount, setAmount] = useState('');
   const [agree, setAgree] = useState(false);
   const [status, setStatus] = useState<SubmitState>('idle');
   const [errors, setErrors] = useState<string[]>([]);
@@ -247,6 +250,7 @@ export default function TopLandingPage() {
         phone,
         category,
         summary,
+        amount,
         agree,
         entrance: formEntrance,
         source: 'top-lp',
@@ -285,7 +289,7 @@ export default function TopLandingPage() {
         setStatus('error');
       }
     },
-    [name, email, phone, category, summary, agree, formEntrance]
+    [name, email, phone, category, summary, amount, agree, formEntrance]
   );
 
   const submitting = status === 'submitting';
@@ -998,6 +1002,23 @@ export default function TopLandingPage() {
                   <p className="tlp-counter">
                     {summary.length} / {CONSULT_SUMMARY_MAX}文字
                   </p>
+                </div>
+
+                <div className="tlp-field">
+                  <label className="tlp-label" htmlFor="consult-amount">
+                    希望する調達金額<span className="tlp-optional">任意</span>
+                  </label>
+                  <input
+                    id="consult-amount"
+                    className="tlp-input"
+                    type="text"
+                    name="amount"
+                    maxLength={CONSULT_AMOUNT_MAX}
+                    placeholder="例：100万円（未定でも構いません）"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    onFocus={onFormStart}
+                  />
                 </div>
 
                 <label className="tlp-consent">

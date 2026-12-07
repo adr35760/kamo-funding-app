@@ -72,7 +72,12 @@ export interface InquiryRow {
   created_at: string;
 }
 
-/** トップ・LPの診断フォーム（consult_requests）。ファネル外の参考値 */
+/**
+ * トップ・LPの診断フォーム（consult_requests）。ファネル外の参考値。
+ * 🔴 2026-12-07〜 トップ／LPの申込は consult_bookings にも入る。
+ *    呼び出し側（API）が「consult_bookings に同じメールがある行」を除いて渡す。
+ *    PII（メール）はこのモジュールに渡さない＝突合はAPI側で行う。
+ */
 export interface ConsultRequestRow {
   source: string | null;
   created_at: string;

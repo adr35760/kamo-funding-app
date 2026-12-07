@@ -184,14 +184,37 @@ export async function GET() {
     );
     if (!inquiryRes.error) inquiries = inquiryRes.rows;
 
-    /* 5) トップ・LPの診断フォーム（参考値。ファネルには入れない） */
+    /* 5) トップ・LPの診断フォーム（参考値。ファネルには入れない）
+       🔴 2026-12-07〜 トップ／LPの申込も consult_bookings に保存するので、
+          同じメールが consult_bookings にある行は「参考」から除く（同じ人を2箇所に数えない）。
+          突合にだけメールを使い、集計モジュールにもレスポンスにも渡さない（PIIを出さない）。 */
     let consultationRequests: ConsultRequestRow[] | null = null;
-    const reqRes = await fetchPaged<ConsultRequestRow>(
+    const reqRes = await fetchPaged<ConsultRequestRow & { email?: string | null }>(
       'consult_requests',
-      'source, created_at',
+      'email, source, created_at',
       (q) => q.gte('created_at', win.curStart).lt('created_at', win.curEnd)
     );
-    if (!reqRes.error) consultationRequests = reqRes.rows;
+    if (!reqRes.error) {
+      // consult_bookings 側のメール（同じ月）。読めなければ重複除去はせず全部を参考に出す
+      const bookedEmails = new Set<string>();
+      const emailRes = await fetchPaged<{ email: string | null }>(
+        'consult_bookings',
+        'email',
+        (q) => q.gte('created_at', win.curStart).lt('created_at', win.curEnd)
+      );
+      if (!emailRes.error) {
+        for (const row of emailRes.rows) {
+          const key = (row.email ?? '').trim().toLowerCase();
+          if (key) bookedEmails.add(key);
+        }
+      }
+      consultationRequests = reqRes.rows
+        .filter((row) => {
+          const key = (row.email ?? '').trim().toLowerCase();
+          return !key || !bookedEmails.has(key);
+        })
+        .map((row) => ({ source: row.source, created_at: row.created_at }));
+    }
 
     const data = buildConsultDashboard({
       bookings: bookings.rows,

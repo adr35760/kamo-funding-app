@@ -824,6 +824,23 @@
   line-height: 1.8;
   vertical-align: middle;
 }
+/* 任意項目のバッジ（2026-12-07・希望する調達金額）。必須バッジと対の見た目 */
+.tlp-optional {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #eef1f4;
+  color: #5b6672;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.8;
+  vertical-align: middle;
+}
+.tlp-page .tlp-optional {
+  background: #eceff3;
+  color: #56616e;
+}
 .tlp-input {
   display: block;
   width: 100%;
