@@ -98,6 +98,28 @@ export const CONSULT_PLANS: ConsultPlan[] = [
   },
 ];
 
+/**
+ * 単発の相談メニュー（2026-12-07 t iku指示）。
+ * 60分・15,000円（税込）。**いまクラウドファンディングを実施中の方**向け。
+ * 申込は公式LINEから日程を確認する形（予約フォームは使わない）。
+ * 🔴 LINEのURLは t iku から届いた公式アカウント（2026-12-07）。
+ */
+export const LINE_URL = 'https://lin.ee/VXnLjGu';
+
+export const ANYTIME_CONSULT = {
+  name: '60分クラファンなんでも相談',
+  price: 15000,
+  /** 料金の下の一行 */
+  sub: 'オンライン個別相談',
+  /** 補足（複数行） */
+  lines: ['リアル開催も定期実施中'],
+  /** 対象の注記 */
+  note: '＊現在実施中の方のみ',
+  cta: '日程の確認',
+  href: LINE_URL,
+  ctaHelp: '公式LINEで日程を調整します',
+} as const;
+
 export interface OfficePlan {
   name: string;
   price: number;

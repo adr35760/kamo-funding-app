@@ -439,3 +439,99 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== 2026-12-07 t iku指示: 60分クラファンなんでも相談（実施中の方向け・LINEで日程確認） ===== */
+.pricing-page .anytime {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 0;
+  padding: 22px 24px;
+  background: #fbf7ee;
+  border: 1px solid rgba(200, 144, 26, 0.5);
+  border-radius: 8px;
+}
+.pricing-page .anytime-main {
+  min-width: 240px;
+  flex: 1 1 320px;
+}
+.pricing-page .anytime-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #b07d12;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pricing-page .anytime h3 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+.pricing-page .anytime-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-sub);
+}
+.pricing-page .anytime-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink-sub);
+}
+.pricing-page .anytime-lines li::before {
+  content: '・';
+}
+.pricing-page .anytime-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #922033;
+  font-weight: 700;
+}
+.pricing-page .anytime-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 220px;
+}
+.pricing-page .anytime-price {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--crimson, #b3122e);
+}
+.pricing-page .anytime-price small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-sub);
+}
+.pricing-page .anytime-side .btn {
+  width: 100%;
+  min-width: 220px;
+  text-align: center;
+}
+.pricing-page .anytime-help {
+  font-size: 12px;
+  color: var(--ink-sub);
+}
+@media (max-width: 767px) {
+  .pricing-page .anytime {
+    padding: 18px;
+  }
+  .pricing-page .anytime-side {
+    align-items: stretch;
+    min-width: 100%;
+  }
+  .pricing-page .anytime-side .btn {
+    min-width: 0;
+  }
+}

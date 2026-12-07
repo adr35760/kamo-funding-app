@@ -8,6 +8,7 @@ import {
   COMPARISON_NOTE,
   COMPARISON_ROWS,
   CONSULT_PLANS,
+  ANYTIME_CONSULT,
   OFFICE_PLANS,
   PRICING_FAQ,
   PRICING_OPTIONS,
@@ -76,7 +77,7 @@ export default function MenuPage() {
             <div className="heading">
               <div className="eyebrow">CONSULTING</div>
               <h2>コンサルティングプラン</h2>
-              <p>取り組み方に合わせて、4つのプランからお選びください。</p>
+              <p>取り組み方に合わせて、4つのプランからお選びください。実施中の方向けの単発相談もあります。</p>
             </div>
 
             <div className="grid four" id="consultCards">
@@ -120,6 +121,36 @@ export default function MenuPage() {
                 );
               })}
             </div>
+
+            {/* 2026-12-07 t iku指示: 60分クラファンなんでも相談（実施中の方向け・LINEで日程確認） */}
+            <aside className="anytime" aria-label={ANYTIME_CONSULT.name}>
+              <div className="anytime-main">
+                <span className="anytime-tag">実施中の方向け</span>
+                <h3>{ANYTIME_CONSULT.name}</h3>
+                <p className="anytime-sub">{ANYTIME_CONSULT.sub}</p>
+                <ul className="anytime-lines">
+                  {ANYTIME_CONSULT.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                <p className="anytime-note">{ANYTIME_CONSULT.note}</p>
+              </div>
+              <div className="anytime-side">
+                <div className="anytime-price">
+                  {yen(ANYTIME_CONSULT.price)} <small>税込</small>
+                </div>
+                <a
+                  className="btn"
+                  href={ANYTIME_CONSULT.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {ANYTIME_CONSULT.cta}
+                  <span aria-hidden="true"> →</span>
+                </a>
+                <span className="anytime-help">{ANYTIME_CONSULT.ctaHelp}</span>
+              </div>
+            </aside>
 
             <div className="tablewrap">
               <table>
