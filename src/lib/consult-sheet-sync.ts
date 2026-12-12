@@ -5,7 +5,7 @@ import {
   SheetError,
   getConsultSheetId,
   isSheetsConfigured,
-  readSheetValues,
+  readConsultSheetValues,
 } from '@/lib/google-sheets';
 
 /**
@@ -447,7 +447,7 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
   // 1) シートを読む（読み取り専用）
   let values: string[][];
   try {
-    const read = await readSheetValues();
+    const read = await readConsultSheetValues();
     values = read.values;
   } catch (e) {
     const isSheetError = e instanceof SheetError;

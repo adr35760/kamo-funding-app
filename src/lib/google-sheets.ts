@@ -189,6 +189,51 @@ export async function readSheetValues(
 }
 
 /**
+ * 「申込者」タブを読む。
+ *
+ * 🔴 タブ名が変わっても動くように、読めなかったときだけ**シートID（gid）から名前を引き直して**
+ *    1回だけ再試行する（t iku がタブ名を変えても同期が止まらない）。
+ *    通常はAPI呼び出し1回で済む（毎朝のcronなので無駄な呼び出しを増やさない）。
+ */
+export async function readConsultSheetValues(
+  spreadsheetId: string = getConsultSheetId()
+): Promise<ReadSheetResult> {
+  try {
+    return await readSheetValues(consultSheetRange(), spreadsheetId);
+  } catch (e) {
+    // 範囲が解釈できない（＝タブ名が違う）以外はそのまま返す
+    if (!(e instanceof SheetError) || e.code !== 'http_error') throw e;
+    const title = await findSheetTitleById(spreadsheetId, CONSULT_SHEET_GID);
+    if (!title || title === CONSULT_SHEET_TAB) throw e;
+    console.warn('[google-sheets] 「申込者」タブが見つからないため、シートIDから名前を取得して再試行します');
+    return readSheetValues(`'${title}'!A1:Z1000`, spreadsheetId);
+  }
+}
+
+/** シートID（gid）からタブ名を引く（見つからなければ null） */
+export async function findSheetTitleById(
+  spreadsheetId: string,
+  gid: number
+): Promise<string | null> {
+  try {
+    const token = await getAccessToken();
+    const url = `${SHEETS_API}/${encodeURIComponent(spreadsheetId)}?fields=sheets.properties(sheetId,title)`;
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      sheets?: { properties?: { sheetId?: number; title?: string } }[];
+    };
+    for (const sheet of json.sheets ?? []) {
+      const props = sheet.properties;
+      if (props && Number(props.sheetId) === gid && typeof props.title === 'string') return props.title;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Googleの応答から「何をすれば直るか」を切り分ける。
  *   403 + API無効 → api_disabled（Cloud ConsoleでSheets APIを有効化）
  *   403 + 権限なし → not_shared（シートをサービスアカウントに閲覧者で共有）
