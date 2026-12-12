@@ -129,7 +129,7 @@ function formatSyncAt(iso: string | null | undefined): string {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return '';
   const d = new Date(ms + 9 * 60 * 60 * 1000);
-  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const hh = d.getUTCHours();
   const mm = String(d.getUTCMinutes()).padStart(2, '0');
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${hh}:${mm}`;
 }
@@ -1306,8 +1306,8 @@ export default function ConsultBookingsPanel() {
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   const [syncError, setSyncError] = useState('');
-  /** スプレッドシート同期（2026-12-12）: 鍵があるか・最後の結果・実行中 */
-  const [sheetConfigured, setSheetConfigured] = useState(false);
+  /** スプレッドシート同期（2026-12-12）: 鍵があるか（null＝まだ分からない）・最後の結果・実行中 */
+  const [sheetConfigured, setSheetConfigured] = useState<boolean | null>(null);
   const [sheetSyncing, setSheetSyncing] = useState(false);
   const [sheetMessage, setSheetMessage] = useState('');
   const [sheetError, setSheetError] = useState('');
@@ -1753,13 +1753,15 @@ export default function ConsultBookingsPanel() {
             <strong>「予約しました」のクリック</strong>は別の列・別の件数で出しています。
           </p>
           <p style={{ fontSize: 12, color: '#666', marginTop: 4 }}>
-            {!sheetConfigured
+            {sheetConfigured === null
+              ? 'スプレッドシート同期: 状態を取得できませんでした（「再読み込み」で再取得してください）。'
+              : sheetConfigured === false
               ? 'スプレッドシート同期: 鍵（GOOGLE_SA_JSON）が未設定のため待機中です。'
               : lastSheetSync
-                ? `スプレッドシート同期 — 最終同期: ${formatSyncAt(lastSheetSync.ran_at)}${
-                    lastSheetSync.ok ? '' : '（失敗）'
-                  }／${summarizeRun(lastSheetSync)}${
-                    lastSheetSync.ok ? '' : `：${lastSheetSync.message ?? ''}`
+                ? `スプレッドシート同期 — 最終同期: ${formatSyncAt(lastSheetSync.ran_at)}／${
+                    lastSheetSync.ok
+                      ? summarizeRun(lastSheetSync)
+                      : `失敗：${lastSheetSync.message ?? '理由不明'}`
                   }（毎朝8:00に自動で実行）`
                 : 'スプレッドシート同期 — まだ実行していません（毎朝8:00に自動で実行されます）'}
             {!rankAvailable && ' ※ランク列はDBにまだありません（SQL未実行）'}
@@ -1802,7 +1804,7 @@ export default function ConsultBookingsPanel() {
               {syncing ? '取得中…' : '今すぐ取得'}
             </button>
           )}
-          {sheetConfigured && (
+          {sheetConfigured === true && (
             <button
               onClick={runSheetSync}
               disabled={sheetSyncing}

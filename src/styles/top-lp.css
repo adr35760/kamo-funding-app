@@ -260,6 +260,9 @@
   }
 }
 .tlp-hero-note {
+  /* 2026-12-13 t iku指示: 白い注記の幅を上の帯（実績枠・青/赤ボタン＝560px）と揃える */
+  width: 100%;
+  max-width: 560px;
   margin-top: 8px;
   color: rgba(255, 255, 255, 0.86);
   font-size: 13px;
