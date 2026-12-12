@@ -427,6 +427,8 @@ interface RunOptions {
   dryRun?: boolean;
   /** 既存の申込を持っている場合に使う（テスト用） */
   client?: SupabaseClient;
+  /** すでに読んだシートの値を使う（テスト用。指定時はSheets APIを呼ばない） */
+  values?: string[][];
 }
 
 /**
@@ -436,7 +438,7 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
   const ranAt = new Date().toISOString();
   const dryRun = Boolean(options.dryRun);
 
-  if (!isSheetsConfigured()) {
+  if (!isSheetsConfigured() && !options.values) {
     return {
       ...emptyResult(ranAt),
       skipped: 'no_credentials',
@@ -447,8 +449,7 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
   // 1) シートを読む（読み取り専用）
   let values: string[][];
   try {
-    const read = await readConsultSheetValues();
-    values = read.values;
+    values = options.values ?? (await readConsultSheetValues()).values;
   } catch (e) {
     const isSheetError = e instanceof SheetError;
     const message = e instanceof Error ? e.message : String(e);
@@ -613,13 +614,16 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
             result.created += 1;
             const newId = (retry.data?.[0] as { id?: string } | undefined)?.id;
             if (newId) {
-              await appendConsultHistory({
-                bookingId: newId,
-                kind: 'sync',
-                title: 'スプレッドシートから追加',
-                detail: [`${SHEET_COLUMNS.state}: ${row.state || '—'}`, `入口: ${SHEET_SOURCE}`].join(' / '),
-                actor: 'シート同期',
-              });
+              await appendConsultHistory(
+                {
+                  bookingId: newId,
+                  kind: 'sync',
+                  title: 'スプレッドシートから追加',
+                  detail: [`${SHEET_COLUMNS.state}: ${row.state || '—'}`, `入口: ${SHEET_SOURCE}`].join(' / '),
+                  actor: 'シート同期',
+                },
+                options.client
+              );
             }
             continue;
           }
@@ -629,13 +633,16 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
 
         const newId = (inserted?.[0] as { id?: string } | undefined)?.id;
         if (newId) {
-          await appendConsultHistory({
-            bookingId: newId,
-            kind: 'sync',
-            title: 'スプレッドシートから追加',
-            detail: [`${SHEET_COLUMNS.state}: ${row.state || '—'}`, `入口: ${SHEET_SOURCE}`].join(' / '),
-            actor: 'シート同期',
-          });
+          await appendConsultHistory(
+            {
+              bookingId: newId,
+              kind: 'sync',
+              title: 'スプレッドシートから追加',
+              detail: [`${SHEET_COLUMNS.state}: ${row.state || '—'}`, `入口: ${SHEET_SOURCE}`].join(' / '),
+              actor: 'シート同期',
+            },
+            options.client
+          );
         }
         continue;
       }
@@ -675,13 +682,16 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
       }
 
       // 値が変わった行だけ履歴を1行足す（毎回全件に作らない）
-      await appendConsultHistory({
-        bookingId: existing.id,
-        kind: 'sync',
-        title: 'スプレッドシートから同期',
-        detail: summarizeChanges(diff.changed),
-        actor: 'シート同期',
-      });
+      await appendConsultHistory(
+        {
+          bookingId: existing.id,
+          kind: 'sync',
+          title: 'スプレッドシートから同期',
+          detail: summarizeChanges(diff.changed),
+          actor: 'シート同期',
+        },
+        options.client
+      );
     } catch (e) {
       result.errors.push({
         line: row.line,
