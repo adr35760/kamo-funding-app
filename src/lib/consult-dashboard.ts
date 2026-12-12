@@ -241,6 +241,7 @@ const SOURCE_LABELS: Record<string, string> = {
   seminar: 'セミナー',
   'real-seminar': 'リアルセミナー',
   direct: '直接',
+  sheet: 'スプレッドシート',
 };
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];

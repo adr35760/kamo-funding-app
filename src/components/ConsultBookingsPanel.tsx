@@ -93,6 +93,8 @@ interface ConsultBooking {
   event_tags?: string[] | null;
   last_contacted_at?: string | null;
   contact_note?: string | null;
+  /** スプレッドシートの「ランク」（2026-12-12・SQL未実行のDBでは無い） */
+  rank?: string | null;
 }
 
 /** 種別ごとの前回送信日時（bookingId → templateId → ISO） */
@@ -105,7 +107,44 @@ interface HistoryState {
   error?: string;
 }
 
+/** スプレッドシート同期の最後の実行結果（/api/admin/consult が返す） */
+interface SheetSyncRun {
+  ran_at: string;
+  ok: boolean;
+  trigger: string | null;
+  fetched: number | null;
+  created: number | null;
+  updated: number | null;
+  unchanged: number | null;
+  error_count: number | null;
+  message: string | null;
+  reason: string | null;
+}
+
 type FilterKey = 'all' | 'confirmed' | 'clicked' | 'unbooked' | 'candidate' | 'due';
+
+/** JST の「M/D H:mm」。ISO でなければ空 */
+function formatSyncAt(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return '';
+  const d = new Date(ms + 9 * 60 * 60 * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${hh}:${mm}`;
+}
+
+/** 同期結果の1行要約（例: 更新3件・新規1件） */
+function summarizeRun(run: SheetSyncRun | null): string {
+  if (!run) return '';
+  if (!run.ok) return run.message || '同期に失敗しました';
+  const parts: string[] = [];
+  if (run.created) parts.push(`新規${run.created}件`);
+  if (run.updated) parts.push(`更新${run.updated}件`);
+  if (!run.created && !run.updated) parts.push('変更なし');
+  if (run.error_count) parts.push(`エラー${run.error_count}件`);
+  return parts.join('・');
+}
 
 const APPOINTMENT_STATUSES = ['予約済', '実施', 'キャンセル', '変更'] as const;
 
@@ -1267,6 +1306,14 @@ export default function ConsultBookingsPanel() {
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   const [syncError, setSyncError] = useState('');
+  /** スプレッドシート同期（2026-12-12）: 鍵があるか・最後の結果・実行中 */
+  const [sheetConfigured, setSheetConfigured] = useState(false);
+  const [sheetSyncing, setSheetSyncing] = useState(false);
+  const [sheetMessage, setSheetMessage] = useState('');
+  const [sheetError, setSheetError] = useState('');
+  const [lastSheetSync, setLastSheetSync] = useState<SheetSyncRun | null>(null);
+  /** ランク列がDBにあるか（SQL未実行なら false） */
+  const [rankAvailable, setRankAvailable] = useState(true);
   const [contractAvailable, setContractAvailable] = useState(true);
   const [openContractId, setOpenContractId] = useState<string | null>(null);
   const [contractMessages, setContractMessages] = useState<Record<string, string>>({});
@@ -1302,6 +1349,9 @@ export default function ConsultBookingsPanel() {
         mailLogAvailable?: boolean;
         mailSends?: MailSendMap;
         historyAvailable?: boolean;
+        sheetConfigured?: boolean;
+        sheetSync?: SheetSyncRun | null;
+        rankAvailable?: boolean;
         error?: string;
       };
       if (!res.ok || !json.ok) {
@@ -1318,6 +1368,9 @@ export default function ConsultBookingsPanel() {
         setMailLogAvailable(json.mailLogAvailable !== false);
         setMailSends(json.mailSends ?? {});
         setHistoryAvailable(json.historyAvailable !== false);
+        setSheetConfigured(Boolean(json.sheetConfigured));
+        setLastSheetSync(json.sheetSync ?? null);
+        setRankAvailable(json.rankAvailable !== false);
       }
     } catch {
       setBookings(null);
@@ -1527,6 +1580,60 @@ export default function ConsultBookingsPanel() {
     }
   };
 
+  /**
+   * スプレッドシート「申込者」タブを今すぐ反映する（2026-12-12 t iku依頼）。
+   * 🔴 実行してもアプリ側の申込は消えない（シートに無い行は触らない）。
+   */
+  const runSheetSync = async () => {
+    setSheetSyncing(true);
+    setSheetMessage('');
+    setSheetError('');
+    try {
+      const res = await fetch('/api/admin/consult/sync', { method: 'POST' });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        skipped?: string;
+        fetched?: number;
+        created?: number;
+        updated?: number;
+        unchanged?: number;
+        errors?: { line: number; message: string }[];
+        message?: string;
+        reason?: string;
+        ranAt?: string;
+      };
+      if (json.skipped === 'no_credentials') {
+        setSheetError('Googleの鍵（GOOGLE_SA_JSON）が未設定のため、シートを読めません（設定待ち）');
+      } else if (!res.ok && !json.message) {
+        setSheetError('シートを読み込めませんでした');
+      } else if (json.ok === false) {
+        // シート未共有・Sheets API 無効はここに来る（設定で直る）
+        setSheetError(json.message || 'シートを読み込めませんでした');
+      } else {
+        const parts: string[] = [];
+        if (json.created) parts.push(`新規${json.created}件`);
+        if (json.updated) parts.push(`更新${json.updated}件`);
+        if (!json.created && !json.updated) parts.push('変更なし');
+        if (json.unchanged) parts.push(`変更なし${json.unchanged}件`);
+        if (json.errors?.length) parts.push(`エラー${json.errors.length}件`);
+        setSheetMessage(`シート${json.fetched ?? 0}行を読み、${parts.join('・')}`);
+        if (json.errors?.length) {
+          setSheetError(
+            json.errors
+              .slice(0, 3)
+              .map((e) => `${e.line}行目: ${e.message}`)
+              .join(' / ')
+          );
+        }
+        await load();
+      }
+    } catch {
+      setSheetError('シートを読み込めませんでした（通信エラー）');
+    } finally {
+      setSheetSyncing(false);
+    }
+  };
+
   const rows = useMemo(() => bookings ?? [], [bookings]);
 
   const counts = useMemo(() => {
@@ -1645,6 +1752,18 @@ export default function ConsultBookingsPanel() {
             申込 → 予約 → 実施 → 成約 の流れを1行で追えます。<strong>カレンダーの実予約</strong>と
             <strong>「予約しました」のクリック</strong>は別の列・別の件数で出しています。
           </p>
+          <p style={{ fontSize: 12, color: '#666', marginTop: 4 }}>
+            {!sheetConfigured
+              ? 'スプレッドシート同期: 鍵（GOOGLE_SA_JSON）が未設定のため待機中です。'
+              : lastSheetSync
+                ? `スプレッドシート同期 — 最終同期: ${formatSyncAt(lastSheetSync.ran_at)}${
+                    lastSheetSync.ok ? '' : '（失敗）'
+                  }／${summarizeRun(lastSheetSync)}${
+                    lastSheetSync.ok ? '' : `：${lastSheetSync.message ?? ''}`
+                  }（毎朝8:00に自動で実行）`
+                : 'スプレッドシート同期 — まだ実行していません（毎朝8:00に自動で実行されます）'}
+            {!rankAvailable && ' ※ランク列はDBにまだありません（SQL未実行）'}
+          </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
           <select
@@ -1681,6 +1800,24 @@ export default function ConsultBookingsPanel() {
               }}
             >
               {syncing ? '取得中…' : '今すぐ取得'}
+            </button>
+          )}
+          {sheetConfigured && (
+            <button
+              onClick={runSheetSync}
+              disabled={sheetSyncing}
+              title="Googleスプレッドシートの「申込者」タブを今すぐ反映します"
+              style={{
+                padding: '8px 16px',
+                borderRadius: 6,
+                border: '1px solid #2E7D32',
+                background: sheetSyncing ? '#f5f5f5' : '#fff',
+                color: '#2E7D32',
+                cursor: sheetSyncing ? 'not-allowed' : 'pointer',
+                fontSize: 13,
+              }}
+            >
+              {sheetSyncing ? '同期中…' : '今すぐ同期'}
             </button>
           )}
           <button
@@ -1729,6 +1866,38 @@ export default function ConsultBookingsPanel() {
           }}
         >
           {syncMessage}
+        </div>
+      )}
+
+      {sheetMessage && (
+        <div
+          style={{
+            background: '#E8F5E9',
+            border: '1px solid #A5D6A7',
+            borderRadius: 8,
+            padding: 12,
+            marginBottom: 16,
+            fontSize: 13,
+            color: '#1B5E20',
+          }}
+        >
+          スプレッドシートから取り込みました: {sheetMessage}
+        </div>
+      )}
+
+      {sheetError && (
+        <div
+          style={{
+            background: '#FFF8E1',
+            border: '1px solid #FFE082',
+            borderRadius: 8,
+            padding: 12,
+            marginBottom: 16,
+            fontSize: 13,
+            color: '#795548',
+          }}
+        >
+          スプレッドシート同期: {sheetError}
         </div>
       )}
 
@@ -2048,6 +2217,24 @@ export default function ConsultBookingsPanel() {
                                 >
                                   {b.source ? sourceLabel(b.source) : '入口不明'}
                                 </span>
+                                {b.rank && (
+                                  <span
+                                    style={{
+                                      display: 'inline-block',
+                                      padding: '0 5px',
+                                      marginRight: 4,
+                                      borderRadius: 999,
+                                      background: '#EEF3E9',
+                                      border: '1px solid #C9D8BF',
+                                      color: '#2E5B1E',
+                                      fontWeight: 700,
+                                      whiteSpace: 'nowrap',
+                                    }}
+                                    title="スプレッドシートのランク"
+                                  >
+                                    ランク {b.rank}
+                                  </span>
+                                )}
                                 {b.category ?? 'カテゴリー未入力'}
                               </div>
                               <div style={{ fontSize: 10, color: '#8a8474', lineHeight: 1.6 }}>

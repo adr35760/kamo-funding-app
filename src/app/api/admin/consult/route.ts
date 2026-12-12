@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isCalendarConfigured } from '@/lib/google-calendar';
+import { isSheetsConfigured } from '@/lib/google-sheets';
+import { getLastSheetSyncRun } from '@/lib/consult-sheet-sync';
 
 /**
  * GET /api/admin/consult
@@ -80,6 +82,9 @@ export async function GET() {
           mailLogAvailable: false,
           mailSends: {},
           historyAvailable: false,
+          sheetConfigured: isSheetsConfigured(),
+          sheetSync: null,
+          rankAvailable: false,
           error:
             '保存先テーブル（consult_bookings）が未作成です。supabase/migration-consult-bookings-booked-2026-12-01.sql を Supabase の SQL Editor で実行してください。',
         });
@@ -202,6 +207,23 @@ export async function GET() {
       console.warn('[admin/consult] consult_booking_events を読めません（履歴は無効）:', historyProbe.error.message);
     }
 
+    // スプレッドシート同期（2026-12-12）の状態。
+    //   sheetConfigured … 鍵（GOOGLE_SA_JSON）があるか＝「今すぐ同期」を出すか
+    //   sheetSync       … 最後にいつ・どんな結果だったか（無ければ null）
+    //   rankAvailable   … ランク列がDBにあるか（SQL未実行なら false）
+    let rankAvailable = true;
+    const rankProbe = await supabase.from('consult_bookings').select('rank').limit(1);
+    if (rankProbe.error) {
+      rankAvailable = false;
+      const m = rankProbe.error.message || '';
+      if (!/rank/i.test(m) && !isMissingTable(rankProbe.error)) {
+        console.error('[admin/consult] rank probe error:', m);
+      }
+    }
+
+    const sheetConfigured = isSheetsConfigured();
+    const sheetSync = await getLastSheetSyncRun(supabase);
+
     const bookings = (data ?? []).map((row: Record<string, unknown>) => {
       const appt = appointments.get(String(row.id)) ?? null;
       return {
@@ -224,6 +246,9 @@ export async function GET() {
       mailLogAvailable,
       mailSends,
       historyAvailable,
+      sheetConfigured,
+      sheetSync,
+      rankAvailable,
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
