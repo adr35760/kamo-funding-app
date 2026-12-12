@@ -111,7 +111,7 @@ interface HistoryState {
 interface SheetSyncRun {
   ran_at: string;
   ok: boolean;
-  trigger: string | null;
+  triggered_by: string | null;
   fetched: number | null;
   created: number | null;
   updated: number | null;

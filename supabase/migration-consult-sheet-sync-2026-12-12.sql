@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.sheet_sync_runs (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ran_at      timestamptz NOT NULL DEFAULT now(),
   ok          boolean     NOT NULL DEFAULT true,
-  trigger     text,                       -- cron（毎朝8時）／manual（今すぐ同期）
+  triggered_by text,                      -- cron（毎朝8時）／manual（今すぐ同期）
   fetched     integer,                    -- シートのデータ行数
   created     integer,                    -- 新規作成
   updated     integer,                    -- 更新（1件でも変われば1）

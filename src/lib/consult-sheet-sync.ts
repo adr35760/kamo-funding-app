@@ -721,7 +721,7 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
 export interface SheetSyncRun {
   ran_at: string;
   ok: boolean;
-  trigger: string | null;
+  triggered_by: string | null;
   fetched: number | null;
   created: number | null;
   updated: number | null;
@@ -739,7 +739,7 @@ export async function getLastSheetSyncRun(
     const supabase = client ?? getSupabaseAdmin();
     const { data, error } = await supabase
       .from('sheet_sync_runs')
-      .select('ran_at, ok, trigger, fetched, created, updated, unchanged, error_count, message, reason')
+      .select('ran_at, ok, triggered_by, fetched, created, updated, unchanged, error_count, message, reason')
       .order('ran_at', { ascending: false })
       .limit(1);
     if (error) {
@@ -765,7 +765,7 @@ export async function recordSheetSyncRun(
     const { error } = await supabase.from('sheet_sync_runs').insert({
       ran_at: result.ranAt,
       ok: result.ok,
-      trigger,
+      triggered_by: trigger,
       fetched: result.fetched,
       created: result.created,
       updated: result.updated,
