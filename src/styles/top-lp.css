@@ -1436,6 +1436,40 @@
   font-weight: 800;
   line-height: 1.65;
 }
+/* 2026-12-13 t iku指示: 「★国内唯一の伴走型プラットフォーム」は金のバッジで見せる
+   （本文に混ぜず、1行の帯として独立させる＝写真の上でも埋もれない） */
+.tlp-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 14px 7px;
+  border: 1px solid rgba(232, 179, 58, 0.55);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(232, 179, 58, 0.22) 0%, rgba(232, 179, 58, 0.1) 100%);
+  box-shadow: 0 1px 12px rgba(6, 16, 38, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #ffe6a8;
+  font-size: clamp(12px, 1.05vw, 15px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(6, 16, 38, 0.45);
+}
+.tlp-hero-badge-star {
+  color: #f3c24b;
+  font-size: 1.15em;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(243, 194, 75, 0.5));
+}
+@media (max-width: 767px) {
+  .tlp-hero-badge {
+    margin-top: 10px;
+    padding: 5px 12px 6px;
+    font-size: 12px;
+  }
+}
+
 .tlp-hero-body {
   margin-top: 14px;
   color: rgba(255, 255, 255, 0.86);
