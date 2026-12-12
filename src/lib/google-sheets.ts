@@ -246,9 +246,12 @@ function classifyError(status: number, body: string, spreadsheetId: string): She
   }
   if (status === 403) {
     if (text.includes('has not been used in project') || text.includes('is disabled')) {
+      // Googleの文言から**プロジェクト番号**を拾う（どのプロジェクトで有効化するか特定できるように）
+      const project = body.match(/project\s+(\d{6,})/i)?.[1] ?? '';
+      const where = project ? `プロジェクト番号 ${project}` : '対象のプロジェクト';
       return new SheetError(
         'api_disabled',
-        'Google Cloud で Sheets API が有効になっていません（APIとサービス → ライブラリ → Google Sheets API → 有効にする）'
+        `Google Cloud の${where}で「Google Sheets API」が有効になっていません（APIとサービス → ライブラリ → Google Sheets API → 有効にする）`
       );
     }
     return new SheetError(
