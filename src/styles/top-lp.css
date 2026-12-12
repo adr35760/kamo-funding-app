@@ -260,9 +260,12 @@
   }
 }
 .tlp-hero-note {
-  /* 2026-12-13 t iku指示: 白い注記の幅を上の帯（実績枠・青/赤ボタン＝560px）と揃える */
+  /* 2026-12-13 t iku指示: 白い注記の幅を上の帯（実績枠・青/赤ボタン＝560px）と揃える。
+     幅を狭めると「サポー／ト」のように語の途中で折れるので、語句の区切りで折る。 */
   width: 100%;
   max-width: 560px;
+  word-break: auto-phrase;
+  line-break: strict;
   margin-top: 8px;
   color: rgba(255, 255, 255, 0.86);
   font-size: 13px;
