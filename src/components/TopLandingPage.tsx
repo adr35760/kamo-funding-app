@@ -373,30 +373,8 @@ export default function TopLandingPage() {
                   </a>
                   <p className="tlp-hero-cta-note">{LP_HERO.ctaNote}</p>
                 </div>
-                {/* 2026-12-01 t iku指示: 45分診断CTAのすぐ下にリアルセミナー告知バナー */}
-                <a
-                  className="tlp-hero-eventbanner"
-                  href={LP_HERO.realSeminarBanner.href}
-                  onClick={() => track('real_seminar_banner_click', { position: 'fv' })}
-                >
-                  {/* 2026-12-01 t iku指示: 文字が横から流れる（同じ文字を2つ並べて継ぎ目なしでループ） */}
-                  <span className="tlp-hero-eventbanner-marquee">
-                    <span className="tlp-hero-eventbanner-track">
-                      <span className="tlp-hero-eventbanner-text">
-                        {LP_HERO.realSeminarBanner.text}
-                      </span>
-                      <span className="tlp-hero-eventbanner-text" aria-hidden="true">
-                        {LP_HERO.realSeminarBanner.text}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="tlp-hero-eventbanner-cta">
-                    {LP_HERO.realSeminarBanner.cta}
-                    <span className="tlp-hero-eventbanner-arrow" aria-hidden="true">
-                      →
-                    </span>
-                  </span>
-                </a>
+                {/* 2026-12-13 t iku指示: 12/8のリアルセミナー（鴨頭嘉人特別参加会）が終了したため、
+                    FVの告知バナーは外した（復活させる場合は LP_HERO.realSeminarBanner から） */}
                 {/* 2026-11-19 t iku指示: 説明会導線は赤バナーで目立たせる */}
                 <a className="tlp-hero-redbanner" href={LP_HERO.subCtaHref}>
                   <span className="tlp-hero-redbanner-lead">{LP_HERO.subCtaLead}</span>
