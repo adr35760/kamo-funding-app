@@ -566,3 +566,39 @@ async function recordHistoryForPatch(
   }
   return allOk;
 }
+
+/**
+ * DELETE /api/admin/consult-bookings/[id]
+ *
+ * 管理画面「相談（/consult）」タブから、申込1件を削除する（2026-12-13 t iku指示）。
+ *
+ * 🔴 消すのは consult_bookings の1行だけ。カレンダーの予定・メールの送信記録は消さない。
+ * 🔴 予約（appointment_bookings）がこの申込に紐づいていたら、紐付けだけ外す
+ *    （外部キーが無いので、残すと「消えた申込」を指したままになる）。
+ * 🔴 履歴（consult_booking_events）は booking_id の on delete cascade で一緒に消える。
+ * 🔴 保護: /api/admin/* は src/middleware.ts の認証で守られている（画面と同じ）。
+ */
+export async function DELETE(_request: NextRequest, context: { params: { id: string } }) {
+  const id = (context?.params?.id ?? '').trim();
+  if (!UUID_RE.test(id)) return bad('invalid id');
+
+  const supabase = getSupabaseAdmin();
+
+  // 1) 予約との紐付けを外す（失敗しても削除は続ける＝削除が最優先）
+  const unlink = await supabase
+    .from('appointment_bookings')
+    .update({ matched_consult_id: null, match_method: 'none' })
+    .eq('matched_consult_id', id);
+  if (unlink.error) {
+    console.warn('[admin/consult] 予約の紐付け解除に失敗（削除は続行）:', unlink.error.message);
+  }
+
+  // 2) 申込を削除
+  const { error } = await supabase.from('consult_bookings').delete().eq('id', id);
+  if (error) {
+    console.error('[admin/consult] 削除に失敗:', error.message);
+    return NextResponse.json({ ok: false, error: `削除できませんでした: ${error.message}` }, { status: 500 });
+  }
+
+  return NextResponse.json({ ok: true, deleted: id });
+}

@@ -1276,6 +1276,9 @@ export default function ConsultBookingsPanel() {
   /** 種別ごとの前回送信日時（bookingId → templateId → ISO） */
   const [mailSends, setMailSends] = useState<MailSendMap>({});
   const [mailLogAvailable, setMailLogAvailable] = useState(true);
+  /** 削除の確認待ち（1回目で確認、2回目で削除）・削除中の行 */
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   /** 履歴を開いている行と、その取得結果 */
   const [openHistoryId, setOpenHistoryId] = useState<string | null>(null);
   const [historyByBooking, setHistoryByBooking] = useState<Record<string, HistoryState>>({});
@@ -1414,6 +1417,31 @@ export default function ConsultBookingsPanel() {
       setRowErrors((prev) => ({ ...prev, [id]: '予約状態を更新できませんでした（通信エラー）' }));
     } finally {
       setSavingId(null);
+    }
+  };
+
+  /** 申込1件を削除する（画面では2回押しで確定） */
+  const deleteBooking = async (id: string) => {
+    setDeletingId(id);
+    setRowErrors((prev) => {
+      const copy = { ...prev };
+      delete copy[id];
+      return copy;
+    });
+    try {
+      const res = await fetch(`/api/admin/consult-bookings/${id}`, { method: 'DELETE' });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setRowErrors((prev) => ({ ...prev, [id]: json.error || '削除できませんでした' }));
+        return;
+      }
+      setBookings((prev) => (prev ?? []).filter((b) => b.id !== id));
+      setConfirmDeleteId(null);
+      if (openHistoryId === id) setOpenHistoryId(null);
+    } catch {
+      setRowErrors((prev) => ({ ...prev, [id]: '削除できませんでした（通信エラー）' }));
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -2184,6 +2212,62 @@ export default function ConsultBookingsPanel() {
                                 {contractMessages[b.id] && (
                                   <div style={{ fontSize: 10, color: '#1B5E20' }}>{contractMessages[b.id]}</div>
                                 )}
+                                {confirmDeleteId === b.id ? (
+                                  <div style={{ display: 'flex', gap: 4 }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => void deleteBooking(b.id)}
+                                      disabled={deletingId === b.id}
+                                      title="この申込を完全に削除します（元に戻せません）"
+                                      style={{
+                                        padding: '4px 8px',
+                                        borderRadius: 4,
+                                        border: '1px solid #B3261E',
+                                        background: '#B3261E',
+                                        color: '#fff',
+                                        fontSize: 11,
+                                        cursor: deletingId === b.id ? 'wait' : 'pointer',
+                                        whiteSpace: 'nowrap',
+                                      }}
+                                    >
+                                      {deletingId === b.id ? '削除中…' : '削除する'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      style={{
+                                        padding: '4px 8px',
+                                        borderRadius: 4,
+                                        border: '1px solid #C9D2DD',
+                                        background: '#fff',
+                                        color: '#555',
+                                        fontSize: 11,
+                                        cursor: 'pointer',
+                                        whiteSpace: 'nowrap',
+                                      }}
+                                    >
+                                      やめる
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(b.id)}
+                                    title="この申込を削除します（2回押すと確定）"
+                                    style={{
+                                      padding: '4px 8px',
+                                      borderRadius: 4,
+                                      border: '1px solid #E0C4C4',
+                                      background: '#fff',
+                                      color: '#B3261E',
+                                      fontSize: 11,
+                                      cursor: 'pointer',
+                                      whiteSpace: 'nowrap',
+                                    }}
+                                  >
+                                    削除
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -2324,6 +2408,58 @@ export default function ConsultBookingsPanel() {
                         >
                           {b.contract_status ? '成約を変更' : '成約を記録'}
                         </button>
+                        {confirmDeleteId === b.id ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void deleteBooking(b.id)}
+                              disabled={deletingId === b.id}
+                              style={{
+                                padding: '7px 12px',
+                                borderRadius: 6,
+                                border: '1px solid #B3261E',
+                                background: '#B3261E',
+                                color: '#fff',
+                                fontSize: 12,
+                                fontWeight: 700,
+                                cursor: deletingId === b.id ? 'wait' : 'pointer',
+                              }}
+                            >
+                              {deletingId === b.id ? '削除中…' : '削除する'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              style={{
+                                padding: '7px 12px',
+                                borderRadius: 6,
+                                border: '1px solid #C9D2DD',
+                                background: '#fff',
+                                color: '#555',
+                                fontSize: 12,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              やめる
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(b.id)}
+                            style={{
+                              padding: '7px 12px',
+                              borderRadius: 6,
+                              border: '1px solid #E0C4C4',
+                              background: '#fff',
+                              color: '#B3261E',
+                              fontSize: 12,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            削除
+                          </button>
+                        )}
                       </div>
                       <div style={{ fontSize: 10, color: '#8a8474', marginTop: 6 }}>
                         最終連絡: {b.last_contacted_at ? formatJst(b.last_contacted_at) : '未送信'}
