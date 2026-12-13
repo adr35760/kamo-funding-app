@@ -17,6 +17,8 @@ import { validateAdvisorTraining, type AdvisorTrainingInput } from '@/lib/adviso
  *      メール2系統で完結させる（テーブル未作成のまま本番で受けられなくなる事態を避ける）。
  *      申込の一覧が要るようになったら、この下に best-effort の insert を足す。
  *   3. 両方のメールが失敗した時だけエラーを返す（＝申込が消えたことを黙って成功にしない）。
+ *   4. **お支払い方法（カード一括／銀行振込）は必須**。振込先の口座は控えメールにだけ載せ、
+ *      社内アラートには「銀行振込＝入金待ち」と出して入金確認の取りこぼしを防ぐ。
  */
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +51,7 @@ export async function POST(request: NextRequest) {
     company: value.company,
     situation: value.situation,
     reason: value.reason,
+    paymentMethod: value.paymentMethod,
   };
 
   const [confirmation, notification] = await Promise.all([

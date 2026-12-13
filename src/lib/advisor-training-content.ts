@@ -67,21 +67,21 @@ export const ADVISOR_FEE_TAX_LABEL = `${ADVISOR_FEE_LABEL}（税込）`;
 export const ADVISOR_CAPACITY_LABEL = `定員${ADVISOR_COURSE.capacity}名`;
 
 /* ------------------------------------------------------------------ *
- * 決済ステータス（未確定 → 確定の差し替えはここだけ）
+ * 決済（2026-12-13 確定：カード一括＋銀行振込）
  * ------------------------------------------------------------------ */
 
 export type AdvisorPaymentStatus = 'pending' | 'confirmed';
 
 /**
- * 決済の確定状況。
+ * 決済の確定状況。2026-12-13 に確定した（Spark 経由 t iku 指示）。
  * 'pending'  : 決済方法が未確定。申込ボタンは「決済のご案内を追って送ります」。
- * 'confirmed': 決済方法が確定。ボタン文言と完了画面の案内を差し替える。
+ * 'confirmed': 決済方法が確定。申込フォームで2択を選ぶ。
  */
-export const ADVISOR_PAYMENT_STATUS: AdvisorPaymentStatus = 'pending';
+export const ADVISOR_PAYMENT_STATUS: AdvisorPaymentStatus = 'confirmed';
 
 export const ADVISOR_CTA_LABEL_PENDING = '申込む（決済のご案内を追って送ります）';
-/** 確定後のボタン文言（決済手段が決まったらここを実際の文言に直す） */
-export const ADVISOR_CTA_LABEL_CONFIRMED = '申込む（クレジットカード決済へ進む）';
+/** 確定後のボタン文言（支払方法はフォーム内で選ぶので、ボタンでは決済手段を名指ししない） */
+export const ADVISOR_CTA_LABEL_CONFIRMED = 'この内容で申し込む';
 
 /** 申込ボタンの文言 */
 export function advisorCtaLabel(): string {
@@ -90,16 +90,131 @@ export function advisorCtaLabel(): string {
     : ADVISOR_CTA_LABEL_PENDING;
 }
 
-/** ボタン直下の注記（決済が未確定のあいだだけ出す） */
+/**
+ * ボタン直下の注記（決済が未確定のあいだだけ出す）。
+ * 確定後は出さない — 出すと「2択を選んだのに未確定」と矛盾する。
+ */
 export const ADVISOR_PAYMENT_PENDING_NOTE =
   '決済方法は現在確定作業中です。お申し込みいただいた方に、決済のご案内をあらためてメールでお送りします（この時点ではお支払いは発生しません）。';
 
-/** 送信完了画面の次の一歩（決済ステータスで出し分ける） */
-export function advisorPaymentNextStep(): string {
-  return ADVISOR_PAYMENT_STATUS === 'confirmed'
-    ? 'お申し込みの控えをメールでお送りしました。メールに記載の方法でお支払いをお願いします。'
-    : 'お申し込みの控えをメールでお送りしました。決済方法が確定しだい、お支払いのご案内をあらためてメールでお送りします。';
+/**
+ * お支払い方法の選択肢。
+ * 🔴 分割払いは2027年1月に追加予定。**今回は出さない**（2026-12-13 指示）。
+ *    追加するときはこの配列に1件足すだけで、画面・API・メールが同時に追随する。
+ */
+export const ADVISOR_PAYMENT_METHODS = [
+  {
+    value: 'card',
+    label: 'クレジットカード（一括）',
+    hint: 'お申し込み後、お支払い用のURLをメールでお送りします。',
+  },
+  {
+    value: 'bank',
+    label: '銀行振込',
+    hint: 'お申し込み後、振込先をメールでお送りします。',
+  },
+] as const;
+
+export type AdvisorPaymentMethod = (typeof ADVISOR_PAYMENT_METHODS)[number]['value'];
+
+export function isAdvisorPaymentMethod(value: string): value is AdvisorPaymentMethod {
+  return ADVISOR_PAYMENT_METHODS.some(m => m.value === value);
 }
+
+/** 「クレジットカード（一括）」など、値からラベルを引く（メール・完了画面で使う） */
+export function advisorPaymentMethodLabel(method: AdvisorPaymentMethod): string {
+  return ADVISOR_PAYMENT_METHODS.find(m => m.value === method)?.label ?? method;
+}
+
+/**
+ * お支払い方法の選択肢ラベルを1本の文字列に（検証エラーの文言用）。
+ * 例: 「クレジットカード（一括）・銀行振込」
+ */
+export const ADVISOR_PAYMENT_METHODS_LABEL = ADVISOR_PAYMENT_METHODS.map(m => m.label).join('・');
+
+/* ---------------------------------------------------------------- *
+ * 銀行振込
+ * ---------------------------------------------------------------- */
+
+/**
+ * 🔴 振込先の口座情報。
+ *
+ * いまは null。**口座情報（銀行名・支店・口座種別・口座番号・口座名義）を受け取ったら
+ * ここに1か所だけ入れる**と、ページの銀行振込パネルに表として出て、
+ * 控えメールにも同じ内容が載る（JSX 側には口座を書かない）。
+ *
+ * null のあいだは「振込先は、お申し込み後に届く控えメールでご案内します」と出し、
+ * 存在しない口座を本番ページに出さない。
+ */
+export interface AdvisorBankAccount {
+  bank: string;
+  branch: string;
+  type: string;
+  number: string;
+  holder: string;
+}
+
+export const ADVISOR_BANK_ACCOUNT: AdvisorBankAccount | null = null;
+
+export const ADVISOR_BANK = {
+  /** 振込期限：申込から5日以内（期限は「5日以内」とだけ書き、日付を併記しない） */
+  deadlineDays: 5,
+  /** 振込先が未確定のときの一文（ページはこの一文で止め、口座は載せない） */
+  pendingAccountNote: '銀行振込をお選びの方には、振込先をメールでお送りします。',
+  /** 入金確認の一文（銀行振込を選んだ人に必ず見せる） */
+  confirmNote: '入金確認後に受付完了のメールをお送りします。',
+} as const;
+
+/** 「お申し込みから5日以内」 */
+export const ADVISOR_BANK_DEADLINE_LABEL = `お申し込みから${ADVISOR_BANK.deadlineDays}日以内`;
+
+const JP_WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'] as const;
+
+/** UTC の年月日を「2026年12月18日（金）」の形にする（日付だけを扱う内部処理） */
+function formatJpDate(date: Date): string {
+  return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日（${
+    JP_WEEKDAYS[date.getUTCDay()]
+  }）`;
+}
+
+/**
+ * 振込期限の日付を返す。
+ *
+ * 申込日（日本時間）から ADVISOR_BANK.deadlineDays 日後。
+ * サーバー（UTC）とブラウザ（JST）で日付がずれないよう、**JST に直してから日付だけ進める**。
+ * 例: 12/13 申込 → 12/18（金）まで。
+ */
+export function advisorTransferDeadline(submittedAt: Date = new Date()): string {
+  const jst = new Date(submittedAt.getTime() + 9 * 60 * 60 * 1000);
+  const target = new Date(
+    Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate() + ADVISOR_BANK.deadlineDays)
+  );
+  return formatJpDate(target);
+}
+
+/**
+ * 送信完了画面の「お支払いの次の一歩」（支払方法ごと）。
+ * 🔴 ページには日付を出さない（期限は「お申し込みから5日以内」とだけ書く）。
+ *    具体的な期限日はメール（advisorPaymentMailBody）にだけ載せる。
+ */
+export function advisorPaymentNextStep(method: AdvisorPaymentMethod): string {
+  if (method === 'bank') {
+    return `${ADVISOR_BANK_DEADLINE_LABEL}にお振込みください。振込先は控えメールでご案内します。${ADVISOR_BANK.confirmNote}`;
+  }
+  return 'お支払い用のURLを、あらためてメールでお送りします。お支払いの確認をもって受付完了となります。';
+}
+
+/** 領収書の案内（支払方法を問わず1文。ページ・メールで同じ文言を使う） */
+export const ADVISOR_RECEIPT_NOTE =
+  'ご希望の方にPDFで領収書を発行します（お申し込み後にご連絡ください）。';
+
+/** お支払いセクションの見出し・補足 */
+export const ADVISOR_PAYMENT_GUIDE = {
+  heading: 'お支払い方法',
+  amountPrefix: '受講料',
+  /** 未確定時（pending）のフォーム注記と同じ場所に出す、確定後の補足 */
+  note: 'お支払いの確認をもって、受付完了となります。',
+} as const;
 
 /* ------------------------------------------------------------------ *
  * 本文
@@ -259,9 +374,14 @@ export const ADVISOR_TOKUSHOHO_SUPPLEMENT = {
   heading: '本講座の販売条件',
   rows: [
     { label: '販売価格', value: `${ADVISOR_FEE_TAX_LABEL}` },
-    { label: 'お支払い方法', value: '決済方法の確定後、本ページおよび申込完了メールでご案内します。' },
+    { label: 'お支払い方法', value: 'クレジットカード（一括）／銀行振込' },
+    {
+      label: 'お支払い期限',
+      value: `クレジットカード：お送りするお支払い用URLに記載の期限まで。銀行振込：${ADVISOR_BANK_DEADLINE_LABEL}。`,
+    },
     { label: '役務の提供時期', value: `${ADVISOR_COURSE.startsOn}の開講から${ADVISOR_COURSE.duration}` },
     { label: 'キャンセル', value: 'お申し込み後のキャンセル・返金の条件は、キャンセルポリシーによります。' },
+    { label: '領収書', value: 'ご希望の方にPDFで発行します（お申し込み後にご連絡ください）。' },
   ],
 } as const;
 
