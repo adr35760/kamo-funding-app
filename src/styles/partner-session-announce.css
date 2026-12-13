@@ -454,14 +454,20 @@ body { font-size: 18px; }
   margin: 22px auto 0; max-width: 900px;
   font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; line-height: 1.7; color: var(--kamo-dark);
 }
-.results-main strong { font-weight: 900; color: var(--kamo-red); font-size: 1.18em; letter-spacing: 0.01em; }
+.results-main strong { font-weight: 900; color: var(--kamo-red); font-size: 1.18em; letter-spacing: 0.01em; white-space: nowrap; }
 .results-scope {
   display: inline-block; margin-right: 10px; padding: 4px 14px;
   background: var(--kamo-light-bg); border: 1px solid var(--kamo-border); border-radius: 100px;
   font-size: 14px; font-weight: 800; color: var(--kamo-red); vertical-align: 0.28em; white-space: nowrap;
 }
-.results-kamo { margin: 14px auto 0; max-width: 820px; font-size: 15px; line-height: 1.9; color: var(--kamo-gray); }
+.results-kamo {
+  margin: 14px auto 0; max-width: 820px; font-size: 15px; line-height: 1.9; color: var(--kamo-gray);
+  /* 「16.68億円」のような数値＋単位の途中改行を防ぐ（非対応ブラウザは通常の折り返し） */
+  word-break: auto-phrase;
+}
 .results-past { margin: 10px 0 0; font-size: 15px; font-weight: 800; color: var(--kamo-dark); }
+/* 数値＋単位の途中改行を防ぐ（「16.68億／円」を避ける） */
+.psa-nb { white-space: nowrap; }
 
 @media (max-width: 768px) {
   .results { padding: 44px 0; }

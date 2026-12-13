@@ -12,7 +12,9 @@ import {
   PSA_STATS_SCOPE,
   PSA_STATS_TOTAL_COUNT,
   PSA_STATS_TOTAL_RAISED,
-  PSA_STATS_KAMO_NOTE,
+  PSA_STATS_KAMO_COUNT,
+  PSA_STATS_KAMO_RAISED,
+  PSA_STATS_KAMO_RATE,
   PSA_STATS_PAST_NOTE,
 } from '@/lib/partner-session-stats';
 
@@ -107,7 +109,7 @@ export default function PartnerSessionAnnouncePage() {
             <span className="results-scope">{PSA_STATS_SCOPE}</span>
             <strong>{PSA_STATS_TOTAL_COUNT}</strong>／支援総額 <strong>{PSA_STATS_TOTAL_RAISED}</strong>
           </p>
-          <p className="results-kamo">{PSA_STATS_KAMO_NOTE}</p>
+          <p className="results-kamo">（KAMOファンディング単独では<span className="psa-nb">{PSA_STATS_KAMO_COUNT}・{PSA_STATS_KAMO_RAISED}</span>、目標達成率<span className="psa-nb">{PSA_STATS_KAMO_RATE}</span>）</p>
           <p className="results-past">{PSA_STATS_PAST_NOTE}</p>
         </div>
       </section>

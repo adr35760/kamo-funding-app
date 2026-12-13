@@ -32,11 +32,12 @@ export const PSA_STATS_TOTAL_RAISED = `約${LP_HERO_STATS.items[1].value}${LP_HE
 
 /**
  * 括弧書きの内訳（KAMOファンディング単独）。
- * 「（KAMOファンディング単独では443件・16.68億円、目標達成率93.7%）」
+ * 画面では「（KAMOファンディング単独では443件・16.68億円、目標達成率93.7%）」と出る。
+ * 🔴 数値と単位の途中で改行されないよう、件数・金額・率はページ側で nowrap の span に入れる。
  */
-export const PSA_STATS_KAMO_NOTE =
-  `（KAMOファンディング単独では${SUPPORTED_PROJECTS_LABEL}・${KAMO_RAISED_LABEL}、` +
-  `目標達成率${ACHIEVEMENT_RATE_LABEL}）`;
+export const PSA_STATS_KAMO_COUNT = SUPPORTED_PROJECTS_LABEL;
+export const PSA_STATS_KAMO_RAISED = KAMO_RAISED_LABEL;
+export const PSA_STATS_KAMO_RATE = ACHIEVEMENT_RATE_LABEL;
 
 /** 🔴 必ず添える一文 */
 export const PSA_STATS_PAST_NOTE = 'いずれも過去の結果です。';
