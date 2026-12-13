@@ -4,6 +4,7 @@ import {
   sendAdvisorTrainingConfirmationEmail,
 } from '@/lib/email';
 import { validateAdvisorTraining, type AdvisorTrainingInput } from '@/lib/advisor-training-shared';
+import { advisorBankAccountRows } from '@/lib/advisor-bank-account';
 
 /**
  * POST /api/advisor-training
@@ -79,5 +80,12 @@ export async function POST(request: NextRequest) {
   }
 
   // 控えメールだけ失敗した場合は「届いた」と伝えつつ、画面で直接メールの案内を出す
-  return NextResponse.json({ ok: true, confirmationSent: confirmation.success });
+  //
+  // 🔴 振込先の口座は、送信が成功したこの応答でだけ返す（銀行振込を選んだ場合）。
+  //    公開ページの HTML / JS には口座を入れないため、完了画面はこの応答を受け取って表示する。
+  return NextResponse.json({
+    ok: true,
+    confirmationSent: confirmation.success,
+    bankAccount: value.paymentMethod === 'bank' ? advisorBankAccountRows() : null,
+  });
 }

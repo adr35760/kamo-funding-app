@@ -15,6 +15,7 @@ import {
   advisorPaymentNextStep,
   type AdvisorPaymentMethod,
 } from '@/lib/advisor-training-content';
+import type { AdvisorBankAccountRow } from '@/lib/advisor-bank-account';
 import { ADVISOR_REASON_MAX, validateAdvisorTraining } from '@/lib/advisor-training-shared';
 
 /**
@@ -31,6 +32,7 @@ export default function AdvisorTrainingForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submittedName, setSubmittedName] = useState('');
   const [submittedMethod, setSubmittedMethod] = useState<AdvisorPaymentMethod | null>(null);
+  const [bankRows, setBankRows] = useState<AdvisorBankAccountRow[] | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(true);
   const [reasonLength, setReasonLength] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<AdvisorPaymentMethod | ''>('');
@@ -72,6 +74,7 @@ export default function AdvisorTrainingForm() {
         ok?: boolean;
         errors?: string[];
         confirmationSent?: boolean;
+        bankAccount?: AdvisorBankAccountRow[] | null;
       };
 
       if (!res.ok || !data.ok) {
@@ -87,6 +90,11 @@ export default function AdvisorTrainingForm() {
       setConfirmationSent(data.confirmationSent !== false);
       setSubmittedName(checked.value.name);
       setSubmittedMethod(checked.value.paymentMethod);
+      setBankRows(
+        checked.value.paymentMethod === 'bank' && data.bankAccount && data.bankAccount.length > 0
+          ? data.bankAccount
+          : null
+      );
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
@@ -112,7 +120,28 @@ export default function AdvisorTrainingForm() {
               お支払い方法：<strong>{advisorPaymentMethodLabel(submittedMethod)}</strong>
             </p>
           )}
-          {submittedMethod && <p>{advisorPaymentNextStep(submittedMethod)}</p>}
+          {submittedMethod === 'bank' && bankRows ? (
+            <>
+              <p>下記の口座へ、お申し込みから{ADVISOR_BANK.deadlineDays}日以内にお振込みください。</p>
+              <div className="adv-success-bank">
+                <table>
+                  <tbody>
+                    {bankRows.map(row => (
+                      <tr key={row.label}>
+                        <th>{row.label}</th>
+                        <td>{row.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="adv-success-bank-note">{ADVISOR_BANK.payeeNote}</p>
+              </div>
+              <p>{ADVISOR_BANK.confirmNote}</p>
+              <p className="adv-success-unsettled">{ADVISOR_BANK.unsettledNote}</p>
+            </>
+          ) : (
+            submittedMethod && <p>{advisorPaymentNextStep(submittedMethod)}</p>
+          )}
           <p className="adv-success-receipt">{ADVISOR_RECEIPT_NOTE}</p>
           {!confirmationSent && (
             <p className="adv-success-caution">

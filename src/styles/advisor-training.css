@@ -365,6 +365,21 @@
 .adv-success-method { font-size: 14px; }
 .adv-success-method strong { color: #1c1f26; }
 .adv-success-receipt { font-size: 12px !important; color: #6b7178 !important; }
+/* 完了画面の振込先（口座は公開ページには出さず、送信後のこの画面にだけ出す） */
+.adv-success-bank {
+  margin: 0 0 14px; padding: 14px 16px; text-align: left;
+  background: #FFFDF6; border: 1px solid #E7D9A8; border-radius: 10px;
+}
+.adv-success-bank table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.adv-success-bank th {
+  text-align: left; font-weight: 400; color: #6b5b2e;
+  padding: 4px 12px 4px 0; white-space: nowrap; vertical-align: top;
+}
+.adv-success-bank td { padding: 4px 0; color: #1c1f26; font-weight: 700; word-break: break-all; }
+.adv-success-bank-note {
+  margin: 10px 0 0 !important; font-size: 12.5px !important; color: #6b5b2e !important;
+}
+.adv-success-unsettled { font-weight: 700; color: #8A1A12 !important; }
 
 /* ---------- 注意書き ---------- */
 .adv-notice { background: #FFF9F2; border-top: 1px solid #F3E4D2; border-bottom: 1px solid #F3E4D2; }
