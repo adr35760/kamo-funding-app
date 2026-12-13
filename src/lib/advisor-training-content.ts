@@ -137,24 +137,12 @@ export const ADVISOR_PAYMENT_METHODS_LABEL = ADVISOR_PAYMENT_METHODS.map(m => m.
  * ---------------------------------------------------------------- */
 
 /**
- * 🔴 振込先の口座情報。
- *
- * いまは null。**口座情報（銀行名・支店・口座種別・口座番号・口座名義）を受け取ったら
- * ここに1か所だけ入れる**と、ページの銀行振込パネルに表として出て、
- * 控えメールにも同じ内容が載る（JSX 側には口座を書かない）。
- *
- * null のあいだは「振込先は、お申し込み後に届く控えメールでご案内します」と出し、
- * 存在しない口座を本番ページに出さない。
+ * 🔴 振込先の実データ（口座番号を含む）は **src/lib/advisor-bank-account.ts** に分離。
+ *    このファイルは申込フォーム（クライアント）が読むため、口座をここに置くと
+ *    公開ページの JS に口座番号が含まれる。表示は「送信後の完了画面」と
+ *    「控えメール」だけ（2026-12-13 t iku 指示）。
+ * 🔴 ページ上の銀行振込パネルには口座を出さない（下の pendingAccountNote で止める）。
  */
-export interface AdvisorBankAccount {
-  bank: string;
-  branch: string;
-  type: string;
-  number: string;
-  holder: string;
-}
-
-export const ADVISOR_BANK_ACCOUNT: AdvisorBankAccount | null = null;
 
 export const ADVISOR_BANK = {
   /** 振込期限：申込から5日以内（期限は「5日以内」とだけ書き、日付を併記しない） */
@@ -163,6 +151,11 @@ export const ADVISOR_BANK = {
   pendingAccountNote: '銀行振込をお選びの方には、振込先をメールでお送りします。',
   /** 入金確認の一文（銀行振込を選んだ人に必ず見せる） */
   confirmNote: '入金確認後に受付完了のメールをお送りします。',
+  /** 振込人欄の指定（消込のため。完了画面・控えメール共通） */
+  payeeNote:
+    'お振込の際は、振込人欄に「申込者名」をご入力ください（ご入金の確認のため）。',
+  /** 受付が未確定であることの明示（銀行振込を選んだ人に必ず見せる） */
+  unsettledNote: 'お申し込みの時点では、受付は未確定です。',
 } as const;
 
 /** 「お申し込みから5日以内」 */

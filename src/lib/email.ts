@@ -8,9 +8,9 @@ import { CONSULT_PAID_STATUS } from '@/lib/consult-booking-shared';
 import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/referral-message';
 import { formatMentorList } from '@/lib/mentors';
 import { buildConsultMail, type ConsultMailTemplateId } from '@/lib/consult-mail';
+import { ADVISOR_BANK_ACCOUNT, advisorBankAccountRows } from '@/lib/advisor-bank-account';
 import {
   ADVISOR_BANK,
-  ADVISOR_BANK_ACCOUNT,
   ADVISOR_COURSE,
   ADVISOR_CAPACITY_LABEL,
   ADVISOR_FEE_TAX_LABEL,
@@ -1923,27 +1923,31 @@ export interface AdvisorTrainingMailInput {
  * 控えメールの「お支払いのご案内」ブロック。
  *
  * 🔴 振込先の口座は、ページではなく**この控えメールにだけ**載せる（いたずら・誤振込の防止。
- *    2026-12-13 指示）。口座の実値は advisor-training-content.ts の ADVISOR_BANK_ACCOUNT 1か所。
+ *    2026-12-13 指示）。口座の実値はサーバー専用モジュール src/lib/advisor-bank-account.ts の1か所。
  *    未設定のあいだは「あらためて担当者から送る」と書き、存在しない口座を出さない。
  */
 function advisorPaymentBlockHtml(method: AdvisorPaymentMethod): string {
   if (method === 'bank') {
-    const account = ADVISOR_BANK_ACCOUNT;
-    const dest = account
-      ? `<table style="border-collapse:collapse;font-size:14px;margin:8px 0 0;">
-          <tr><th style="text-align:left;padding:4px 16px 4px 0;">銀行名</th><td>${escapeHtml(account.bank)}</td></tr>
-          <tr><th style="text-align:left;padding:4px 16px 4px 0;">支店</th><td>${escapeHtml(account.branch)}</td></tr>
-          <tr><th style="text-align:left;padding:4px 16px 4px 0;">口座種別</th><td>${escapeHtml(account.type)}</td></tr>
-          <tr><th style="text-align:left;padding:4px 16px 4px 0;">口座番号</th><td>${escapeHtml(account.number)}</td></tr>
-          <tr><th style="text-align:left;padding:4px 16px 4px 0;">口座名義</th><td>${escapeHtml(account.holder)}</td></tr>
+    const rows = advisorBankAccountRows(ADVISOR_BANK_ACCOUNT);
+    const dest =
+      rows.length > 0
+        ? `<table style="border-collapse:collapse;font-size:14px;margin:8px 0 0;">
+          ${rows
+            .map(
+              row =>
+                `<tr><th style="text-align:left;padding:4px 16px 4px 0;">${escapeHtml(row.label)}</th><td>${escapeHtml(row.value)}</td></tr>`
+            )
+            .join('')}
         </table>`
-      : `<p style="margin:8px 0 0;">振込先は、あらためて担当者からメールでお送りします。</p>`;
+        : `<p style="margin:8px 0 0;">振込先は、あらためて担当者からメールでお送りします。</p>`;
     return `
       <p style="margin:0 0 6px;">お支払い方法：<strong>${advisorPaymentMethodLabel(method)}</strong></p>
       <p style="margin:0;">お振込先：</p>
       ${dest}
-      <p style="margin:12px 0 6px;">お振込期限：<strong>${advisorTransferDeadline()}まで</strong>（お申し込みから${ADVISOR_BANK.deadlineDays}日以内）</p>
-      <p style="margin:0;">${ADVISOR_BANK.confirmNote}</p>`;
+      <p style="margin:12px 0 6px;">${ADVISOR_BANK.payeeNote}</p>
+      <p style="margin:0 0 6px;">お振込期限：<strong>${advisorTransferDeadline()}まで</strong>（お申し込みから${ADVISOR_BANK.deadlineDays}日以内）</p>
+      <p style="margin:0 0 6px;">${ADVISOR_BANK.confirmNote}</p>
+      <p style="margin:0;">${ADVISOR_BANK.unsettledNote}</p>`;
   }
   return `
     <p style="margin:0 0 6px;">お支払い方法：<strong>${advisorPaymentMethodLabel(method)}</strong></p>
@@ -2027,6 +2031,14 @@ export function advisorTrainingAdminHtml(input: AdvisorTrainingMailInput, receiv
         }</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">受信</th><td>${escapeHtml(receivedAt)}</td></tr>
       </table>
+      ${
+        input.paymentMethod === 'bank' && advisorBankAccountRows(ADVISOR_BANK_ACCOUNT).length === 0
+          ? `<div style="margin:16px 0;padding:12px;background:#FDECEC;border:1px solid #E5A9A9;border-radius:8px;color:#8A1C1C;font-size:14px;">
+        ⚠ 振込先が未設定のため、控えメールに口座を載せていません（環境変数 <code>ADVISOR_BANK_ACCOUNT_NUMBER</code> が空）。
+        この申込者へは、担当者から口座をご連絡ください。
+      </div>`
+          : ''
+      }
       <div style="margin:16px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
         ${advisorReasonHtml(input.reason)}
       </div>
