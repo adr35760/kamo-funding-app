@@ -1,0 +1,377 @@
+/* ===== クラウドファンディングアドバイザー養成講座 第1期（/advisor-training） =====
+   このページ専用のスタイル。クラスは全て .adv- 接頭辞で、.adv-page 配下に閉じる
+   （他ページの .container / .hero 等と衝突させない）。
+   色は globals.css の共通トークン（--kamo-red / --kamo-gold 等）を使う。 */
+
+.adv-page {
+  background: var(--kamo-white);
+  color: #1c1f26;
+  line-height: 1.85;
+  /* 共通ヘッダーは fixed なので、そのぶんをヒーローの上余白で確保する */
+}
+.adv-container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- ヒーロー ---------- */
+.adv-hero {
+  padding: 132px 0 64px;
+  background: linear-gradient(135deg, var(--kamo-red) 0%, var(--kamo-red-dark) 100%);
+  color: var(--kamo-white);
+  position: relative;
+  overflow: hidden;
+}
+.adv-hero::before {
+  content: '';
+  position: absolute; top: -120px; right: -120px;
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.adv-hero .adv-container { position: relative; z-index: 1; text-align: center; }
+
+.adv-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 6px 18px; border-radius: 100px;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+}
+.adv-badge-sep { opacity: 0.6; }
+
+.adv-hero h1 {
+  margin: 22px 0 0;
+  font-size: 36px; font-weight: 900; line-height: 1.45;
+  letter-spacing: 0.01em;
+  word-break: auto-phrase;
+}
+.adv-h1-term { color: var(--kamo-gold-light); }
+.adv-br-pc { display: none; }
+
+.adv-hero-sub {
+  margin: 16px 0 0;
+  font-size: 19px; font-weight: 700;
+}
+.adv-hero-lead {
+  margin: 18px auto 0; max-width: 620px;
+  font-size: 15px; opacity: 0.92;
+  word-break: auto-phrase;
+}
+
+.adv-hero-meta {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px; margin: 28px 0 0;
+}
+.adv-hero-meta-item {
+  display: flex; flex-direction: column; gap: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius);
+  padding: 10px 20px; min-width: 168px;
+}
+.adv-hero-meta-label { font-size: 12px; opacity: 0.85; }
+.adv-hero-meta-value { font-size: 16px; font-weight: 900; }
+
+.adv-hero-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-top: 30px; padding: 17px 40px;
+  background: var(--kamo-white); color: var(--kamo-red) !important;
+  border-radius: 100px; font-weight: 900; font-size: 17px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.adv-hero-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
+
+/* ---------- セクション共通 ---------- */
+.adv-section { padding: 64px 0; }
+.adv-section--alt { background: #FBF9F7; }
+.adv-eyebrow {
+  font-size: 13px; font-weight: 800; letter-spacing: 0.14em;
+  color: var(--kamo-red); margin: 0 0 10px;
+}
+.adv-h2 {
+  font-size: 26px; font-weight: 900; line-height: 1.5;
+  margin: 0 0 18px; word-break: auto-phrase;
+  /* 数値（約19.5億円など）が行頭で「約」だけに割れないようにする */
+  overflow-wrap: anywhere;
+}
+.adv-gold { color: var(--kamo-gold); }
+.adv-lead { font-size: 15px; color: #3a4048; margin: 0 0 22px; }
+.adv-note {
+  margin: 18px 0 0; font-size: 13px; color: #5a6068; line-height: 1.85;
+}
+.adv-note--strong { font-weight: 700; color: #1c1f26; }
+.adv-note-list {
+  margin: 18px 0 0; padding-left: 20px;
+  font-size: 13px; color: #5a6068;
+}
+.adv-note-list li { margin-bottom: 6px; }
+
+/* ---------- 誰向け ---------- */
+.adv-check-list { list-style: none; margin: 0; padding: 0; }
+.adv-check-list li {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 18px; margin-bottom: 10px;
+  background: var(--kamo-white);
+  border: 1px solid #EFE4DE; border-radius: var(--radius);
+  font-size: 15px;
+}
+.adv-check {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin-top: 2px;
+  background: var(--kamo-red); color: var(--kamo-white);
+  border-radius: 50%; font-size: 12px; font-weight: 900;
+}
+
+/* ---------- 学ぶこと ---------- */
+.adv-curriculum {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.adv-curriculum-item {
+  background: var(--kamo-white);
+  border: 1px solid #EFE4DE; border-radius: var(--radius-lg);
+  padding: 22px 22px 20px;
+}
+.adv-curriculum-head { display: flex; gap: 12px; align-items: flex-start; }
+.adv-curriculum-no {
+  flex: 0 0 auto;
+  font-family: var(--font-en); font-size: 13px; font-weight: 900;
+  color: var(--kamo-red);
+  border: 1px solid var(--kamo-border); border-radius: 100px;
+  padding: 2px 10px; line-height: 1.6;
+}
+.adv-curriculum-item h3 { font-size: 18px; font-weight: 900; margin: 0; }
+.adv-curriculum-lead {
+  margin: 4px 0 0; font-size: 13px; color: var(--kamo-red-dark);
+  font-weight: 700; word-break: auto-phrase;
+}
+.adv-curriculum-points {
+  margin: 14px 0 0; padding-left: 18px;
+  font-size: 14px; color: #3a4048;
+}
+.adv-curriculum-points li { margin-bottom: 6px; }
+
+/* ---------- 実績 ---------- */
+.adv-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin: 0 0 12px;
+}
+.adv-stat {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 20px 10px;
+  background: var(--kamo-white);
+  border: 1px solid #EFE4DE; border-radius: var(--radius-lg);
+}
+.adv-stat-value {
+  font-family: var(--font-en); font-size: 34px; font-weight: 900;
+  line-height: 1.2; color: var(--kamo-red);
+}
+.adv-stat-unit { font-size: 15px; margin-left: 2px; }
+.adv-stat-label { font-size: 12px; color: var(--kamo-gray); margin-top: 4px; }
+
+.adv-stats-note { margin: 0; font-size: 12px; color: #6b7178; }
+
+.adv-stats-kamo {
+  margin: 22px 0 0; padding: 18px 20px;
+  background: #FFFDF6; border: 1px solid var(--kamo-gold);
+  border-radius: var(--radius);
+}
+.adv-stats-kamo-title {
+  margin: 0 0 10px; font-size: 13px; font-weight: 800; color: #5A4A18;
+}
+.adv-stats-kamo dl {
+  display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0;
+}
+.adv-stats-kamo-row { display: flex; gap: 8px; align-items: baseline; }
+.adv-stats-kamo-row dt { font-size: 12px; color: #6b5a20; }
+.adv-stats-kamo-row dd { margin: 0; font-size: 18px; font-weight: 900; color: #2A1F00; }
+
+/* ---------- 受講の条件 ---------- */
+.adv-conditions {
+  margin: 0; padding: 0; border: 1px solid #EFE4DE; border-radius: var(--radius-lg);
+  background: var(--kamo-white); overflow: hidden;
+}
+.adv-conditions-row {
+  display: grid; grid-template-columns: 180px 1fr;
+  border-bottom: 1px solid #F4EAE4;
+}
+.adv-conditions-row:last-child { border-bottom: none; }
+.adv-conditions-row dt {
+  padding: 14px 20px; font-size: 14px; font-weight: 800;
+  background: #FDF7F3; color: #7a5a4a;
+}
+.adv-conditions-row dd {
+  margin: 0; padding: 14px 20px; font-size: 16px; font-weight: 700;
+}
+.adv-conditions-row dd a { color: var(--kamo-red); text-decoration: underline; }
+
+.adv-conditions--supplement .adv-conditions-row dd { font-size: 14px; font-weight: 500; }
+
+/* ---------- フォーム ---------- */
+.adv-section--form { background: #FBF9F7; }
+.adv-form-card {
+  background: var(--kamo-white);
+  border: 1px solid #EFE4DE; border-radius: var(--radius-lg);
+  padding: 30px 28px 28px;
+  box-shadow: var(--shadow);
+}
+.adv-form-card h2 {
+  font-size: 24px; font-weight: 900; margin: 0 0 8px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.adv-form-term {
+  font-size: 12px; font-weight: 800; color: var(--kamo-red);
+  border: 1px solid var(--kamo-border); border-radius: 100px;
+  padding: 2px 10px; background: var(--kamo-light-bg);
+}
+.adv-form-lead { margin: 0 0 22px; font-size: 14px; color: #4a5158; }
+
+.adv-error {
+  margin: 0 0 20px; padding: 14px 16px;
+  background: #FFF1F0; border: 1px solid #F3B7B2; border-radius: var(--radius);
+  color: #8A1A12; font-size: 13px;
+}
+.adv-error p { margin: 0 0 4px; }
+.adv-error p:last-child { margin-bottom: 0; }
+
+.adv-field { margin-bottom: 20px; }
+.adv-field > label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 800; margin-bottom: 8px;
+}
+.adv-req {
+  font-size: 11px; font-weight: 800; color: var(--kamo-white);
+  background: var(--kamo-red); border-radius: 4px;
+  padding: 1px 7px; letter-spacing: 0.04em;
+}
+.adv-any {
+  font-size: 11px; font-weight: 800; color: #7a5a4a;
+  background: #F1E7E1; border-radius: 4px;
+  padding: 1px 7px;
+}
+.adv-field input[type='text'],
+.adv-field input[type='email'],
+.adv-field input[type='tel'],
+.adv-field select,
+.adv-field textarea {
+  width: 100%; padding: 13px 14px;
+  font-family: inherit; font-size: 16px; color: #1c1f26;
+  border: 1px solid #DAD2CD; border-radius: var(--radius);
+  background: var(--kamo-white);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.adv-field input:focus,
+.adv-field select:focus,
+.adv-field textarea:focus {
+  outline: none; border-color: var(--kamo-red);
+  box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.12);
+}
+.adv-field textarea { resize: vertical; min-height: 120px; line-height: 1.75; }
+.adv-hint { margin: 6px 0 0; font-size: 12px; color: #6b7178; }
+
+.adv-agree {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin: 4px 0 22px; font-size: 14px; cursor: pointer;
+}
+.adv-agree input { margin-top: 4px; width: 18px; height: 18px; flex: 0 0 auto; }
+.adv-agree a { color: var(--kamo-red); text-decoration: underline; }
+.adv-agree .adv-req { margin-left: 6px; }
+
+.adv-submit {
+  display: block; width: 100%;
+  padding: 18px 20px;
+  background: var(--kamo-red); color: var(--kamo-white);
+  border: none; border-radius: 100px;
+  font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1.5;
+  cursor: pointer; transition: background 0.2s, transform 0.2s;
+}
+.adv-submit:hover:not(:disabled) { background: var(--kamo-red-dark); transform: translateY(-1px); }
+.adv-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+.adv-payment-note {
+  margin: 14px 0 0; padding: 12px 14px;
+  background: #FFFDF6; border: 1px solid var(--kamo-gold);
+  border-radius: var(--radius);
+  font-size: 13px; color: #5A4A18; line-height: 1.8;
+}
+.adv-form-note { margin: 12px 0 0; font-size: 12px; color: #6b7178; }
+
+/* 送信完了 */
+.adv-success { text-align: center; padding: 12px 4px 4px; }
+.adv-success-mark {
+  width: 56px; height: 56px; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--kamo-red); color: var(--kamo-white);
+  border-radius: 50%; font-size: 26px; font-weight: 900;
+}
+.adv-success h3 { font-size: 21px; font-weight: 900; margin: 0 0 14px; }
+.adv-success p { margin: 0 0 12px; font-size: 14px; color: #3a4048; }
+.adv-success-caution { color: #8A1A12 !important; }
+.adv-success-back a { color: var(--kamo-red); font-weight: 700; text-decoration: underline; }
+
+/* ---------- 注意書き ---------- */
+.adv-notice { background: #FFF9F2; border-top: 1px solid #F3E4D2; border-bottom: 1px solid #F3E4D2; }
+.adv-notice-heading { font-size: 16px; font-weight: 900; margin: 0 0 10px; }
+.adv-notice ul { margin: 0; padding-left: 20px; font-size: 13px; color: #4a4038; }
+.adv-notice li { margin-bottom: 6px; }
+
+/* ---------- 特商法表記 ---------- */
+.adv-tokushoho { background: var(--kamo-white); }
+.adv-tokushoho-details {
+  margin-top: 20px;
+  border: 1px solid #E6E0DB; border-radius: var(--radius);
+  padding: 0 18px;
+  background: #FCFCFC;
+}
+.adv-tokushoho-details > summary {
+  cursor: pointer; padding: 14px 0;
+  font-size: 14px; font-weight: 800; color: #3a4048;
+  list-style-position: inside;
+}
+.adv-tokushoho-details[open] > summary { border-bottom: 1px solid #E6E0DB; }
+.adv-tokushoho-details .legal-body { padding: 8px 0 18px; }
+/* 既存の法務ページ用CSS（legal-doc.css）の見出しが大きすぎるため、この中だけ縮める */
+.adv-tokushoho-details .legal-h2 { font-size: 17px; margin: 18px 0 8px; }
+.adv-tokushoho-details .legal-h3 { font-size: 15px; }
+.adv-tokushoho-details .legal-p,
+.adv-tokushoho-details .legal-list { font-size: 13px; }
+
+/* ---------- レスポンシブ ---------- */
+@media (min-width: 720px) {
+  .adv-br-pc { display: inline; }
+}
+@media (max-width: 768px) {
+  .adv-hero { padding: 112px 0 52px; }
+  .adv-hero h1 { font-size: 26px; }
+  .adv-hero-sub { font-size: 16px; }
+  .adv-hero-meta-item {
+    min-width: 0; flex: 1 1 100%;
+    flex-direction: row; align-items: baseline; justify-content: space-between;
+    gap: 12px; padding: 10px 14px;
+  }
+  .adv-hero-meta-value { font-size: 14px; white-space: nowrap; }
+  .adv-hero-cta { width: 100%; padding: 16px 20px; font-size: 16px; }
+  .adv-section { padding: 48px 0; }
+  .adv-h2 { font-size: 21px; }
+  .adv-curriculum { grid-template-columns: 1fr; }
+  .adv-stats { grid-template-columns: 1fr; }
+  .adv-stat { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 14px 18px; }
+  .adv-stat-value { font-size: 26px; }
+  .adv-stat-label { margin-top: 0; }
+  .adv-conditions-row { grid-template-columns: 1fr; }
+  .adv-conditions-row dt { padding: 10px 16px 0; background: transparent; }
+  .adv-conditions-row dd { padding: 2px 16px 14px; }
+  .adv-form-card { padding: 22px 18px 20px; border-radius: var(--radius); }
+  .adv-form-card h2 { font-size: 20px; }
+  .adv-submit { font-size: 15px; padding: 16px 14px; }
+}
+
+/* 特商法表記の下に置く規約類へのリンク */
+.adv-tokushoho-links {
+  display: flex; flex-wrap: wrap; gap: 8px 20px;
+  margin: 14px 0 0; font-size: 14px;
+}
+.adv-tokushoho-links a { color: var(--kamo-red); text-decoration: underline; }
+
+/* 改行禁止（金額が「約」だけで行頭に落ちるのを防ぐ） */
+.adv-nowrap { white-space: nowrap; }

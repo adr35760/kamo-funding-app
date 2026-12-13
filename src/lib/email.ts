@@ -9,6 +9,13 @@ import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/refe
 import { formatMentorList } from '@/lib/mentors';
 import { buildConsultMail, type ConsultMailTemplateId } from '@/lib/consult-mail';
 import {
+  ADVISOR_COURSE,
+  ADVISOR_CAPACITY_LABEL,
+  ADVISOR_FEE_TAX_LABEL,
+  NOTICE_NO_GUARANTEE,
+  advisorPaymentNextStep,
+} from '@/lib/advisor-training-content';
+import {
   AI_SEMINAR,
   REAL_SEMINAR,
   PRICE_TAX_NOTE,
@@ -1881,6 +1888,119 @@ export async function sendConsultMail(params: {
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     console.error('相談の案内メール送信に失敗:', error);
+    return { success: false, error };
+  }
+}
+
+// ===== クラウドファンディングアドバイザー養成講座 第1期（/advisor-training） =====
+//
+// 位置づけ:
+//  - 2026-12-13 t iku 指示で新設した募集ページの申し込み受け付け。
+//  - 2通セットで送る: 申込者への**控えメール**（即時）＋ 社内向け**アラート**。
+//  - 決済が未確定のあいだは、控えメールに「決済のご案内を追って送る」旨を必ず書く
+//    （文言は advisor-training-content.ts の advisorPaymentNextStep() が正）。
+//  - DBは用意しない（/contact と同じ理由: テーブル未作成のまま本番で受けられなくなる
+//    リスクを避ける）。控えメール＋社内アラートの2系統で完結させる。
+
+export interface AdvisorTrainingMailInput {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  situation: string;
+  reason: string;
+}
+
+const ADVISOR_CONFIRMATION_SUBJECT = `【KAMOファンディング】${ADVISOR_COURSE.name} ${ADVISOR_COURSE.term}のお申し込みを受け付けました`;
+
+function advisorReasonHtml(reason: string): string {
+  if (!reason.trim()) return '（未入力）';
+  return escapeHtml(reason).replace(/\r?\n/g, '<br />');
+}
+
+/** 申込者への控えメール本文 */
+export function advisorTrainingConfirmationHtml(input: AdvisorTrainingMailInput): string {
+  return `
+    <div style="font-family:'Noto Sans JP',sans-serif;line-height:1.75;color:#1c1f26;font-size:15px;">
+      <p>${escapeHtml(input.name)} 様</p>
+      <p>このたびは「${ADVISOR_COURSE.name} ${ADVISOR_COURSE.term}」にお申し込みいただき、ありがとうございます。<br />
+      下記の内容で受け付けました。</p>
+
+      <div style="margin:20px 0;padding:16px;background:#eef3ff;border-radius:10px;">
+        <p style="margin:0 0 6px;">受講料：<strong>${ADVISOR_FEE_TAX_LABEL}</strong></p>
+        <p style="margin:0 0 6px;">開講：${ADVISOR_COURSE.startsOn}／期間 ${ADVISOR_COURSE.duration}／${ADVISOR_CAPACITY_LABEL}</p>
+        <p style="margin:0;">${escapeHtml(advisorPaymentNextStep())}</p>
+      </div>
+
+      <table style="border-collapse:collapse;font-size:14px;">
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">氏名</th><td>${escapeHtml(input.name)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">メール</th><td>${escapeHtml(input.email)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">電話</th><td>${escapeHtml(input.phone)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">会社名・屋号</th><td>${escapeHtml(input.company)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">現在の状況</th><td>${escapeHtml(input.situation)}</td></tr>
+      </table>
+      <p style="margin:12px 0 0;font-size:14px;">関わりたい理由：<br />${advisorReasonHtml(input.reason)}</p>
+
+      <p style="margin-top:20px;font-size:13px;color:#555;">${NOTICE_NO_GUARANTEE}</p>
+      <p>本メールに心当たりがない場合は、お手数ですがこのメールを破棄してください。</p>
+      <p style="margin-top:24px;">—<br />KAMOファンディング</p>
+    </div>
+  `;
+}
+
+/** 申込者への控えメールを送る。例外は投げない */
+export async function sendAdvisorTrainingConfirmationEmail(
+  input: AdvisorTrainingMailInput
+): Promise<EmailResult> {
+  try {
+    return await sendEmail(input.email, ADVISOR_CONFIRMATION_SUBJECT, advisorTrainingConfirmationHtml(input));
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    console.error('養成講座の控えメール送信に失敗:', error);
+    return { success: false, error };
+  }
+}
+
+/** 社内アラートの件名 */
+export function advisorTrainingAdminSubject(input: AdvisorTrainingMailInput): string {
+  return `【養成講座 第1期】新規申込：${input.name} 様（${input.company}）`;
+}
+
+/** 社内アラート本文。申込者の入力をそのまま載せる */
+export function advisorTrainingAdminHtml(input: AdvisorTrainingMailInput, receivedAt: string): string {
+  return `
+    <div style="font-family:'Noto Sans JP',sans-serif;line-height:1.75;color:#1c1f26;font-size:15px;">
+      <p style="margin:0 0 12px;font-weight:700;">${ADVISOR_COURSE.name} ${ADVISOR_COURSE.term}の申し込みがありました。</p>
+      <table style="border-collapse:collapse;font-size:14px;">
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">氏名</th><td><strong>${escapeHtml(input.name)}</strong></td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">メール</th><td>${escapeHtml(input.email)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">電話</th><td>${escapeHtml(input.phone)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">会社名・屋号</th><td>${escapeHtml(input.company)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">現在の状況</th><td>${escapeHtml(input.situation)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">受信</th><td>${escapeHtml(receivedAt)}</td></tr>
+      </table>
+      <div style="margin:16px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
+        ${advisorReasonHtml(input.reason)}
+      </div>
+      <p style="margin:0;font-size:12px;color:#666;">※返信はこのメールへの返信、または申込者のメールアドレス宛てに送ってください。</p>
+    </div>
+  `;
+}
+
+/** 社内アラートを送る。宛先は既存の正規化を通す。例外は投げない */
+export async function sendAdvisorTrainingAdminNotification(
+  input: AdvisorTrainingMailInput,
+  receivedAt: string
+): Promise<EmailResult> {
+  try {
+    return await sendEmail(
+      resolveAdminNotifyEmails(),
+      advisorTrainingAdminSubject(input),
+      advisorTrainingAdminHtml(input, receivedAt)
+    );
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    console.error('養成講座の社内アラート送信に失敗:', error);
     return { success: false, error };
   }
 }
