@@ -3,10 +3,18 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { preferredSlotRange } from '@/lib/event-format';
+import { ADVISOR_ACADEMY_FEE } from '@/lib/reward-calc';
 import '@/styles/kamo-icons.css';
 import '@/styles/partner-session-announce.css';
 import SiteHeader from '@/components/SiteHeader';
 import LegalFooter from '@/components/LegalFooter';
+import {
+  PSA_STATS_SCOPE,
+  PSA_STATS_TOTAL_COUNT,
+  PSA_STATS_TOTAL_RAISED,
+  PSA_STATS_KAMO_NOTE,
+  PSA_STATS_PAST_NOTE,
+} from '@/lib/partner-session-stats';
 
 export default function PartnerSessionAnnouncePage() {
   const [submitting, setSubmitting] = useState(false);
@@ -62,7 +70,7 @@ export default function PartnerSessionAnnouncePage() {
           <div className="hero-inner">
             <div className="hero-badge"><span className="hero-badge-dot"></span>1対1の個別説明会・目安60分・参加費無料</div>
             <h1 className="hero-h1-lead"><span className="gold">挑戦者</span>をあなたのスキルで<br className="br-sp" /><span className="gold">ステージアップ！</span><br />KAMOファンディング<br />パートナーシップ個別説明会（1対1）</h1>
-            <p className="hero-sub">紹介するだけ、伴走する、がっつり稼ぐ — あなたの関わり方に合わせた3つのプログラム。<br />どれからでも始められる、KAMOファンディングのパートナーシップ制度。</p>
+            <p className="hero-sub">紹介するだけ、伴走する、がっつり関わる — あなたの関わり方に合わせた3つのプログラム。<br />どれからでも始められる、KAMOファンディングのパートナーシップ制度。</p>
             <a href="#apply" className="hero-cta">無料で申し込む →</a>
             <dl className="hero-spec">
               <div><dt>形式</dt><dd>オンライン（Zoom）</dd></div>
@@ -90,10 +98,24 @@ export default function PartnerSessionAnnouncePage() {
         </div>
       </section>
 
+      {/* 実績（数値・文言は src/lib/partner-session-stats.ts の定数のみ。直書きしない） */}
+      <section className="results" id="results">
+        <div className="container">
+          <p className="sec-eyebrow">01 — RESULTS</p>
+          <h2 className="results-h2">支援<span className="accent">実績</span></h2>
+          <p className="results-main">
+            <span className="results-scope">{PSA_STATS_SCOPE}</span>
+            <strong>{PSA_STATS_TOTAL_COUNT}</strong>／支援総額 <strong>{PSA_STATS_TOTAL_RAISED}</strong>
+          </p>
+          <p className="results-kamo">{PSA_STATS_KAMO_NOTE}</p>
+          <p className="results-past">{PSA_STATS_PAST_NOTE}</p>
+        </div>
+      </section>
+
       <section className="programs" id="programs">
         <div className="container">
           <div className="programs-title">
-            <p className="sec-eyebrow">01 — PROGRAM</p>
+            <p className="sec-eyebrow">02 — PROGRAM</p>
             <h2>3つの<span className="accent">プログラム</span></h2>
             <p className="sec-lead">参入ハードルに合わせて選べる3つのパートナータイプ。</p>
           </div>
@@ -109,7 +131,8 @@ export default function PartnerSessionAnnouncePage() {
               <div className="num">PROGRAM B</div>
               <h3>認定アドバイザー</h3>
               <div className="reward">KAMO手数料の20%＋コンサル¥30k〜100k</div>
-              <p>全6回の養成講座でプロに。受講料¥128,000。</p>
+              {/* 受講料は ADVISOR_ACADEMY_FEE（2026-12-14 220,000円）から取る。サポーター研修の128,000円とは別商品 */}
+              <p>全6回の養成講座でプロに。受講料¥{ADVISOR_ACADEMY_FEE.toLocaleString('ja-JP')}。</p>
               <span className="barrier barrier-high">養成講座修了</span>
             </div>
             <div className="program-card gold">
@@ -125,7 +148,7 @@ export default function PartnerSessionAnnouncePage() {
 
       <section className="comparison" id="comparison">
         <div className="container">
-          <div className="comparison-title"><p className="sec-eyebrow">02 — COMPARISON</p><h2>3プログラム<span className="accent">比較表</span></h2></div>
+          <div className="comparison-title"><p className="sec-eyebrow">03 — COMPARISON</p><h2>3プログラム<span className="accent">比較表</span></h2></div>
           <div className="table-wrap">
             <table className="ctable">
               <thead>
@@ -134,9 +157,8 @@ export default function PartnerSessionAnnouncePage() {
               <tbody>
                 <tr><td><strong>役割</strong></td><td>掲載候補を紹介</td><td>企画〜支援フルサポート</td><td>PR・集客支援</td></tr>
                 <tr><td><strong>報酬</strong></td><td>対象額の2%<span style={{display:'block',fontSize:'12.5px',color:'#666',marginTop:'2px'}}>総支援金額ー手数料ー消費税</span></td><td>KAMO手数料20%＋コンサル</td><td>コミュニティ特典＋成果報酬</td></tr>
-                <tr><td><strong>ハードル</strong></td><td>登録のみ（無料）</td><td>養成講座（¥128,000）</td><td>個別説明会</td></tr>
-                <tr><td><strong>想定月収</strong></td><td>数千円〜数十万円</td><td>10万〜50万+</td><td>特典メイン</td></tr>
-                <tr><td><strong>こんな方に</strong></td><td>紹介で副収入</td><td>がっつり稼ぎたい専門家</td><td>PR・事務局でプロジェクトを伴走サポート。成果報酬あり。※SNS発信、スケジュール管理、裏方業務得意な方！求む！</td></tr>
+                <tr><td><strong>ハードル</strong></td><td>登録のみ（無料）</td><td>養成講座（¥{ADVISOR_ACADEMY_FEE.toLocaleString('ja-JP')}）</td><td>個別説明会</td></tr>
+                <tr><td><strong>こんな方に</strong></td><td>掲載候補を紹介したい方</td><td>企画から支援まで関わりたい専門家</td><td>PR・事務局でプロジェクトを伴走サポート。成果報酬あり。※SNS発信、スケジュール管理、裏方業務得意な方！求む！</td></tr>
               </tbody>
             </table>
           </div>
@@ -145,7 +167,7 @@ export default function PartnerSessionAnnouncePage() {
 
       <section className="schedule" id="schedule">
         <div className="container">
-          <div className="schedule-title"><p className="sec-eyebrow">03 — SCHEDULE</p><h2>個別説明会<span className="accent">（1対1）</span></h2></div>
+          <div className="schedule-title"><p className="sec-eyebrow">04 — SCHEDULE</p><h2>個別説明会<span className="accent">（1対1）</span></h2></div>
           <div className="session-card">
             <div className="session-card-icon"><span className="kamo-icon kamo-icon-calendar"></span></div>
             <p className="session-card-title">ご希望の日時をお知らせください。</p>
@@ -172,7 +194,7 @@ export default function PartnerSessionAnnouncePage() {
       <section className="form-section" id="apply">
         <div className="container">
           <div className="form-card">
-            <p className="sec-eyebrow">04 — ENTRY</p>
+            <p className="sec-eyebrow">05 — ENTRY</p>
             <h2>パートナーシップ<span className="accent">個別説明会</span>に申し込む</h2>
             <p className="form-sub">1対1の個別説明会（目安60分・オンライン／Zoom・無料）です。ご希望の日時をお知らせください。担当者より個別に日程調整のご連絡をします。</p>
             {submitted ? (

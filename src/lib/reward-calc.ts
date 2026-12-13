@@ -3,7 +3,7 @@
  * 
  * 紹介パートナー: 対象額 × 2%（対象額 = 総支援金額 − 手数料 − 手数料に係る消費税）
  * アドバイザー: KAMO手数料の20% ＋ コンサルフィー¥30,000〜100,000
- * アドバイザー受講料: ¥128,000
+ * アドバイザー受講料: ¥220,000（2026-12-14 改定）
  */
 
 export const REWARD_CONFIG = {
@@ -14,7 +14,12 @@ export const REWARD_CONFIG = {
   ADVISOR_REWARD_RATE: 0.20,   // KAMO手数料の20%
   CONSULTANT_FEE_MIN: 30000,   // コンサルフィー下限
   CONSULTANT_FEE_MAX: 100000,  // コンサルフィー上限
-  ADVISOR_COURSE_FEE: 128000,  // 受講料
+  /**
+   * サポーター研修の受講料（/partners の TRAINING_FEE）。
+   * 🔴 認定アドバイザー養成講座の受講料とは別商品・別価格。講座側は ADVISOR_ACADEMY_FEE を使う
+   *    （2026-12-14 t iku決定で講座は220,000円。1つの定数で2商品を兼ねると片方だけ直せなくなる）。
+   */
+  ADVISOR_COURSE_FEE: 128000,
   
   // KAMOプラットフォーム手数料率（規約 v1.2 の例示は20%で試算）
   KAMO_PLATFORM_FEE_RATE: 0.20,
@@ -22,6 +27,13 @@ export const REWARD_CONFIG = {
   // 手数料に係る消費税率
   CONSUMPTION_TAX_RATE: 0.10,
 };
+
+/**
+ * 認定アドバイザー養成講座（全6回）の受講料。2026-12-14 t iku決定で 220,000円。
+ * 🔴 サポーター研修の受講料（REWARD_CONFIG.ADVISOR_COURSE_FEE = 128,000円）とは別商品。
+ *    表示は必ずこの定数から作る（/partner-session-announce・/partner-session）。
+ */
+export const ADVISOR_ACADEMY_FEE = 220_000;
 
 export interface RewardCalculation {
   partnerType: 'referral' | 'advisor' | 'supporter';

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { preferredSlotRange } from '@/lib/event-format';
+import { ADVISOR_ACADEMY_FEE } from '@/lib/reward-calc';
 import '@/styles/kamo-icons.css';
 import '@/styles/partner-session.css';
 import LegalFooter from '@/components/LegalFooter';
@@ -83,7 +84,7 @@ export default function PartnerSessionPage() {
           <div className="hero-inner">
             <div className="hero-badge"><span className="hero-badge-dot"></span>Pillar 4 — エコシステム拡張プログラム</div>
             <h1 className="hero-h1-lead"><span className="accent">挑戦者</span>をあなたのスキルで<br className="br-sp" /><span className="accent">ステージアップ！</span><br />KAMOファンディング<br /><span className="gold">パートナーシップ個別説明会（1対1）</span></h1>
-            <p className="hero-sub">紹介するだけ、伴走する、がっつり稼ぐ — あなたの関わり方に合わせた3つのプログラム。<br />どれからでも始められる、KAMOファンディングのパートナーシップ制度。</p>
+            <p className="hero-sub">紹介する、伴走する、支える — あなたの関わり方に合わせた3つのプログラム。<br />どれからでも始められる、KAMOファンディングのパートナーシップ制度。</p>
             <div className="hero-cta-group">
               <a href="#apply" className="btn-primary">個別説明会に申し込む →</a>
               <a href="#programs" className="btn-secondary">3プログラムを見る</a>
@@ -118,14 +119,14 @@ export default function PartnerSessionPage() {
               <div className="program-num">PROGRAM B</div>
               <span className="program-tag">参入ハードル：高（養成講座修了）</span>
               <h3>認定アドバイザー養成講座</h3>
-              <p>がっつり稼ぎたい方向け。企画から支援までフルサポートするプロフェッショナル。</p>
+              <p>専門性を活かして、企画から支援までフルサポートするプロフェッショナル。</p>
               <ul>
                 <li>全6回・オンライン＋実践</li>
                 <li>KAMO手数料の20%＋コンサルフィー</li>
                 <li>コンサルフィー¥30,000〜100,000/月</li>
-                <li>受講料¥128,000・認定証授与</li>
+                <li>受講料¥{ADVISOR_ACADEMY_FEE.toLocaleString('ja-JP')}・認定証授与</li>
               </ul>
-              <div className="reward-text">KAMO手数料の20%＋コンサルフィー¥30,000〜100,000<span style={{fontSize:'12px',color:'#666',fontWeight:400,display:'block'}}>受講料：¥128,000</span></div>
+              <div className="reward-text">KAMO手数料の20%＋コンサルフィー¥30,000〜100,000<span style={{fontSize:'12px',color:'#666',fontWeight:400,display:'block'}}>受講料：¥{ADVISOR_ACADEMY_FEE.toLocaleString('ja-JP')}</span></div>
               <a href="#apply" className="cta-link">個別説明会に申し込む →</a>
             </div>
             <div className="program-card mid">
@@ -192,12 +193,6 @@ export default function PartnerSessionPage() {
                   <td>PR・SNS・コミュニケーション</td>
                 </tr>
                 <tr>
-                  <td><strong>想定月収</strong></td>
-                  <td>数千円〜数十万円（紹介次第）</td>
-                  <td>10万〜50万円+</td>
-                  <td>特典メイン（報酬は今後追加）</td>
-                </tr>
-                <tr>
                   <td><strong>登録方法</strong></td>
                   <td>オンラインフォーム（即日）</td>
                   <td>養成講座申し込み（全6回）</td>
@@ -205,8 +200,8 @@ export default function PartnerSessionPage() {
                 </tr>
                 <tr>
                   <td><strong>こんな方に</strong></td>
-                  <td>紹介だけで副収入を得たい方</td>
-                  <td>がっつり稼ぎたい専門家・コンサル</td>
+                  <td>掲載候補を紹介したい方</td>
+                  <td>企画から支援まで関わりたい専門家・コンサル</td>
                   <td>コミュニティに参加したい方</td>
                 </tr>
               </tbody>
@@ -229,7 +224,7 @@ export default function PartnerSessionPage() {
               <div className="funnel-split">
                 <div className="funnel-branch green"><strong>紹介パートナー</strong><br />登録だけ（ハードル低）</div>
                 <div className="funnel-branch gold"><strong>サポーター</strong><br />コミュニティ参加型</div>
-                <div className="funnel-branch red"><strong>アドバイザー</strong><br />がっつり稼ぎたい</div>
+                <div className="funnel-branch red"><strong>アドバイザー</strong><br />専門性を活かす</div>
               </div>
             </div>
           </div>
@@ -247,7 +242,7 @@ export default function PartnerSessionPage() {
             <div className="timeline-item"><div className="timeline-time">0:00-0:05</div><div className="timeline-content"><h4>ご挨拶・ヒアリング <span className="timeline-tag tag-info">導入</span></h4><p>ご状況・ご関心をお伺いします</p></div></div>
             <div className="timeline-item"><div className="timeline-time">0:05-0:12</div><div className="timeline-content"><h4>KAMOファンディングの現状 <span className="timeline-tag tag-info">概要</span></h4><p>月10件獲得の目標と現在地</p></div></div>
             <div className="timeline-item"><div className="timeline-time">0:12-0:22</div><div className="timeline-content"><h4>プログラムA：紹介パートナー <span className="timeline-tag tag-a">最も参入しやすい</span></h4><p>登録だけ・紹介料：対象額（総支援金額ー手数料ー消費税）の2%</p></div></div>
-            <div className="timeline-item"><div className="timeline-time">0:22-0:37</div><div className="timeline-content"><h4>プログラムB：アドバイザー養成講座 <span className="timeline-tag tag-b">がっつり稼ぎたい方</span></h4><p>全6回・受講料¥128,000・KAMO手数料の20%＋コンサルフィー</p></div></div>
+            <div className="timeline-item"><div className="timeline-time">0:22-0:37</div><div className="timeline-content"><h4>プログラムB：アドバイザー養成講座 <span className="timeline-tag tag-b">専門性を活かしたい方</span></h4><p>全6回・受講料¥{ADVISOR_ACADEMY_FEE.toLocaleString('ja-JP')}・KAMO手数料の20%＋コンサルフィー</p></div></div>
             <div className="timeline-item"><div className="timeline-time">0:37-0:47</div><div className="timeline-content"><h4>プログラムC：サポーター <span className="timeline-tag tag-c">コミュニティ参加型</span></h4><p>PR・集客支援</p></div></div>
             <div className="timeline-item"><div className="timeline-time">0:47-0:55</div><div className="timeline-content"><h4>登録フロー・次のアクション <span className="timeline-tag tag-info">行動喚起</span></h4><p>その場で登録可能・LP経由</p></div></div>
             <div className="timeline-item"><div className="timeline-time">0:55-1:00</div><div className="timeline-content"><h4>質疑応答 <span className="timeline-tag tag-info">クロージング</span></h4><p>1対1で疑問にお答えします</p></div></div>
@@ -294,7 +289,7 @@ export default function PartnerSessionPage() {
                   <select name="program_interest" required>
                     <option value="">選択してください</option>
                     <option value="partner">紹介パートナー（登録だけ）</option>
-                    <option value="advisor">認定アドバイザー養成講座（がっつり稼ぎたい）</option>
+                    <option value="advisor">認定アドバイザー養成講座</option>
                     <option value="supporter">プロジェクトサポーター</option>
                     <option value="all">すべて聞いてから決めたい</option>
                   </select>
