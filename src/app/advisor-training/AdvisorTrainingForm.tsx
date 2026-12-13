@@ -2,13 +2,18 @@
 
 import { useState } from 'react';
 import {
+  ADVISOR_BANK,
   ADVISOR_COURSE,
   ADVISOR_FORM,
-  ADVISOR_PAYMENT_PENDING_NOTE,
-  ADVISOR_PAYMENT_STATUS,
+  ADVISOR_FEE_TAX_LABEL,
+  ADVISOR_PAYMENT_GUIDE,
+  ADVISOR_PAYMENT_METHODS,
+  ADVISOR_RECEIPT_NOTE,
   ADVISOR_SITUATIONS,
   advisorCtaLabel,
+  advisorPaymentMethodLabel,
   advisorPaymentNextStep,
+  type AdvisorPaymentMethod,
 } from '@/lib/advisor-training-content';
 import { ADVISOR_REASON_MAX, validateAdvisorTraining } from '@/lib/advisor-training-shared';
 
@@ -17,15 +22,18 @@ import { ADVISOR_REASON_MAX, validateAdvisorTraining } from '@/lib/advisor-train
  *
  * 🔴 検証は共有モジュール（validateAdvisorTraining）を使う。
  *    サーバー（/api/advisor-training）も同じ関数で検証している。
- * 🔴 送信ボタンの文言は advisorCtaLabel()。決済が未確定のあいだは
- *    「申込む（決済のご案内を追って送ります）」で、確定後に1行直せば差し替わる。
+ * 🔴 送信ボタンの文言は advisorCtaLabel()。決済は確定済み（カード一括＋銀行振込）。
+ * 🔴 振込先の口座は**ページに載せない**（いたずら・誤振込の防止）。控えメールにだけ載せる。
+ *    ページは「振込先はメールでお送りします」の一文で止める（2026-12-13 指示）。
  */
 export default function AdvisorTrainingForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedName, setSubmittedName] = useState('');
+  const [submittedMethod, setSubmittedMethod] = useState<AdvisorPaymentMethod | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(true);
   const [reasonLength, setReasonLength] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<AdvisorPaymentMethod | ''>('');
   const [errors, setErrors] = useState<string[]>([]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -41,6 +49,7 @@ export default function AdvisorTrainingForm() {
       company: get('company'),
       situation: get('situation'),
       reason: get('reason'),
+      paymentMethod: get('paymentMethod'),
       agree: fd.get('agree') === 'on',
     };
 
@@ -64,6 +73,7 @@ export default function AdvisorTrainingForm() {
         errors?: string[];
         confirmationSent?: boolean;
       };
+
       if (!res.ok || !data.ok) {
         setErrors(
           data.errors && data.errors.length > 0
@@ -73,8 +83,10 @@ export default function AdvisorTrainingForm() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+
       setConfirmationSent(data.confirmationSent !== false);
-      setSubmittedName(payload.name);
+      setSubmittedName(checked.value.name);
+      setSubmittedMethod(checked.value.paymentMethod);
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
@@ -95,7 +107,13 @@ export default function AdvisorTrainingForm() {
             {submittedName ? `${submittedName} 様、` : ''}
             「{ADVISOR_COURSE.name} {ADVISOR_COURSE.term}」のお申し込みを受け付けました。
           </p>
-          <p>{advisorPaymentNextStep()}</p>
+          {submittedMethod && (
+            <p className="adv-success-method">
+              お支払い方法：<strong>{advisorPaymentMethodLabel(submittedMethod)}</strong>
+            </p>
+          )}
+          {submittedMethod && <p>{advisorPaymentNextStep(submittedMethod)}</p>}
+          <p className="adv-success-receipt">{ADVISOR_RECEIPT_NOTE}</p>
           {!confirmationSent && (
             <p className="adv-success-caution">
               控えメールをお送りできなかったため、受付の控えは残っていません。
@@ -147,7 +165,7 @@ export default function AdvisorTrainingForm() {
             placeholder="example@example.com"
             required
           />
-          <p className="adv-hint">ご案内と決済のご連絡は、このアドレスにお送りします。</p>
+          <p className="adv-hint">ご案内とお支払いのご連絡は、このアドレスにお送りします。</p>
         </div>
 
         <div className="adv-field">
@@ -212,6 +230,55 @@ export default function AdvisorTrainingForm() {
           </p>
         </div>
 
+        {/* お支払い方法（2026-12-13 確定：カード一括＋銀行振込。分割は1月に追加予定） */}
+        <fieldset className="adv-field adv-payment-field">
+          <legend className="adv-payment-legend">
+            {ADVISOR_PAYMENT_GUIDE.heading}
+            <span className="adv-req">必須</span>
+          </legend>
+          <p className="adv-payment-amount">
+            {ADVISOR_PAYMENT_GUIDE.amountPrefix} <strong>{ADVISOR_FEE_TAX_LABEL}</strong>
+          </p>
+
+          <div className="adv-payment-options">
+            {ADVISOR_PAYMENT_METHODS.map(method => (
+              <label
+                key={method.value}
+                className={`adv-payment-option${
+                  paymentMethod === method.value ? ' adv-payment-option--selected' : ''
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={method.value}
+                  checked={paymentMethod === method.value}
+                  onChange={() => setPaymentMethod(method.value)}
+                  required
+                />
+                <span className="adv-payment-option-body">
+                  <span className="adv-payment-option-label">{method.label}</span>
+                  <span className="adv-payment-option-hint">{method.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+
+          {paymentMethod === 'bank' && (
+            <div className="adv-bank-panel">
+              <p className="adv-bank-lead">{ADVISOR_BANK.pendingAccountNote}</p>
+              <ul className="adv-bank-notes">
+                <li>
+                  お振込みは<strong>お申し込みから{ADVISOR_BANK.deadlineDays}日以内</strong>にお願いします。
+                </li>
+                <li>{ADVISOR_BANK.confirmNote}</li>
+              </ul>
+            </div>
+          )}
+
+          <p className="adv-payment-receipt">{ADVISOR_RECEIPT_NOTE}</p>
+        </fieldset>
+
         <label className="adv-agree">
           <input type="checkbox" name="agree" required />
           <span>
@@ -227,10 +294,10 @@ export default function AdvisorTrainingForm() {
           {submitting ? '送信中…' : advisorCtaLabel()}
         </button>
 
-        {ADVISOR_PAYMENT_STATUS === 'pending' && (
-          <p className="adv-payment-note">{ADVISOR_PAYMENT_PENDING_NOTE}</p>
-        )}
-        <p className="adv-form-note">{ADVISOR_FORM.submitNote}</p>
+        <p className="adv-form-note">
+          {ADVISOR_FORM.submitNote}
+          {ADVISOR_PAYMENT_GUIDE.note}
+        </p>
       </form>
     </div>
   );

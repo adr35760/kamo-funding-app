@@ -9,11 +9,17 @@ import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/refe
 import { formatMentorList } from '@/lib/mentors';
 import { buildConsultMail, type ConsultMailTemplateId } from '@/lib/consult-mail';
 import {
+  ADVISOR_BANK,
+  ADVISOR_BANK_ACCOUNT,
   ADVISOR_COURSE,
   ADVISOR_CAPACITY_LABEL,
   ADVISOR_FEE_TAX_LABEL,
+  ADVISOR_RECEIPT_NOTE,
   NOTICE_NO_GUARANTEE,
+  advisorPaymentMethodLabel,
   advisorPaymentNextStep,
+  advisorTransferDeadline,
+  type AdvisorPaymentMethod,
 } from '@/lib/advisor-training-content';
 import {
   AI_SEMINAR,
@@ -1909,6 +1915,39 @@ export interface AdvisorTrainingMailInput {
   company: string;
   situation: string;
   reason: string;
+  /** お支払い方法（2026-12-13 確定：card = カード一括／bank = 銀行振込） */
+  paymentMethod: AdvisorPaymentMethod;
+}
+
+/**
+ * 控えメールの「お支払いのご案内」ブロック。
+ *
+ * 🔴 振込先の口座は、ページではなく**この控えメールにだけ**載せる（いたずら・誤振込の防止。
+ *    2026-12-13 指示）。口座の実値は advisor-training-content.ts の ADVISOR_BANK_ACCOUNT 1か所。
+ *    未設定のあいだは「あらためて担当者から送る」と書き、存在しない口座を出さない。
+ */
+function advisorPaymentBlockHtml(method: AdvisorPaymentMethod): string {
+  if (method === 'bank') {
+    const account = ADVISOR_BANK_ACCOUNT;
+    const dest = account
+      ? `<table style="border-collapse:collapse;font-size:14px;margin:8px 0 0;">
+          <tr><th style="text-align:left;padding:4px 16px 4px 0;">銀行名</th><td>${escapeHtml(account.bank)}</td></tr>
+          <tr><th style="text-align:left;padding:4px 16px 4px 0;">支店</th><td>${escapeHtml(account.branch)}</td></tr>
+          <tr><th style="text-align:left;padding:4px 16px 4px 0;">口座種別</th><td>${escapeHtml(account.type)}</td></tr>
+          <tr><th style="text-align:left;padding:4px 16px 4px 0;">口座番号</th><td>${escapeHtml(account.number)}</td></tr>
+          <tr><th style="text-align:left;padding:4px 16px 4px 0;">口座名義</th><td>${escapeHtml(account.holder)}</td></tr>
+        </table>`
+      : `<p style="margin:8px 0 0;">振込先は、あらためて担当者からメールでお送りします。</p>`;
+    return `
+      <p style="margin:0 0 6px;">お支払い方法：<strong>${advisorPaymentMethodLabel(method)}</strong></p>
+      <p style="margin:0;">お振込先：</p>
+      ${dest}
+      <p style="margin:12px 0 6px;">お振込期限：<strong>${advisorTransferDeadline()}まで</strong>（お申し込みから${ADVISOR_BANK.deadlineDays}日以内）</p>
+      <p style="margin:0;">${ADVISOR_BANK.confirmNote}</p>`;
+  }
+  return `
+    <p style="margin:0 0 6px;">お支払い方法：<strong>${advisorPaymentMethodLabel(method)}</strong></p>
+    <p style="margin:0;">${advisorPaymentNextStep(method)}</p>`;
 }
 
 const ADVISOR_CONFIRMATION_SUBJECT = `【KAMOファンディング】${ADVISOR_COURSE.name} ${ADVISOR_COURSE.term}のお申し込みを受け付けました`;
@@ -1929,7 +1968,12 @@ export function advisorTrainingConfirmationHtml(input: AdvisorTrainingMailInput)
       <div style="margin:20px 0;padding:16px;background:#eef3ff;border-radius:10px;">
         <p style="margin:0 0 6px;">受講料：<strong>${ADVISOR_FEE_TAX_LABEL}</strong></p>
         <p style="margin:0 0 6px;">開講：${ADVISOR_COURSE.startsOn}／期間 ${ADVISOR_COURSE.duration}／${ADVISOR_CAPACITY_LABEL}</p>
-        <p style="margin:0;">${escapeHtml(advisorPaymentNextStep())}</p>
+      </div>
+
+      <div style="margin:20px 0;padding:16px;background:#FFFDF6;border:1px solid #E7D9A8;border-radius:10px;">
+        <p style="margin:0 0 10px;font-weight:700;">お支払いのご案内</p>
+        ${advisorPaymentBlockHtml(input.paymentMethod)}
+        <p style="margin:12px 0 0;font-size:13px;color:#555;">${ADVISOR_RECEIPT_NOTE}</p>
       </div>
 
       <table style="border-collapse:collapse;font-size:14px;">
@@ -1938,6 +1982,7 @@ export function advisorTrainingConfirmationHtml(input: AdvisorTrainingMailInput)
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">電話</th><td>${escapeHtml(input.phone)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">会社名・屋号</th><td>${escapeHtml(input.company)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">現在の状況</th><td>${escapeHtml(input.situation)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">お支払い方法</th><td>${escapeHtml(advisorPaymentMethodLabel(input.paymentMethod))}</td></tr>
       </table>
       <p style="margin:12px 0 0;font-size:14px;">関わりたい理由：<br />${advisorReasonHtml(input.reason)}</p>
 
@@ -1977,6 +2022,9 @@ export function advisorTrainingAdminHtml(input: AdvisorTrainingMailInput, receiv
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">電話</th><td>${escapeHtml(input.phone)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">会社名・屋号</th><td>${escapeHtml(input.company)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">現在の状況</th><td>${escapeHtml(input.situation)}</td></tr>
+        <tr><th style="text-align:left;padding:4px 16px 4px 0;">お支払い方法</th><td><strong>${escapeHtml(advisorPaymentMethodLabel(input.paymentMethod))}</strong>${
+          input.paymentMethod === 'bank' ? '（入金待ち・期限は申込から5日以内）' : '（決済URLを送付）'
+        }</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">受信</th><td>${escapeHtml(receivedAt)}</td></tr>
       </table>
       <div style="margin:16px 0;padding:16px;background:#f3f5f9;border-radius:10px;">

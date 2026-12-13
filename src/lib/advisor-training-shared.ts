@@ -5,7 +5,14 @@
  * この1ファイルを参照する。片方だけ変えると「画面では通るのにAPIが弾く」
  * 状態になるため、選択肢・上限・検証はここに置く（/contact・/consult と同じ方針）。
  */
-import { ADVISOR_SITUATIONS, isAdvisorSituation, type AdvisorSituation } from './advisor-training-content';
+import {
+  ADVISOR_PAYMENT_METHODS_LABEL,
+  ADVISOR_SITUATIONS,
+  isAdvisorPaymentMethod,
+  isAdvisorSituation,
+  type AdvisorPaymentMethod,
+  type AdvisorSituation,
+} from './advisor-training-content';
 
 export const ADVISOR_NAME_MAX = 100;
 export const ADVISOR_COMPANY_MAX = 120;
@@ -21,6 +28,8 @@ export interface AdvisorTrainingInput {
   situation: string;
   /** 関わりたい理由（任意） */
   reason: string;
+  /** お支払い方法（card = クレジットカード一括／bank = 銀行振込） */
+  paymentMethod: string;
   agree: boolean;
 }
 
@@ -31,6 +40,7 @@ export interface AdvisorTrainingValue {
   company: string;
   situation: AdvisorSituation;
   reason: string;
+  paymentMethod: AdvisorPaymentMethod;
   agree: true;
 }
 
@@ -65,6 +75,7 @@ export function validateAdvisorTraining(
   const company = String(body.company ?? '').trim();
   const situation = String(body.situation ?? '').trim();
   const reason = String(body.reason ?? '').trim();
+  const paymentMethod = String(body.paymentMethod ?? '').trim();
   const agree = body.agree === true;
 
   if (!name) errors.push('お名前を入力してください');
@@ -98,6 +109,11 @@ export function validateAdvisorTraining(
     errors.push(`関わりたい理由が長すぎます（${ADVISOR_REASON_MAX}文字以内）`);
   }
 
+  if (!paymentMethod) errors.push('お支払い方法を選択してください');
+  else if (!isAdvisorPaymentMethod(paymentMethod)) {
+    errors.push(`お支払い方法は「${ADVISOR_PAYMENT_METHODS_LABEL}」から選択してください`);
+  }
+
   if (!agree) errors.push('個人情報の取り扱いへの同意が必要です');
 
   if (errors.length > 0) return { ok: false, errors };
@@ -111,6 +127,7 @@ export function validateAdvisorTraining(
       company,
       situation: situation as AdvisorSituation,
       reason,
+      paymentMethod: paymentMethod as AdvisorPaymentMethod,
       agree: true,
     },
   };

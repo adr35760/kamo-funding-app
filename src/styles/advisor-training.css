@@ -243,6 +243,7 @@
   font-size: 11px; font-weight: 800; color: var(--kamo-white);
   background: var(--kamo-red); border-radius: 4px;
   padding: 1px 7px; letter-spacing: 0.04em;
+  white-space: nowrap; /* 375px で「必 須」に割れるのを防ぐ */
 }
 .adv-any {
   font-size: 11px; font-weight: 800; color: #7a5a4a;
@@ -296,6 +297,59 @@
 }
 .adv-form-note { margin: 12px 0 0; font-size: 12px; color: #6b7178; }
 
+/* お支払い方法（2026-12-13 確定：カード一括＋銀行振込） */
+.adv-payment-field {
+  margin: 0 0 22px; padding: 0; border: 0;
+  min-width: 0; /* fieldset が grid/flex 内で縮まない事故を防ぐ */
+}
+.adv-payment-legend {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0; margin-bottom: 8px;
+  font-size: 14px; font-weight: 800;
+}
+.adv-payment-amount {
+  margin: 0 0 12px; font-size: 14px; color: #3a4048;
+}
+.adv-payment-amount strong { font-size: 18px; color: #1c1f26; }
+
+.adv-payment-options { display: grid; gap: 10px; }
+.adv-payment-option {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #DAD2CD; border-radius: var(--radius);
+  background: var(--kamo-white);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.adv-payment-option:hover { border-color: var(--kamo-red); }
+.adv-payment-option--selected {
+  border-color: var(--kamo-red);
+  background: #FFF6F5;
+  box-shadow: 0 0 0 1px var(--kamo-red) inset;
+}
+.adv-payment-option input {
+  margin: 3px 0 0; width: 18px; height: 18px; flex: 0 0 auto;
+  accent-color: var(--kamo-red);
+}
+.adv-payment-option-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.adv-payment-option-label { font-size: 15px; font-weight: 800; color: #1c1f26; }
+.adv-payment-option-hint { font-size: 12px; color: #6b7178; line-height: 1.7; }
+
+.adv-bank-panel {
+  margin: 12px 0 0; padding: 14px 16px;
+  background: var(--kamo-light-bg);
+  border-radius: var(--radius);
+  font-size: 13px; color: #3a4048; line-height: 1.8;
+}
+.adv-bank-lead { margin: 0 0 8px; font-weight: 700; }
+.adv-bank-notes { margin: 0; padding-left: 18px; }
+.adv-bank-notes li { margin: 0 0 4px; }
+.adv-bank-notes li:last-child { margin-bottom: 0; }
+
+.adv-payment-receipt {
+  margin: 12px 0 0; font-size: 12px; color: #6b7178; line-height: 1.7;
+}
+
 /* 送信完了 */
 .adv-success { text-align: center; padding: 12px 4px 4px; }
 .adv-success-mark {
@@ -308,6 +362,9 @@
 .adv-success p { margin: 0 0 12px; font-size: 14px; color: #3a4048; }
 .adv-success-caution { color: #8A1A12 !important; }
 .adv-success-back a { color: var(--kamo-red); font-weight: 700; text-decoration: underline; }
+.adv-success-method { font-size: 14px; }
+.adv-success-method strong { color: #1c1f26; }
+.adv-success-receipt { font-size: 12px !important; color: #6b7178 !important; }
 
 /* ---------- 注意書き ---------- */
 .adv-notice { background: #FFF9F2; border-top: 1px solid #F3E4D2; border-bottom: 1px solid #F3E4D2; }
