@@ -1,4 +1,9 @@
 import { LEGAL_DOCS } from '@/lib/legal-docs';
+import {
+  ADVISOR_BANK_DEADLINE_LABEL,
+  ADVISOR_PAYMENT_GUIDE,
+  ADVISOR_PAYMENT_METHODS,
+} from '@/lib/advisor-training-content';
 
 /**
  * /advisor-training の「共通事項」に出す原稿。
@@ -55,8 +60,27 @@ export function extractMarkdownSections(markdown: string, headings: readonly str
     .join('\n\n');
 }
 
-/** ページに出す「共通事項」の原稿 */
-export const ADVISOR_COMMON_TERMS_MARKDOWN = extractMarkdownSections(
-  LEGAL_DOCS.tokushoho.markdown,
-  ADVISOR_COMMON_TERM_HEADINGS,
-);
+/**
+ * 「お支払い方法」の節。
+ *
+ * 2026-12-15 t iku 指示:「共通事項に支払い方法も入れる」。
+ * セミナー用の「クレジットカード／コンビニ決済」ではなく、**この講座の2択**を出す。
+ * 文言はフォームの選択肢（ADVISOR_PAYMENT_METHODS）と期限の定数をそのまま使う。
+ */
+const ADVISOR_PAYMENT_TERMS_MARKDOWN = [
+  '## お支払い方法',
+  '',
+  ...ADVISOR_PAYMENT_METHODS.map(m =>
+    m.value === 'bank'
+      ? `- **${m.label}**：${m.hint}お振込みは${ADVISOR_BANK_DEADLINE_LABEL}にお願いします。`
+      : `- **${m.label}**：${m.hint}`,
+  ),
+  '',
+  `※${ADVISOR_PAYMENT_GUIDE.note}`,
+].join('\n');
+
+/** ページに出す「共通事項」の原稿（事業者情報＋お支払い方法） */
+export const ADVISOR_COMMON_TERMS_MARKDOWN =
+  extractMarkdownSections(LEGAL_DOCS.tokushoho.markdown, ADVISOR_COMMON_TERM_HEADINGS) +
+  '\n\n' +
+  ADVISOR_PAYMENT_TERMS_MARKDOWN;

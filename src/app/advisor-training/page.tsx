@@ -230,7 +230,7 @@ export default function AdvisorTrainingPage() {
           <div className="adv-container">
             <h2 className="adv-h2">特定商取引法に基づく表記</h2>
             <p className="adv-lead">
-              本講座の販売条件は以下のとおりです。販売事業者・所在地・連絡先などの共通事項は、
+              本講座の販売条件は以下のとおりです。販売事業者・所在地・お支払い方法などの共通事項は、
               下の「共通事項」を開いてご確認ください。
             </p>
             <dl className="adv-conditions adv-conditions--supplement">
@@ -247,7 +247,7 @@ export default function AdvisorTrainingPage() {
               <a href="/privacy">プライバシーポリシー</a>
             </p>
             <details className="adv-tokushoho-details">
-              <summary>共通事項（販売事業者・所在地・連絡先）を開く</summary>
+              <summary>共通事項（販売事業者・所在地・お支払い方法）を開く</summary>
               <LegalMarkdown markdown={ADVISOR_COMMON_TERMS_MARKDOWN} />
             </details>
           </div>
