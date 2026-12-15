@@ -380,77 +380,91 @@
 .pricing-page .grid.four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-/* 2026-12-13 t iku指示「きれいに修正」: 5枚を横一列にすると1枚206pxしかなく、
-   「エンタープライズプ／ラン」のような語中折れと、カードごとの高さの凸凹が出ていた。
-   → 3枚＋2枚（2段目は中央寄せ）にして1枚の幅を確保し、文字サイズも通常に戻す。
-   6列グリッドにして各カードを2列ぶん使う（4枚目=2列目開始、5枚目=4列目開始で中央揃え）。 */
+/* 2026-12-13 t iku指示: 5枚は「横一列」で。1枚が206pxだと「エンタープライズプ／ラン」の
+   ように語中で折れ、カードごとに高さも凸凹していたため、
+     ①このセクションだけ本文幅を広げる（1100→1360）
+     ②余白と文字サイズを詰める
+     ③タイトルは常に2行分の高さを確保して料金の行を揃える
+     ④日本語は語句の区切りで折る
+   の4点で整える。狭い画面では読めなくなるので段組みに落とす。 */
+.pricing-page #plans .wrap {
+  max-width: 1360px;
+}
 .pricing-page .grid.five {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
 }
 .pricing-page .grid.five > .card {
-  grid-column: span 2;
-  padding: 24px;
-}
-.pricing-page .grid.five > .card:nth-child(4) {
-  grid-column: 2 / span 2;
-}
-.pricing-page .grid.five > .card:nth-child(5) {
-  grid-column: 4 / span 2;
+  padding: 18px 16px;
 }
 .pricing-page .grid.five .card h3 {
-  font-size: 19px;
+  font-size: 16.5px;
   line-height: 1.4;
-  /* 日本語は語句の区切りで折る（語中折れを避ける） */
+  /* 1行のカードと2行のカードで料金の高さがずれないよう、常に2行分とる */
+  min-height: 2.8em;
+  display: flex;
+  align-items: flex-end;
   word-break: auto-phrase;
   line-break: strict;
 }
 .pricing-page .grid.five .price {
-  font-size: 30px;
+  font-size: 24px;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .pricing-page .grid.five .price small {
-  font-size: 12px;
-  margin-left: 3px;
+  font-size: 11px;
+  margin-left: 2px;
 }
 .pricing-page .grid.five .tag {
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 11px;
+  line-height: 1.45;
   min-height: 2.6em;
 }
 .pricing-page .grid.five .sub {
-  /* 2枚目以降と3枚目で補足の行数が違っても、リストの開始位置を揃える */
-  min-height: 1.6em;
+  font-size: 12px;
+  /* 補足が1行／2行のカードで、リストの開始位置を揃える */
+  min-height: 3.2em;
 }
 .pricing-page .grid.five .card ul li {
-  font-size: 14px;
+  font-size: 12.5px;
+  padding-left: 19px;
 }
 .pricing-page .grid.five .btn {
-  padding: 13px 12px;
-  font-size: 14px;
+  padding: 11px 8px;
+  font-size: 13px;
 }
-/* タブレット: 2列（段2枚の中央寄せは解除） */
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
+  .pricing-page #plans .wrap {
+    max-width: 1100px;
+  }
+  .pricing-page .grid.five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
   .pricing-page .grid.five {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pricing-page .grid.five > .card,
-  .pricing-page .grid.five > .card:nth-child(4),
-  .pricing-page .grid.five > .card:nth-child(5) {
-    grid-column: auto;
-  }
 }
-/* スマホ: 1列 */
-@media (max-width: 760px) {
+@media (max-width: 600px) {
   .pricing-page .grid.five {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pricing-page .grid.five > .card,
-  .pricing-page .grid.five > .card:nth-child(4),
-  .pricing-page .grid.five > .card:nth-child(5) {
-    grid-column: auto;
+  .pricing-page .grid.five > .card {
     padding: 22px;
+  }
+  .pricing-page .grid.five .card h3 {
+    min-height: 0;
+    display: block;
+    font-size: 19px;
+  }
+  .pricing-page .grid.five .price {
+    font-size: 28px;
+  }
+  .pricing-page .grid.five .card ul li {
+    font-size: 14px;
+    padding-left: 23px;
   }
 }
 .pricing-page #consultCards .card {
