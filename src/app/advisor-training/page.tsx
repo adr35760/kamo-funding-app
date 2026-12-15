@@ -5,7 +5,7 @@ import LegalMarkdown from '@/components/LegalMarkdown';
 import AdvisorTrainingForm from './AdvisorTrainingForm';
 import '@/styles/legal-doc.css';
 import '@/styles/advisor-training.css';
-import { LEGAL_DOCS } from '@/lib/legal-docs';
+import { ADVISOR_COMMON_TERMS_MARKDOWN } from '@/lib/advisor-tokushoho';
 import {
   ADVISOR_CAPACITY_LABEL,
   ADVISOR_CONDITIONS,
@@ -231,7 +231,7 @@ export default function AdvisorTrainingPage() {
             <h2 className="adv-h2">特定商取引法に基づく表記</h2>
             <p className="adv-lead">
               本講座の販売条件は以下のとおりです。販売事業者・所在地・連絡先などの共通事項は、
-              <a href="/tokushoho">特定商取引法に基づく表記</a>の全文をご確認ください。
+              下の「共通事項」を開いてご確認ください。
             </p>
             <dl className="adv-conditions adv-conditions--supplement">
               {ADVISOR_TOKUSHOHO_SUPPLEMENT.rows.map(row => (
@@ -247,8 +247,8 @@ export default function AdvisorTrainingPage() {
               <a href="/privacy">プライバシーポリシー</a>
             </p>
             <details className="adv-tokushoho-details">
-              <summary>共通事項（販売事業者・お支払い方法・キャンセルなど）を開く</summary>
-              <LegalMarkdown markdown={LEGAL_DOCS.tokushoho.markdown} />
+              <summary>共通事項（販売事業者・所在地・連絡先）を開く</summary>
+              <LegalMarkdown markdown={ADVISOR_COMMON_TERMS_MARKDOWN} />
             </details>
           </div>
         </section>
