@@ -467,6 +467,16 @@
     padding-left: 23px;
   }
 }
+/* 60分なんでも相談だけ、ボタンの下に「公式LINEで…」の一文があるため
+   ボタンが他より約30px高くなる。一文をボタンの上に回して、5枚のボタンの高さを揃える。 */
+.pricing-page .anytime-card .btn {
+  order: 1;
+}
+.pricing-page .anytime-card .anytime-help {
+  order: 0;
+  margin: 6px 0 0;
+}
+
 .pricing-page #consultCards .card {
   padding: 20px;
 }
