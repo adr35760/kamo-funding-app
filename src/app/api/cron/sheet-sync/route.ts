@@ -58,5 +58,9 @@ export async function GET(request: NextRequest) {
   const result = await runConsultSheetSync();
   await recordSheetSyncRun(result, 'cron');
 
-  return NextResponse.json(result, { status: result.ok ? 200 : 500 });
+  // ?debug=1 のときだけ、Googleが返した短い理由も返す（切り分け用。鍵は含まれない）
+  const debug = request.nextUrl.searchParams.get('debug') === '1';
+  const body = debug ? result : { ...result, detail: undefined };
+
+  return NextResponse.json(body, { status: result.ok ? 200 : 500 });
 }

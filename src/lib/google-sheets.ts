@@ -144,10 +144,13 @@ export class SheetError extends Error {
     | 'not_found'
     | 'rate_limited'
     | 'http_error';
-  constructor(code: SheetError['code'], message: string) {
+  /** Googleが返した短い理由（切り分け用。鍵・個人情報は含まない） */
+  detail?: string;
+  constructor(code: SheetError['code'], message: string, detail?: string) {
     super(message);
     this.name = 'SheetError';
     this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -254,18 +257,36 @@ function classifyError(status: number, body: string, spreadsheetId: string): She
         `Google Cloud の${where}で「Google Sheets API」が有効になっていません（APIとサービス → ライブラリ → Google Sheets API → 有効にする）`
       );
     }
+    const sa = readServiceAccount()?.client_email ?? '';
     return new SheetError(
       'not_shared',
-      'スプレッドシートがサービスアカウントに共有されていません（閲覧者で共有してください）'
+      sa
+        ? `スプレッドシートがサービスアカウントに共有されていません（${sa} を閲覧者で共有してください）`
+        : 'スプレッドシートがサービスアカウントに共有されていません（閲覧者で共有してください）',
+      googleReason(body)
     );
   }
   if (status === 404) {
     return new SheetError(
       'not_shared',
-      `スプレッドシートが見つかりません（ID: ${spreadsheetId.slice(0, 8)}…）。サービスアカウントへの閲覧者共有を確認してください`
+      `スプレッドシートが見つかりません（ID: ${spreadsheetId.slice(0, 8)}…）。サービスアカウントへの閲覧者共有を確認してください`,
+      googleReason(body)
     );
   }
-  return new SheetError('http_error', `シートの読み取りに失敗しました（${status}）`);
+  return new SheetError('http_error', `シートの読み取りに失敗しました（${status}）`, googleReason(body));
+}
+
+/** GoogleのエラーJSONから「status: message」だけを取り出す（切り分け用） */
+function googleReason(body: string): string {
+  try {
+    const parsed = JSON.parse(body) as { error?: { status?: string; message?: string; code?: number } };
+    const status = parsed.error?.status ?? '';
+    const message = parsed.error?.message ?? '';
+    const text = [status, message].filter(Boolean).join(': ');
+    return truncate(text, 200);
+  } catch {
+    return truncate(body, 200);
+  }
 }
 
 function truncate(text: string, max: number): string {

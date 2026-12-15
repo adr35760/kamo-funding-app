@@ -406,6 +406,8 @@ export interface SheetSyncResult {
   message: string;
   /** 失敗の種類（api_disabled / not_shared など） */
   reason?: string;
+  /** Googleが返した短い理由（切り分け用・画面には出さない） */
+  detail?: string;
 }
 
 function emptyResult(ranAt: string): SheetSyncResult {
@@ -458,7 +460,9 @@ export async function runConsultSheetSync(options: RunOptions = {}): Promise<She
       ...emptyResult(ranAt),
       ok: false,
       message,
-      ...(isSheetError ? { reason: (e as SheetError).code } : {}),
+      ...(isSheetError
+        ? { reason: (e as SheetError).code, detail: (e as SheetError).detail }
+        : {}),
     };
   }
 
