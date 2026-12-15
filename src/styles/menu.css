@@ -380,36 +380,78 @@
 .pricing-page .grid.four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-/* 2026-12-07 t iku指示: 5枚を横一列に（60分なんでも相談を5枚目に追加したため） */
+/* 2026-12-13 t iku指示「きれいに修正」: 5枚を横一列にすると1枚206pxしかなく、
+   「エンタープライズプ／ラン」のような語中折れと、カードごとの高さの凸凹が出ていた。
+   → 3枚＋2枚（2段目は中央寄せ）にして1枚の幅を確保し、文字サイズも通常に戻す。
+   6列グリッドにして各カードを2列ぶん使う（4枚目=2列目開始、5枚目=4列目開始で中央揃え）。 */
 .pricing-page .grid.five {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
 }
-.pricing-page .grid.five .card {
-  padding: 18px;
+.pricing-page .grid.five > .card {
+  grid-column: span 2;
+  padding: 24px;
+}
+.pricing-page .grid.five > .card:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.pricing-page .grid.five > .card:nth-child(5) {
+  grid-column: 4 / span 2;
 }
 .pricing-page .grid.five .card h3 {
-  font-size: 17px;
-  line-height: 1.45;
+  font-size: 19px;
+  line-height: 1.4;
+  /* 日本語は語句の区切りで折る（語中折れを避ける） */
+  word-break: auto-phrase;
+  line-break: strict;
 }
 .pricing-page .grid.five .price {
-  font-size: 23px;
-  letter-spacing: -0.01em;
+  font-size: 30px;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .pricing-page .grid.five .price small {
-  font-size: 11px;
-  margin-left: 2px;
+  font-size: 12px;
+  margin-left: 3px;
 }
 .pricing-page .grid.five .tag {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
+  min-height: 2.6em;
+}
+.pricing-page .grid.five .sub {
+  /* 2枚目以降と3枚目で補足の行数が違っても、リストの開始位置を揃える */
+  min-height: 1.6em;
 }
 .pricing-page .grid.five .card ul li {
-  font-size: 13px;
+  font-size: 14px;
 }
 .pricing-page .grid.five .btn {
-  padding: 12px 10px;
+  padding: 13px 12px;
   font-size: 14px;
+}
+/* タブレット: 2列（段2枚の中央寄せは解除） */
+@media (max-width: 1023px) {
+  .pricing-page .grid.five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pricing-page .grid.five > .card,
+  .pricing-page .grid.five > .card:nth-child(4),
+  .pricing-page .grid.five > .card:nth-child(5) {
+    grid-column: auto;
+  }
+}
+/* スマホ: 1列 */
+@media (max-width: 760px) {
+  .pricing-page .grid.five {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pricing-page .grid.five > .card,
+  .pricing-page .grid.five > .card:nth-child(4),
+  .pricing-page .grid.five > .card:nth-child(5) {
+    grid-column: auto;
+    padding: 22px;
+  }
 }
 .pricing-page #consultCards .card {
   padding: 20px;

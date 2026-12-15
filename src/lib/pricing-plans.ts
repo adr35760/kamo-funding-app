@@ -82,7 +82,8 @@ export const CONSULT_PLANS: ConsultPlan[] = [
   {
     name: 'エンタープライズプラン',
     price: null,
-    sub: '個別見積',
+    // 2026-12-13: 料金の直下と二重に「個別見積」と出ていたので、補足は費用の案内に変えた
+    sub: '掲載・決済費用は個別にご案内',
     tagline: '1,000万円以上を目指したい事業者専用プラン',
     features: [
       '企画・商品戦略',
