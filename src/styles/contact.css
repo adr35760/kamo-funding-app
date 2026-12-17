@@ -99,3 +99,29 @@
   accent-color: var(--crimson, #b3122e);
   cursor: pointer;
 }
+
+/* ===== 2026-12-17 t iku指示: 紹介依頼ページの「現在調整中」「ダミー」表示 ===== */
+.contact-page .hero p.mentor-status-notice {
+  max-width: 680px;
+  margin: 18px auto 0;
+  padding: 12px 18px;
+  background: rgba(232, 179, 58, 0.16);
+  border: 1px solid rgba(232, 179, 58, 0.7);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.8;
+  text-align: left;
+  word-break: auto-phrase;
+}
+.contact-page .hero p.mentor-status-notice strong {
+  color: var(--kamo-gold-light);
+  font-weight: 800;
+}
+@media (max-width: 520px) {
+  .contact-page .hero p.mentor-status-notice {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}

@@ -175,7 +175,7 @@
 }
 
 /* ---- サブ：5列×2段（丸写真＋肩書＋名前＋一言） ---- */
-.tlp-mentors-sub {
+ul.tlp-mentors-sub {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
@@ -349,14 +349,14 @@
    1440/1133: 4列・5列のまま。1023以下: 3列→2列。767以下: 1列。 */
 @media (max-width: 1099px) {
   .tlp-mentors-main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tlp-mentors-sub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  ul.tlp-mentors-sub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 1023px) {
   .tlp-page .tlp-mentors { padding: 72px 0 60px; }
 }
 @media (max-width: 899px) {
   .tlp-mentors-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .tlp-mentors-sub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  ul.tlp-mentors-sub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tlp-page .tlp-mentors-h2 { font-size: 30px; }
   .tlp-mentors-br { display: none; }
 }
@@ -371,7 +371,7 @@
   .tlp-mentors-group-label { font-size: 9.5px; letter-spacing: 0.14em; }
   .tlp-mentors-group-title { font-size: 13px; }
   .tlp-mentors-main,
-  .tlp-mentors-sub { grid-template-columns: 1fr; }
+  ul.tlp-mentors-sub { grid-template-columns: 1fr; }
   .tlp-mentor { flex-direction: column; }
   .tlp-mentor-photo { aspect-ratio: 4 / 5; }
   .tlp-mentor-name { font-size: 20px; }
@@ -995,5 +995,129 @@
     padding: 10px 14px;
     font-size: 12px;
     text-align: left;
+  }
+}
+
+/* ===== 2026-12-17 t iku指示: ダミーと「現在調整中」がはっきりわかる表示 ===== */
+.tlp-mentors-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 7px 20px;
+  border: 1px solid rgba(232, 179, 58, 0.7);
+  border-radius: 999px;
+  background: rgba(232, 179, 58, 0.14);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}
+.tlp-mentors-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mentor-gold-light);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.tlp-mentors-status-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e8b33a;
+}
+.tlp-mentors-status-text {
+  color: rgba(255, 255, 255, 0.92);
+}
+.tlp-mentors-wip strong {
+  color: var(--mentor-gold-light);
+  font-weight: 800;
+}
+
+/* カード内の「ダミー」バッジ（メイン＝写真の左上／サブ＝チップ横） */
+.tlp-mentor-photo {
+  position: relative;
+}
+.tlp-mentor-dummy {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 2px 10px;
+  background: rgba(11, 29, 58, 0.85);
+  border: 1px solid rgba(232, 179, 58, 0.85);
+  border-radius: 3px;
+  color: #f4d27a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+}
+.tlp-submentor-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.tlp-submentor-tags .tlp-submentor-chip {
+  align-self: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.tlp-submentor-dummy {
+  flex: 0 0 auto;
+  padding: 0 5px;
+  background: rgba(230, 0, 18, 0.2);
+  border: 1px solid rgba(255, 190, 190, 0.55);
+  border-radius: 2px;
+  color: #ffd7d7;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+/* 紹介依頼ページ（/contact?topic=mentor）の注意書きと選択肢の「ダミー」 */
+.contact-mentors-notice {
+  margin: 14px 0 0;
+  padding: 9px 14px;
+  background: #fbf3df;
+  border: 1px solid rgba(200, 144, 26, 0.55);
+  border-left: 4px solid #c8901a;
+  border-radius: 4px;
+  color: #5a420f;
+  font-size: 12.5px;
+  line-height: 1.75;
+  word-break: auto-phrase;
+}
+.contact-mentors-notice strong {
+  color: #8a6212;
+  font-weight: 800;
+}
+.contact-mentor-dummy {
+  padding: 0 6px;
+  background: #fdecec;
+  border: 1px solid rgba(200, 0, 18, 0.45);
+  border-radius: 2px;
+  color: #a3000e;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .tlp-mentors-status {
+    font-size: 12px;
+    padding: 6px 14px;
   }
 }

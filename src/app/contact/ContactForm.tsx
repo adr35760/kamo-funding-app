@@ -160,7 +160,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
         <div className="container">
           {mentorTopic ? (
             <>
-              <div className="hero-badge">メンターの紹介依頼</div>
+              <div className="hero-badge">メンターの紹介依頼（現在調整中）</div>
               <h1>
                 どなたを<span className="gold">紹介してほしい</span>ですか？
               </h1>
@@ -168,6 +168,9 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                 ご希望のメンターを選んで、そのままお申し込みください。
                 <br />
                 まだ決まっていない場合は、選ばずに送信していただいても大丈夫です。
+              </p>
+              <p className="mentor-status-notice" role="note">
+                <strong>現在調整中</strong>：下記のメンターは、顔写真・氏名・プロフィールがダミー（サンプル）です。実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
               </p>
             </>
           ) : (
@@ -271,6 +274,9 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                     <p className="contact-mentors-lead">
                       ご希望のメンターをいくつでも選べます。分野で絞り込めます。まだ決まっていない場合は、そのまま送信していただければ担当がご提案します。
                     </p>
+                    <p className="contact-mentors-notice" role="note">
+                      <strong>現在調整中</strong>：表示しているメンターはダミー（サンプル）です。実在の人物ではありません。
+                    </p>
 
                     <div className="contact-mentors-layout">
                       <div className="contact-mentors-main">
@@ -319,6 +325,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                                     <span className="contact-mentor-name-row">
                                       <strong>{mentor.name}</strong>
                                       <span className="contact-mentor-chip">{mentor.title}</span>
+                                      <span className="contact-mentor-dummy">ダミー</span>
                                     </span>
                                     <span className="contact-mentor-affiliation">
                                       {mentor.affiliation}

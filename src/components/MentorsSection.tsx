@@ -14,6 +14,7 @@ function MainMentorCard({ mentor }: { mentor: Mentor }) {
   return (
     <li className="tlp-mentor">
       <div className="tlp-mentor-photo">
+        <span className="tlp-mentor-dummy">ダミー</span>
         <img
           src={mentor.photo}
           alt=""
@@ -47,7 +48,10 @@ function SubMentorCard({ mentor }: { mentor: Mentor }) {
         />
       </div>
       <div className="tlp-submentor-body">
-        <span className="tlp-submentor-chip">{mentor.title}</span>
+        <span className="tlp-submentor-tags">
+          <span className="tlp-submentor-chip">{mentor.title}</span>
+          <span className="tlp-submentor-dummy">ダミー</span>
+        </span>
         <span className="tlp-submentor-affiliation">{mentor.affiliation}</span>
         <h3 className="tlp-submentor-name">{mentor.name}</h3>
         <p className="tlp-submentor-note">{mentor.profile}</p>
@@ -62,6 +66,10 @@ export default function MentorsSection() {
       <div className="tlp-inner">
         <p className="tlp-eyebrow tlp-mentors-eyebrow">MENTORS</p>
         <h2 className="tlp-h2 tlp-mentors-h2">挑戦者サポートメンター一覧</h2>
+        <p className="tlp-mentors-status">
+          <span className="tlp-mentors-status-label">現在調整中</span>
+          <span className="tlp-mentors-status-text">写真・氏名・プロフィールはダミーです</span>
+        </p>
         <p className="tlp-mentors-sub">
           <span className="tlp-mentors-sub-dot" aria-hidden="true">・</span>
           ご紹介できる専門家
@@ -101,9 +109,11 @@ export default function MentorsSection() {
           </ul>
         </div>
 
-        {/* 2026-12-17 t iku指示: 一覧と紹介依頼ページを再表示（ダミーである旨の注記は残す） */}
+        {/* 2026-12-17 t iku指示: ダミーと「現在調整中」がはっきりわかるようにする */}
         <p className="tlp-mentors-wip">
-          ※ 現在、誠意をもって制作中です。掲載メンバーの顔写真・プロフィールは確定次第、順次更新します。
+          ※ <strong>現在調整中</strong>です。掲載メンバーの顔写真・氏名・プロフィールはダミー（サンプル）で、実在の人物ではありません。
+          <br className="tlp-mentors-br" />
+          正式なメンバーが確定次第、順次更新します。
         </p>
 
         {/* 2026-12-04 t iku指示: 毎月のオンライン面談＝スタートアップEXPOへ */}
