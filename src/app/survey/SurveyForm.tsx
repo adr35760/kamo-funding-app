@@ -73,6 +73,9 @@ export default function SurveyForm({ event }: { event: SurveyEventInfo | null })
   const [wantsMeeting, setWantsMeeting] = useState('');
   const [wantsSeminar, setWantsSeminar] = useState('');
   const [interestedAdvisor, setInterestedAdvisor] = useState('');
+  const [interestedOperations, setInterestedOperations] = useState('');
+  const [wantsKamogashiraMeetup, setWantsKamogashiraMeetup] = useState('');
+  const [wantsChallengerMeetup, setWantsChallengerMeetup] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
@@ -94,6 +97,9 @@ export default function SurveyForm({ event }: { event: SurveyEventInfo | null })
     if (!wantsMeeting) missing.push('設問4');
     if (!wantsSeminar) missing.push('設問5');
     if (!interestedAdvisor) missing.push('設問6');
+    if (!interestedOperations) missing.push('設問7');
+    if (!wantsKamogashiraMeetup) missing.push('設問8');
+    if (!wantsChallengerMeetup) missing.push('設問9');
     if (missing.length > 0) {
       setError(`未回答の設問があります（${missing.join('・')}）。すべての設問にご回答ください。`);
       return;
@@ -117,6 +123,9 @@ export default function SurveyForm({ event }: { event: SurveyEventInfo | null })
           wants_meeting: wantsMeeting === 'yes',
           wants_seminar: wantsSeminar === 'yes',
           interested_advisor: interestedAdvisor === 'yes',
+          interested_operations: interestedOperations === 'yes',
+          wants_kamogashira_meetup: wantsKamogashiraMeetup === 'yes',
+          wants_challenger_meetup: wantsChallengerMeetup === 'yes',
           name: name.trim(),
           email: email.trim(),
         }),
@@ -146,7 +155,7 @@ export default function SurveyForm({ event }: { event: SurveyEventInfo | null })
             <span className="gold">アンケート</span>にご協力ください
           </h1>
           <p>
-            今後の運営の参考にさせていただきます。全6問・すべて必須です。回答は匿名でも送信できます。
+            今後の運営の参考にさせていただきます。全9問・すべて必須です。回答は匿名でも送信できます。
           </p>
         </div>
       </section>
@@ -292,6 +301,51 @@ export default function SurveyForm({ event }: { event: SurveyEventInfo | null })
                       options={YES_NO}
                       value={interestedAdvisor}
                       onChange={setInterestedAdvisor}
+                    />
+                  </div>
+
+                  {/* 設問7（2026-12-17 t iku依頼） */}
+                  <div className="survey-q">
+                    <div className="survey-q-label">
+                      <span className="survey-q-num">7</span>
+                      <span>クラウドファンディングの運営にご興味ありますか？</span>
+                      <span className="survey-required">必須</span>
+                    </div>
+                    <Options
+                      name="interested_operations"
+                      options={YES_NO}
+                      value={interestedOperations}
+                      onChange={setInterestedOperations}
+                    />
+                  </div>
+
+                  {/* 設問8（2026-12-17 t iku依頼） */}
+                  <div className="survey-q">
+                    <div className="survey-q-label">
+                      <span className="survey-q-num">8</span>
+                      <span>鴨頭嘉人がリアルで参加する交流会に参加したいですか？</span>
+                      <span className="survey-required">必須</span>
+                    </div>
+                    <Options
+                      name="wants_kamogashira_meetup"
+                      options={YES_NO}
+                      value={wantsKamogashiraMeetup}
+                      onChange={setWantsKamogashiraMeetup}
+                    />
+                  </div>
+
+                  {/* 設問9（2026-12-17 t iku依頼） */}
+                  <div className="survey-q">
+                    <div className="survey-q-label">
+                      <span className="survey-q-num">9</span>
+                      <span>挑戦者交流会！に参加したいですか？（オンライン・リアル開催のみ）</span>
+                      <span className="survey-required">必須</span>
+                    </div>
+                    <Options
+                      name="wants_challenger_meetup"
+                      options={YES_NO}
+                      value={wantsChallengerMeetup}
+                      onChange={setWantsChallengerMeetup}
                     />
                   </div>
 

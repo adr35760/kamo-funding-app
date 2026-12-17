@@ -18,6 +18,10 @@ ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS interested_advisor BOOLEAN
 ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS comment TEXT;
 ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS name TEXT;
 ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS email TEXT;
+-- 2026-12-17 設問7〜9の追加（t iku依頼）
+ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS interested_operations BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS wants_kamogashira_meetup BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS wants_challenger_meetup BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS survey_responses_event_created_idx ON survey_responses (event_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS survey_responses_created_idx ON survey_responses (created_at DESC);

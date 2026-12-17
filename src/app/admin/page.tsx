@@ -2789,6 +2789,9 @@ function SurveyPanel() {
             {distBlock(SURVEY_QUESTION_LABELS.wants_meeting, summary.wantsMeetingDist)}
             {distBlock(SURVEY_QUESTION_LABELS.wants_seminar, summary.wantsSeminarDist)}
             {distBlock(SURVEY_QUESTION_LABELS.interested_advisor, summary.interestedAdvisorDist)}
+            {distBlock(SURVEY_QUESTION_LABELS.interested_operations, summary.interestedOperationsDist)}
+            {distBlock(SURVEY_QUESTION_LABELS.wants_kamogashira_meetup, summary.wantsKamogashiraMeetupDist)}
+            {distBlock(SURVEY_QUESTION_LABELS.wants_challenger_meetup, summary.wantsChallengerMeetupDist)}
           </div>
 
           {/* 自由記述（現在のUIでは収集していないが、列は残してあるため受け口として用意） */}

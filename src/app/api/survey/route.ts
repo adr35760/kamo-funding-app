@@ -73,6 +73,13 @@ export async function POST(request: NextRequest) {
   if (wantsSeminar === null) return bad('設問5「オンライン・リアルセミナーは参加したいですか？」を選択してください');
   const interestedAdvisor = toBool(body.interested_advisor);
   if (interestedAdvisor === null) return bad('設問6「クラファンのアドバイザー及び紹介報酬制度は興味ありますか？」を選択してください');
+  // ---- 設問7・8・9（はい／いいえ・必須・2026-12-17追加） ----
+  const interestedOperations = toBool(body.interested_operations);
+  if (interestedOperations === null) return bad('設問7「クラウドファンディングの運営にご興味ありますか？」を選択してください');
+  const wantsKamogashiraMeetup = toBool(body.wants_kamogashira_meetup);
+  if (wantsKamogashiraMeetup === null) return bad('設問8「鴨頭嘉人がリアルで参加する交流会に参加したいですか？」を選択してください');
+  const wantsChallengerMeetup = toBool(body.wants_challenger_meetup);
+  if (wantsChallengerMeetup === null) return bad('設問9「挑戦者交流会！に参加したいですか？」を選択してください');
 
   // ---- 任意項目（name / email / comment） ----
   const nameRaw = typeof body.name === 'string' ? body.name.trim().slice(0, 200) : '';
@@ -99,6 +106,9 @@ export async function POST(request: NextRequest) {
       wants_meeting: wantsMeeting,
       wants_seminar: wantsSeminar,
       interested_advisor: interestedAdvisor,
+      interested_operations: interestedOperations,
+      wants_kamogashira_meetup: wantsKamogashiraMeetup,
+      wants_challenger_meetup: wantsChallengerMeetup,
       // 列は残してあるが、現在のUIでは収集しないため通常は null
       comment: comment || null,
       name: nameRaw || null,

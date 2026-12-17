@@ -15,6 +15,9 @@ export interface SurveyResponseRow {
   wants_meeting: boolean;
   wants_seminar: boolean;
   interested_advisor: boolean;
+  interested_operations: boolean;
+  wants_kamogashira_meetup: boolean;
+  wants_challenger_meetup: boolean;
   comment: string | null;
   name: string | null;
   email: string | null;
@@ -39,6 +42,9 @@ export interface SurveySummary {
   wantsMeetingDist: Distribution[];
   wantsSeminarDist: Distribution[];
   interestedAdvisorDist: Distribution[];
+  interestedOperationsDist: Distribution[];
+  wantsKamogashiraMeetupDist: Distribution[];
+  wantsChallengerMeetupDist: Distribution[];
   /** 個別ミーティング希望者（新しい順） */
   meetingRequests: SurveyResponseRow[];
 }
@@ -57,6 +63,9 @@ export const SURVEY_QUESTION_LABELS = {
   wants_meeting: '生島との個別ミーティングを希望するか',
   wants_seminar: 'オンライン・リアルセミナーは参加したいですか？',
   interested_advisor: 'クラファンのアドバイザー及び紹介報酬制度は興味ありますか？',
+  interested_operations: 'クラウドファンディングの運営にご興味ありますか？',
+  wants_kamogashira_meetup: '鴨頭嘉人がリアルで参加する交流会に参加したいですか？',
+  wants_challenger_meetup: '挑戦者交流会！に参加したいですか？（オンライン・リアル開催のみ）',
 } as const;
 
 function dist(keys: string[], labels: Record<string, string>, counts: Map<string, number>): Distribution[] {
@@ -106,6 +115,9 @@ export function summarizeSurvey(rows: SurveyResponseRow[]): SurveySummary {
     wantsMeetingDist: dist(yesNoKeys, yesNoLabels, countBy(rows, (r) => (r.wants_meeting ? 'yes' : 'no'))),
     wantsSeminarDist: dist(yesNoKeys, yesNoLabels, countBy(rows, (r) => (r.wants_seminar ? 'yes' : 'no'))),
     interestedAdvisorDist: dist(yesNoKeys, yesNoLabels, countBy(rows, (r) => (r.interested_advisor ? 'yes' : 'no'))),
+    interestedOperationsDist: dist(yesNoKeys, yesNoLabels, countBy(rows, (r) => (r.interested_operations ? 'yes' : 'no'))),
+    wantsKamogashiraMeetupDist: dist(yesNoKeys, yesNoLabels, countBy(rows, (r) => (r.wants_kamogashira_meetup ? 'yes' : 'no'))),
+    wantsChallengerMeetupDist: dist(yesNoKeys, yesNoLabels, countBy(rows, (r) => (r.wants_challenger_meetup ? 'yes' : 'no'))),
     meetingRequests,
   };
 }
@@ -147,6 +159,9 @@ export function buildSurveyCsv(
     SURVEY_QUESTION_LABELS.wants_meeting,
     SURVEY_QUESTION_LABELS.wants_seminar,
     SURVEY_QUESTION_LABELS.interested_advisor,
+    SURVEY_QUESTION_LABELS.interested_operations,
+    SURVEY_QUESTION_LABELS.wants_kamogashira_meetup,
+    SURVEY_QUESTION_LABELS.wants_challenger_meetup,
     'お名前',
     'メールアドレス',
     'ご意見・ご感想',
@@ -163,6 +178,9 @@ export function buildSurveyCsv(
         r.wants_meeting ? 'はい' : 'いいえ',
         r.wants_seminar ? 'はい' : 'いいえ',
         r.interested_advisor ? 'はい' : 'いいえ',
+        r.interested_operations ? 'はい' : 'いいえ',
+        r.wants_kamogashira_meetup ? 'はい' : 'いいえ',
+        r.wants_challenger_meetup ? 'はい' : 'いいえ',
         r.name ?? '',
         r.email ?? '',
         r.comment ?? '',
