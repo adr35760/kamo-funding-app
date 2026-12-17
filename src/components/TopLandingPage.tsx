@@ -7,8 +7,8 @@ import StatsBanner from '@/components/StatsBanner';
 import LegalFooter from '@/components/LegalFooter';
 import MentorsSection from '@/components/MentorsSection';
 
-/** 🔴 メンター一覧の公開スイッチ（2026-12-05 t iku指示で非表示・正式データが揃ったら true） */
-const SHOW_MENTORS = false;
+/** メンター一覧の公開スイッチ（2026-12-17 t iku指示で再表示。非表示にするときは false） */
+const SHOW_MENTORS = true;
 import { CONSULT_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import {
   LP_CARDS,
