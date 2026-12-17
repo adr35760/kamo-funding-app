@@ -647,3 +647,16 @@
   color: var(--ink-sub);
   text-align: center;
 }
+
+/* 2026-12-18 t iku指示: 「（＊メンターはページ参照）」を紹介依頼ページへのリンクに */
+.pricing-page .card li a.feature-mentor-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #c8901a;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.pricing-page .card li a.feature-mentor-link:hover {
+  color: #c8901a;
+}

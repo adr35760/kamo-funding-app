@@ -12,6 +12,8 @@ import {
   OFFICE_PLANS,
   PRICING_FAQ,
   PRICING_OPTIONS,
+  MENTOR_REF_LABEL,
+  MENTOR_REF_HREF,
   yen,
 } from '@/lib/pricing-plans';
 
@@ -20,6 +22,23 @@ export const metadata: Metadata = {
   description:
     'KAMOファンディングのコンサルティングプラン（スポット33,000円／セルフ220,000円／フルサポート485,000円／エンタープライズ個別見積）、事務局サポート、その他の制作・運用費用をまとめています。目標支援額から概算費用を試算できます。',
 };
+
+/**
+ * 機能リストの中の「（＊メンターはページ参照）」だけを、紹介依頼ページへのリンクにする
+ * （2026-12-18 t iku指示）。
+ */
+function renderFeature(feature: string) {
+  const idx = feature.indexOf(MENTOR_REF_LABEL);
+  if (idx < 0) return feature;
+  return (
+    <>
+      {feature.slice(0, idx)}
+      <a className="feature-mentor-link" href={MENTOR_REF_HREF}>
+        {MENTOR_REF_LABEL}
+      </a>
+    </>
+  );
+}
 
 /**
  * /menu — 料金・サポートプラン（メニュー）ページ
@@ -103,7 +122,7 @@ export default function MenuPage() {
                     <div className="sub">{plan.sub}</div>
                     <ul>
                       {plan.features.map((f) => (
-                        <li key={f}>{f}</li>
+                        <li key={f}>{renderFeature(f)}</li>
                       ))}
                     </ul>
                     {plan.creditNote ? <p className="credit">{plan.creditNote}</p> : null}

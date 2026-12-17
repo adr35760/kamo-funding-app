@@ -11,6 +11,13 @@
  *  - スポットからフル以上へ変更時に33,000円を控除（シミュレーションにも反映）
  */
 
+/**
+ * フルサポートの機能「（＊メンターはページ参照）」のリンク先（2026-12-18 t iku指示）。
+ * メンター一覧の再表示にあわせ、紹介依頼ページへのリンクを付ける。
+ */
+export const MENTOR_REF_LABEL = '（＊メンターはページ参照）';
+export const MENTOR_REF_HREF = '/contact?topic=mentor#mentor';
+
 /** 明細作成費（固定）。シミュレーションにも同じ値を加算する */
 export const DETAIL_SHEET_FEE = 3300;
 
