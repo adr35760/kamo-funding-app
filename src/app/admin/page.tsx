@@ -2165,60 +2165,101 @@ function ListingApplicationsPanel() {
         </div>
       ) : (
         <div style={{ background: '#fff', borderRadius: 8, overflowX: 'auto', border: '1px solid #eee' }}>
-          <table style={{ width: '100%', minWidth: 1040, borderCollapse: 'collapse', fontSize: 13 }}>
+          {/* 2026-12-17 t iku「見やすくしてください」→ 10列を5列にまとめ、列幅を固定した。
+              以前は minWidth 1040 に10列を詰めていたため、会社名が1文字ずつ縦に折れていた。 */}
+          <table style={{ width: '100%', minWidth: 880, borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: 108 }} />
+              <col style={{ width: 230 }} />
+              <col />
+              <col style={{ width: 118 }} />
+              <col style={{ width: 96 }} />
+            </colgroup>
             <thead style={{ background: '#f7f7f7', textAlign: 'left' }}>
               <tr>
-                <Th>受付日時（JST）</Th>
-                <Th>会社名</Th>
-                <Th>担当者</Th>
-                <Th>プロジェクト名</Th>
-                <Th>種類</Th>
-                <Th>目標金額</Th>
-                <Th>振込口座</Th>
-                <Th>状況</Th>
-                <Th>詳細</Th>
-                <Th>削除</Th>
+                <th style={{ padding: '10px 12px', fontSize: 12, color: '#666', fontWeight: 600, whiteSpace: 'nowrap' }}>受付日時（JST）</th>
+                <th style={{ padding: '10px 12px', fontSize: 12, color: '#666', fontWeight: 600 }}>会社名／担当者</th>
+                <th style={{ padding: '10px 12px', fontSize: 12, color: '#666', fontWeight: 600 }}>プロジェクト</th>
+                <th style={{ padding: '10px 12px', fontSize: 12, color: '#666', fontWeight: 600 }}>状況</th>
+                <th style={{ padding: '10px 12px', fontSize: 12, color: '#666', fontWeight: 600 }}>操作</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(r => (
-                <tr key={r.id} style={{ borderTop: '1px solid #eee' }}>
-                  <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>{formatJst(r.created_at)}</td>
-                  <td style={{ padding: '10px 12px' }}>{r.company_name}</td>
-                  <td style={{ padding: '10px 12px' }}>
-                    {r.contact_name || '—'}
-                    {r.contact_email ? <span style={{ color: '#999' }}>{` / ${r.contact_email}`}</span> : null}
+                <tr key={r.id} style={{ borderTop: '1px solid #eee', verticalAlign: 'top' }}>
+                  <td style={{ padding: '12px' }}>
+                    {formatJst(r.created_at) === '—' ? '—' : (
+                      <>
+                        <div style={{ whiteSpace: 'nowrap', lineHeight: 1.5 }}>{formatJst(r.created_at).slice(0, 10)}</div>
+                        <div style={{ whiteSpace: 'nowrap', fontSize: 11, color: '#888', lineHeight: 1.5 }}>
+                          {formatJst(r.created_at).slice(11)}
+                        </div>
+                      </>
+                    )}
                   </td>
-                  <td style={{ padding: '10px 12px' }}>{r.project_name || '—'}</td>
-                  <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>{r.project_type || '—'}</td>
-                  <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
-                    {r.goal_amount ? `¥${Number(r.goal_amount).toLocaleString()}` : '—'}
+                  <td style={{ padding: '12px' }}>
+                    <div style={{ fontWeight: 700, lineHeight: 1.5, wordBreak: 'break-word' }}>
+                      {r.company_name || '—'}
+                    </div>
+                    <div style={{ marginTop: 2, fontSize: 12, color: '#555', lineHeight: 1.5 }}>
+                      {r.contact_name || '—'}
+                    </div>
+                    {r.contact_email ? (
+                      <div style={{ fontSize: 12, color: '#888', wordBreak: 'break-all', lineHeight: 1.5 }}>
+                        {r.contact_email}
+                      </div>
+                    ) : null}
                   </td>
-                  <td style={{ padding: '10px 12px', whiteSpace: 'nowrap', fontFamily: 'monospace', fontSize: 12 }}>
-                    {r.bank_masked || '—'}
-                  </td>
-                  <td style={{ padding: '10px 12px' }}>{statusSelect(r.id, r.status)}</td>
-                  <td style={{ padding: '10px 12px' }}>
-                    <button onClick={() => openDetail(r.id)} style={{
-                      padding: '6px 12px', borderRadius: 6, border: '1px solid #E60012',
-                      background: '#fff', color: '#E60012', cursor: 'pointer', fontSize: 12,
+                  <td style={{ padding: '12px' }}>
+                    {r.project_name ? (
+                      <div
+                        title={r.project_name}
+                        style={{
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          lineHeight: 1.6,
+                          whiteSpace: 'pre-line',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {r.project_name.replace(/\s*\n+\s*/g, ' ')}
+                      </div>
+                    ) : (
+                      <div style={{ color: '#999' }}>—</div>
+                    )}
+                    <div style={{
+                      marginTop: 6, fontSize: 12, color: '#666',
+                      display: 'flex', flexWrap: 'wrap', gap: '2px 12px', lineHeight: 1.5,
                     }}>
-                      表示
-                    </button>
+                      <span>{r.project_type || '—'}</span>
+                      <span>目標 {r.goal_amount ? `¥${Number(r.goal_amount).toLocaleString()}` : '—'}</span>
+                      <span style={{ fontFamily: 'monospace' }}>{r.bank_masked || '—'}</span>
+                    </div>
                   </td>
-                  <td style={{ padding: '10px 12px' }}>
-                    <button
-                      onClick={() => handleDelete(r)}
-                      disabled={busyId === r.id}
-                      style={{
-                        padding: '6px 12px', borderRadius: 6, border: '1px solid #C0392B',
-                        background: '#fff', color: '#C0392B', fontSize: 12, whiteSpace: 'nowrap',
-                        cursor: busyId === r.id ? 'default' : 'pointer',
-                        opacity: busyId === r.id ? 0.6 : 1,
-                      }}
-                    >
-                      {busyId === r.id ? '処理中...' : '削除'}
-                    </button>
+                  <td style={{ padding: '12px' }}>{statusSelect(r.id, r.status)}</td>
+                  <td style={{ padding: '12px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <button onClick={() => openDetail(r.id)} style={{
+                        padding: '6px 0', borderRadius: 6, border: '1px solid #E60012',
+                        background: '#fff', color: '#E60012', cursor: 'pointer', fontSize: 12, fontWeight: 700,
+                      }}>
+                        表示
+                      </button>
+                      <button
+                        onClick={() => handleDelete(r)}
+                        disabled={busyId === r.id}
+                        style={{
+                          padding: '6px 0', borderRadius: 6, border: '1px solid #C0392B',
+                          background: '#fff', color: '#C0392B', fontSize: 12, whiteSpace: 'nowrap',
+                          cursor: busyId === r.id ? 'default' : 'pointer',
+                          opacity: busyId === r.id ? 0.6 : 1,
+                        }}
+                      >
+                        {busyId === r.id ? '処理中...' : '削除'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
