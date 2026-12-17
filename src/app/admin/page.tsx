@@ -2548,6 +2548,25 @@ function SurveyPanel() {
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedEventId, setSelectedEventId] = useState('');
+  // 回答ページの絶対URL（コピー用）。SSR時は空で、表示後に現在のホストを入れる
+  const [origin, setOrigin] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  const surveyPath = selectedEventId ? `/survey?event=${encodeURIComponent(selectedEventId)}` : '/survey';
+  const copySurveyUrl = async () => {
+    const url = `${window.location.origin}${surveyPath}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('このリンクをコピーしてください', url);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -2640,6 +2659,33 @@ function SurveyPanel() {
           ⚠️ {errorMsg}（「回答0件」ではありません。再読み込みしてください）
         </div>
       )}
+
+      {/* 2026-12-17 t iku「アンケートのリンクものせておいて」→ 回答ページへのリンクを常時表示。
+          回答が0件のときも開けるよう、一覧の有無に関係なくここに置く。 */}
+      <div style={{
+        display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center',
+        marginBottom: 14, fontSize: 13, lineHeight: 1.7,
+      }}>
+        <span style={{ color: '#666' }}>アンケート回答ページ（回答者に送るURL）:</span>
+        <a
+          href={surveyPath}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: '#E60012', fontWeight: 700, wordBreak: 'break-all' }}
+        >
+          {origin ? `${origin}${surveyPath}` : surveyPath}
+        </a>
+        <button
+          type="button"
+          onClick={copySurveyUrl}
+          style={{
+            padding: '4px 10px', borderRadius: 6, border: '1px solid #ddd',
+            background: '#fff', color: '#666', fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap',
+          }}
+        >
+          {copied ? 'コピーしました' : 'リンクをコピー'}
+        </button>
+      </div>
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
         <select
