@@ -306,21 +306,22 @@ ul.tlp-mentors-sub {
   line-height: 1.9;
 }
 
+/* 2026-12-18 t iku指示: メンターご紹介のメインCTAを大きく見やすく */
 .tlp-page .tlp-mentors-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-width: 520px;
+  gap: 14px;
+  min-width: 620px;
   max-width: 100%;
   margin-top: 26px;
-  padding: 18px 34px;
+  padding: 24px 48px;
   background: linear-gradient(180deg, #f0182a 0%, #e60012 52%, #c20010 100%);
   border-radius: 4px;
   color: #fff !important;
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   box-shadow: 0 16px 34px -18px rgba(230, 0, 18, 0.9);
   transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -330,7 +331,7 @@ ul.tlp-mentors-sub {
   box-shadow: 0 20px 40px -18px rgba(230, 0, 18, 0.95);
 }
 .tlp-mentors-cta-arrow {
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1;
 }
 .tlp-mentors-cta-note {
@@ -385,8 +386,8 @@ ul.tlp-mentors-sub {
     display: flex;
     width: 100%;
     min-width: 0;
-    padding: 16px 18px;
-    font-size: 13.5px;
+    padding: 18px 14px;
+    font-size: 15px;
     line-height: 1.5;
   }
   .tlp-mentors-cta-note { font-size: 10.5px; }
@@ -855,9 +856,10 @@ ul.tlp-mentors-sub {
 
 /* ===== サポートメンター募集（2026-12-04 t iku指示） ===== */
 .tlp-mentors-recruit {
-  margin: 44px auto 0;
-  max-width: 760px;
-  padding: 26px 28px 28px;
+  margin: 40px auto 0;
+  /* 2026-12-18 t iku指示: 目立つけど小さめに（メインの紹介CTAより控えめ） */
+  max-width: 620px;
+  padding: 16px 22px 18px;
   text-align: center;
   border: 2px solid var(--mentor-gold-light);
   border-radius: 4px;
@@ -867,33 +869,34 @@ ul.tlp-mentors-sub {
 .tlp-mentors-recruit-label {
   margin: 0;
   color: var(--mentor-gold-light);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.22em;
 }
 .tlp-mentors-recruit-title {
-  margin: 8px 0 0;
-  color: #fff;
-  font-size: 24px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-}
-.tlp-mentors-recruit-lead {
   margin: 6px 0 0;
   color: var(--mentor-gold-light);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+.tlp-mentors-recruit-note {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+  line-height: 1.6;
 }
 .tlp-mentors-recruit-cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
-  padding: 13px 30px;
+  margin-top: 12px;
+  padding: 10px 22px;
   border-radius: 3px;
   background: #e60012;
   color: #fff;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
   text-decoration: none;
   box-shadow: 0 12px 24px -14px rgba(230, 0, 18, 0.9);
@@ -903,10 +906,10 @@ ul.tlp-mentors-sub {
   background: #c20010;
   transform: translateY(-1px);
 }
-.tlp-mentors-recruit-arrow { font-size: 15px; }
+.tlp-mentors-recruit-arrow { font-size: 13px; }
 @media (max-width: 767px) {
-  .tlp-mentors-recruit { padding: 22px 18px 24px; }
-  .tlp-mentors-recruit-title { font-size: 20px; }
+  .tlp-mentors-recruit { padding: 14px 16px 16px; }
+  .tlp-mentors-recruit-title { font-size: 14px; }
   .tlp-mentors-recruit-cta { width: 100%; justify-content: center; }
 }
 
@@ -918,7 +921,8 @@ ul.tlp-mentors-sub {
   align-items: center;
   gap: 22px;
   margin: 40px auto 0;
-  max-width: 820px;
+  /* 2026-12-18 t iku指示で3行の文言に変更→1行が収まるよう 820 → 900px */
+  max-width: 900px;
   padding: 18px 22px;
   border: 2px solid rgba(232, 179, 58, 0.9);
   border-radius: 6px;

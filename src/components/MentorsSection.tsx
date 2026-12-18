@@ -128,23 +128,25 @@ export default function MentorsSection() {
           </span>
           <span className="tlp-mentors-expo-body">
             <span className="tlp-mentors-expo-text">
-              サポートメンターに一度に会える毎月のオンライン面談は
+              サポートメンターに直接会える！スタートアップEXPO
               <br className="tlp-mentors-br" />
-              スタートアップEXPOに登録を
+              オンライン相談会は毎月第4金曜の19時〜です！
+              <br className="tlp-mentors-br" />
+              ★ご興味ある方！メンター立候補の方はぜひ！登録を！
             </span>
             <span className="tlp-mentors-expo-arrow" aria-hidden="true">→</span>
           </span>
         </a>
 
-        {/* 2026-12-04 t iku指示: サポートメンター募集の導線（問い合わせへ） */}
+        {/* 2026-12-18 t iku指示: メンター応募の導線。目立つけどメインの紹介ボタンより小さめに */}
         <div className="tlp-mentors-recruit">
           <p className="tlp-mentors-recruit-label">RECRUIT</p>
-          <p className="tlp-mentors-recruit-title">サポートメンター募集中</p>
-          <p className="tlp-mentors-recruit-lead">ご興味ある方はこちらに！</p>
+          <p className="tlp-mentors-recruit-title">★メンターでお役立ちできる方の応募お待ちしております！</p>
           <a className="tlp-mentors-recruit-cta" href="/contact?topic=mentor-recruit">
             お問い合わせはこちら
             <span className="tlp-mentors-recruit-arrow" aria-hidden="true">→</span>
           </a>
+          <p className="tlp-mentors-recruit-note">※具体的な座組についてお伝えします。</p>
         </div>
 
         <div className="tlp-mentors-footer">
@@ -170,7 +172,7 @@ export default function MentorsSection() {
           </p>
 
           <a className="tlp-mentors-cta" href="/contact?topic=mentor#mentor">
-            紹介依頼・個別無料相談申し込みはこちら
+            サポートメンターのご紹介はこちらから！
             <span className="tlp-mentors-cta-arrow" aria-hidden="true">→</span>
           </a>
           <p className="tlp-mentors-cta-note">お問い合わせページが開きます ／ 無料・オンライン45分</p>
