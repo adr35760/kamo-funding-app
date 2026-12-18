@@ -1,5 +1,5 @@
 import '@/styles/mentors.css';
-import { MENTORS, type Mentor } from '@/lib/mentors';
+import { DISPLAY_MENTORS, type Mentor } from '@/lib/mentors';
 
 /**
  * トップページ「アドバイザーで働きたい」「スタートアップEXPOに出展したい」の
@@ -73,11 +73,11 @@ export default function MentorsSection() {
           <div className="tlp-mentors-group-head">
             <span className="tlp-mentors-group-label">MENTORS</span>
             <span className="tlp-mentors-group-title">挑戦者サポートメンター</span>
-            <span className="tlp-mentors-group-count">{MENTORS.length}名</span>
+            <span className="tlp-mentors-group-count">{DISPLAY_MENTORS.length}名</span>
             <span className="tlp-mentors-group-line" aria-hidden="true" />
           </div>
           <ul className="tlp-mentors-grid">
-            {MENTORS.map((mentor) => (
+            {DISPLAY_MENTORS.map((mentor) => (
               <MentorCard mentor={mentor} key={mentor.id} />
             ))}
           </ul>

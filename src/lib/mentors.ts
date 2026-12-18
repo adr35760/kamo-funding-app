@@ -325,6 +325,13 @@ export const MENTORS: Mentor[] = [
   },
 ];
 
+/**
+ * 2026-12-18 t iku指示: 画面に出すメンターは12名。
+ * データ（18名）は残し、一覧と紹介依頼の選択UIは先頭12名を表示する。
+ */
+export const DISPLAY_MENTOR_COUNT = 12;
+export const DISPLAY_MENTORS: Mentor[] = MENTORS.slice(0, DISPLAY_MENTOR_COUNT);
+
 /** メンター名の集合（/api/contact のサーバー側検証で使う） */
 export const MENTOR_NAMES: readonly string[] = MENTORS.map((m) => m.name);
 

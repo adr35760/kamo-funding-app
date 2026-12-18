@@ -16,6 +16,7 @@ import {
 } from '@/lib/contact-shared';
 import {
   MENTORS,
+  DISPLAY_MENTORS,
   MENTOR_AREAS,
   type Mentor,
   type MentorArea,
@@ -60,7 +61,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
     return MENTORS.filter((m) => selectedMentors.includes(m.name));
   }, [selectedMentors]);
   const visibleMentors = useMemo<Mentor[]>(() => {
-    return mentorArea === 'all' ? MENTORS : MENTORS.filter((m) => m.area === mentorArea);
+    return mentorArea === 'all' ? DISPLAY_MENTORS : DISPLAY_MENTORS.filter((m) => m.area === mentorArea);
   }, [mentorArea]);
 
   const toggleMentor = (name: string) => {
@@ -289,7 +290,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                             aria-pressed={mentorArea === 'all'}
                             onClick={() => setMentorArea('all')}
                           >
-                            すべて <span>{MENTORS.length}</span>
+                            すべて <span>{DISPLAY_MENTORS.length}</span>
                           </button>
                           {MENTOR_AREAS.map((area) => (
                             <button
@@ -300,7 +301,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                               onClick={() => setMentorArea(area)}
                             >
                               {area}{' '}
-                              <span>{MENTORS.filter((m) => m.area === area).length}</span>
+                              <span>{DISPLAY_MENTORS.filter((m) => m.area === area).length}</span>
                             </button>
                           ))}
                         </div>

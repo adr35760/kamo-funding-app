@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""挑戦者サポートメンターのポートレートPDF（1名1ページ・全18名）を生成する。
+"""挑戦者サポートメンターのポートレートPDF（1名1ページ・全18名）と4名紹介例PDFを生成する。
 
 使い方:
     python3 scripts/generate-mentor-pdfs.py
@@ -21,6 +21,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from pypdf import PdfWriter
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -259,6 +260,40 @@ def build_html(mentor: dict) -> str:
     line-height: 1.65;
   }}
   .note strong {{ color: #8a6212; font-weight: 800; }}
+  .contact {{
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    margin-top: 3mm;
+    padding: 2.6mm 3.5mm;
+    background: #f4f7fb;
+    border: 1px solid #dfe7f2;
+    border-radius: 1.5mm;
+  }}
+  .contact-title {{
+    flex: 0 0 auto;
+    color: #0b1d3a;
+    font-size: 8.5pt;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+  }}
+  .contact-body {{
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #1c2a3f;
+    font-size: 8pt;
+    line-height: 1.55;
+  }}
+  .contact-body .url {{
+    display: block;
+    margin: 0.4mm 0;
+    color: #0b1d3a;
+    font-size: 8.5pt;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }}
+  .contact-body .mail {{ color: #44536a; }}
   .footer-bottom {{
     display: flex;
     align-items: center;
@@ -305,6 +340,14 @@ def build_html(mentor: dict) -> str:
       <div class="note">
         <strong>現在調整中</strong>：このポートレートはサンプルです。顔写真・氏名・肩書・プロフィールはダミー（仮データ）で、実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
       </div>
+      <div class="contact">
+        <div class="contact-title">お問い合わせ方法</div>
+        <div class="contact-body">
+          メンターのご紹介は無料です。下記のページのフォームからお申し込みください（送信後、2営業日以内に担当よりご連絡します）。
+          <span class="url">{e(SITE_URL)}</span>
+          <span class="mail">メールでも受け付けています：info@local-creation.com</span>
+        </div>
+      </div>
       <div class="footer-bottom">
         <span>KAMOファンディング 挑戦者サポートメンター</span>
         <span class="url">{e(SITE_URL)}</span>
@@ -336,6 +379,16 @@ def main() -> None:
             )
             print(f"generated {out_path.relative_to(ROOT)}")
         browser.close()
+
+    # 2026-12-18 t iku指示: 4名分をまとめた「紹介例」PDF（先頭の4名）
+    example_ids = [m["id"] for m in mentors[:4]]
+    example_out = OUT_DIR / "example-4.pdf"
+    writer = PdfWriter()
+    for mid in example_ids:
+        writer.append(str(OUT_DIR / f"{mid}.pdf"))
+    with example_out.open("wb") as fh:
+        writer.write(fh)
+    print(f"generated {example_out.relative_to(ROOT)} ({len(example_ids)} mentors)")
 
     print(f"done: {len(mentors)} PDFs in {OUT_DIR.relative_to(ROOT)}")
 
