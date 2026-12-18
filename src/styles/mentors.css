@@ -119,6 +119,11 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   box-shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.85);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tlp-mentor:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 30px 52px -28px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(232, 179, 58, 0.4);
 }
 .tlp-mentor-photo {
   aspect-ratio: 4 / 5;
@@ -137,8 +142,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 16px 16px 20px;
+  gap: 7px;
+  padding: 18px 18px 21px;
   color: #0f1b2d;
 }
 .tlp-mentor-chip {
@@ -155,14 +160,14 @@
 }
 .tlp-mentor-affiliation {
   color: #6b7789;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.5;
 }
 .tlp-mentor-name {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: #0b1d3a;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 900;
   letter-spacing: 0.06em;
   line-height: 1.35;
@@ -200,21 +205,32 @@
 /* 私がお役に立てること（3行） — PDFポートレートと同じ内容 */
 .tlp-mentor-help {
   width: 100%;
-  margin-top: 8px;
-  padding-top: 10px;
+  margin-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid #e6ebf3;
 }
 .tlp-mentor-help-title {
-  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 7px;
   color: #8a6212;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+}
+.tlp-mentor-help-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 3px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--mentor-gold);
 }
 .tlp-mentor-help-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -222,7 +238,7 @@
 .tlp-mentor-help-list li {
   position: relative;
   padding-left: 13px;
-  color: #44536a;
+  color: #3d4d64;
   font-size: 11.5px;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -530,7 +546,7 @@
   align-items: flex-start;
   gap: 10px;
   height: 100%;
-  padding: 12px 14px;
+  padding: 13px 14px;
   background: #fff;
   border: 1.5px solid #dfe5ee;
   border-radius: 5px;
@@ -588,11 +604,27 @@
   outline: 2px solid #c8901a;
   outline-offset: 2px;
 }
+.contact-mentor-photo {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e8ecf3;
+}
+.contact-mentor-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
 .contact-mentor-text {
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 .contact-mentor-name-row {
   display: flex;

@@ -107,18 +107,22 @@ def build_html(mentor: dict) -> str:
     flex: 1 1 auto;
     display: flex;
     align-items: center;
-    gap: 11mm;
-    padding: 12mm 0 10mm;
+    gap: 8mm;
+    margin: 10mm 0 8mm;
+    padding: 12mm 6mm 11mm;
+    background: linear-gradient(135deg, #f7f9fd 0%, #ffffff 55%, #fbf7ea 100%);
+    border: 1px solid #e6ebf3;
+    border-radius: 3mm;
   }}
   .photo-wrap {{
     position: relative;
     flex: 0 0 auto;
-    width: 70mm;
+    width: 68mm;
   }}
   .photo-wrap img {{
     display: block;
-    width: 70mm;
-    height: 87.5mm;
+    width: 68mm;
+    height: 85mm;
     object-fit: cover;
     object-position: center 22%;
     border-radius: 2.5mm;

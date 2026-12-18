@@ -71,7 +71,7 @@ export default function MentorsSection() {
 
         <div className="tlp-mentors-group">
           <div className="tlp-mentors-group-head">
-            <span className="tlp-mentors-group-label">MENTORS</span>
+            <span className="tlp-mentors-group-label">MEMBERS</span>
             <span className="tlp-mentors-group-title">挑戦者サポートメンター</span>
             <span className="tlp-mentors-group-count">{DISPLAY_MENTORS.length}名</span>
             <span className="tlp-mentors-group-line" aria-hidden="true" />

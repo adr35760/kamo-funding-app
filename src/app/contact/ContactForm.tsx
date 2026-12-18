@@ -324,6 +324,9 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                                     onChange={() => toggleMentor(mentor.name)}
                                   />
                                   <span className="contact-mentor-check" aria-hidden="true" />
+                                  <span className="contact-mentor-photo">
+                                    <img src={mentor.photo} alt="" width={42} height={52} loading="lazy" />
+                                  </span>
                                   <span className="contact-mentor-text">
                                     <span className="contact-mentor-name-row">
                                       <strong>{mentor.name}</strong>
