@@ -1,5 +1,5 @@
 import '@/styles/mentors.css';
-import { MAIN_MENTORS, SUB_MENTORS, type Mentor } from '@/lib/mentors';
+import { MENTORS, type Mentor } from '@/lib/mentors';
 
 /**
  * トップページ「アドバイザーで働きたい」「スタートアップEXPOに出展したい」の
@@ -8,9 +8,12 @@ import { MAIN_MENTORS, SUB_MENTORS, type Mentor } from '@/lib/mentors';
  * 🔴 2026-12-03 t iku承認モックアップのとおりに実装（紺の帯・白カード）。
  *    ヘッダーにメンターのリンクは追加しない（t iku明示）。
  *    データは src/lib/mentors.ts の1ファイルに集約。
+ * 🔴 2026-12-18 t iku指示: メイン／サブの区分を削除し、全18名を
+ *    「挑戦者サポートメンター」1つにまとめた。カードには PDF と同じ
+ *    名前・肩書・専門領域・「私がお役に立てること」（3行）を出す。
  */
 
-function MainMentorCard({ mentor }: { mentor: Mentor }) {
+function MentorCard({ mentor }: { mentor: Mentor }) {
   return (
     <li className="tlp-mentor">
       <div className="tlp-mentor-photo">
@@ -28,33 +31,18 @@ function MainMentorCard({ mentor }: { mentor: Mentor }) {
         <span className="tlp-mentor-chip">{mentor.title}</span>
         <span className="tlp-mentor-affiliation">{mentor.affiliation}</span>
         <h3 className="tlp-mentor-name">{mentor.name}</h3>
-        <p className="tlp-mentor-profile">{mentor.profile}</p>
-      </div>
-    </li>
-  );
-}
-
-function SubMentorCard({ mentor }: { mentor: Mentor }) {
-  return (
-    <li className="tlp-submentor">
-      <div className="tlp-submentor-photo">
-        <img
-          src={mentor.photo}
-          alt=""
-          width={120}
-          height={120}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-      <div className="tlp-submentor-body">
-        <span className="tlp-submentor-tags">
-          <span className="tlp-submentor-chip">{mentor.title}</span>
-          <span className="tlp-submentor-dummy">ダミー</span>
-        </span>
-        <span className="tlp-submentor-affiliation">{mentor.affiliation}</span>
-        <h3 className="tlp-submentor-name">{mentor.name}</h3>
-        <p className="tlp-submentor-note">{mentor.profile}</p>
+        <p className="tlp-mentor-area">
+          <span className="tlp-mentor-area-label">専門領域</span>
+          {mentor.area}
+        </p>
+        <div className="tlp-mentor-help">
+          <p className="tlp-mentor-help-title">私がお役に立てること</p>
+          <ul className="tlp-mentor-help-list">
+            {mentor.help.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
       </div>
     </li>
   );
@@ -83,28 +71,14 @@ export default function MentorsSection() {
 
         <div className="tlp-mentors-group">
           <div className="tlp-mentors-group-head">
-            <span className="tlp-mentors-group-label">MAIN MENTORS</span>
-            <span className="tlp-mentors-group-title">メインメンター</span>
-            <span className="tlp-mentors-group-count">8名</span>
+            <span className="tlp-mentors-group-label">MENTORS</span>
+            <span className="tlp-mentors-group-title">挑戦者サポートメンター</span>
+            <span className="tlp-mentors-group-count">{MENTORS.length}名</span>
             <span className="tlp-mentors-group-line" aria-hidden="true" />
           </div>
-          <ul className="tlp-mentors-main">
-            {MAIN_MENTORS.map((mentor) => (
-              <MainMentorCard mentor={mentor} key={mentor.id} />
-            ))}
-          </ul>
-        </div>
-
-        <div className="tlp-mentors-group">
-          <div className="tlp-mentors-group-head">
-            <span className="tlp-mentors-group-label">SUB MENTORS</span>
-            <span className="tlp-mentors-group-title">サブメンター</span>
-            <span className="tlp-mentors-group-count">10名</span>
-            <span className="tlp-mentors-group-line" aria-hidden="true" />
-          </div>
-          <ul className="tlp-mentors-sub">
-            {SUB_MENTORS.map((mentor) => (
-              <SubMentorCard mentor={mentor} key={mentor.id} />
+          <ul className="tlp-mentors-grid">
+            {MENTORS.map((mentor) => (
+              <MentorCard mentor={mentor} key={mentor.id} />
             ))}
           </ul>
         </div>

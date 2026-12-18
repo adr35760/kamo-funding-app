@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Resend } from 'resend';
 import { normalizeEmail, isValidEmail } from '@/lib/email-address';
 import { SITE_ORIGIN } from '@/lib/site-url';
@@ -6,7 +8,7 @@ import { referralShareUrl, siteOrigin } from '@/lib/referral-link';
 import { CONSULT_CALENDAR_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import { CONSULT_PAID_STATUS } from '@/lib/consult-booking-shared';
 import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/referral-message';
-import { ALL_MENTORS, formatMentorList } from '@/lib/mentors';
+import { MENTORS, formatMentorList } from '@/lib/mentors';
 import { buildConsultMail, type ConsultMailTemplateId } from '@/lib/consult-mail';
 import {
   AI_SEMINAR,
@@ -180,13 +182,20 @@ interface EmailResult {
   error?: string;
 }
 
+/** メール添付ファイル（Resend の attachments にそのまま渡す） */
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+}
+
 async function sendEmail(
   /** 単一アドレス、または複数宛先（Resendは配列を受け付ける） */
   to: string | string[],
   subject: string,
   html: string,
-  /** テキスト版（任意）。付けるとHTMLが読めない環境でも本文が読める */
-  options?: { text?: string }
+  /** テキスト版（任意）・添付ファイル（任意） */
+  options?: { text?: string; attachments?: EmailAttachment[] }
 ): Promise<EmailResult> {
   if (!RESEND_API_KEY) {
     return { success: false, error: 'メール送信の設定（APIキー）が未登録です。運営側の設定エラーです' };
@@ -213,6 +222,9 @@ async function sendEmail(
       subject,
       html,
       ...(options?.text ? { text: options.text } : {}),
+      ...(options?.attachments && options.attachments.length > 0
+        ? { attachments: options.attachments }
+        : {}),
     });
 
     if (error) {
@@ -1776,7 +1788,7 @@ const MAIL_IMAGE_ORIGIN = SITE_ORIGIN.replace('://', '://www.');
 function contactMentorPortraitsHtml(input: ContactMailInput): string {
   if (input.mentorMode !== 'selected' || !input.mentors || input.mentors.length === 0) return '';
   const set = new Set(input.mentors);
-  const selected = ALL_MENTORS.filter((m) => set.has(m.name));
+  const selected = MENTORS.filter((m) => set.has(m.name));
   if (selected.length === 0) return '';
   const rows = selected
     .map((m) => {
@@ -1800,6 +1812,44 @@ function contactMentorPortraitsHtml(input: ContactMailInput): string {
           ${rows}
         </table>
       </div>`;
+}
+
+/**
+ * 選択されたメンターのポートレートPDF（1名1ページ）を読み込み、メール添付にする。
+ * 2026-12-18 t iku指示: 紹介依頼フォームの控えメールと社内アラートに添付する。
+ * PDFの実体は public/mentors/pdf/ 配下。Vercel では next.config.js の
+ * outputFileTracingIncludes で /api/contact のバンドルに含めている。
+ * 読み込めないPDFがあってもメールは止めない（ログに残す）。
+ */
+export async function contactMentorAttachments(input: ContactMailInput): Promise<EmailAttachment[]> {
+  if (input.mentorMode !== 'selected' || !input.mentors || input.mentors.length === 0) return [];
+  const set = new Set(input.mentors);
+  const selected = MENTORS.filter((m) => set.has(m.name));
+  const attachments: EmailAttachment[] = [];
+  for (const mentor of selected) {
+    let content: Buffer | null = null;
+    try {
+      content = await readFile(join(process.cwd(), 'public', mentor.pdf.replace(/^\/+/, '')));
+    } catch {
+      // バンドルに含まれていない場合の保険として、本番URLから取得を試みる
+      try {
+        const res = await fetch(`${MAIL_IMAGE_ORIGIN}${mentor.pdf}`);
+        if (res.ok) content = Buffer.from(await res.arrayBuffer());
+      } catch (e) {
+        console.error(`メンターPDFの取得に失敗しました（${mentor.id}）:`, e);
+      }
+    }
+    if (!content) {
+      console.error(`メンターPDFを読み込めませんでした（${mentor.id}）: ${mentor.pdf}`);
+      continue;
+    }
+    attachments.push({
+      filename: `${mentor.name}_ポートレート.pdf`,
+      content,
+      contentType: 'application/pdf',
+    });
+  }
+  return attachments;
 }
 
 /** 取材依頼かどうか（件名の接頭辞を分けるためだけに使う） */
@@ -1837,7 +1887,13 @@ export function contactConfirmationHtml(input: ContactMailInput): string {
 /** 申込者への自動返信を送る。例外は投げない */
 export async function sendContactConfirmationEmail(input: ContactMailInput): Promise<EmailResult> {
   try {
-    return await sendEmail(input.email, CONTACT_CONFIRMATION_SUBJECT, contactConfirmationHtml(input));
+    const attachments = await contactMentorAttachments(input);
+    return await sendEmail(
+      input.email,
+      CONTACT_CONFIRMATION_SUBJECT,
+      contactConfirmationHtml(input),
+      attachments.length > 0 ? { attachments } : undefined
+    );
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     console.error('お問い合わせの控えメール送信に失敗:', error);
@@ -1881,10 +1937,12 @@ export async function sendContactAdminNotification(
   receivedAt: string
 ): Promise<EmailResult> {
   try {
+    const attachments = await contactMentorAttachments(input);
     return await sendEmail(
       resolveAdminNotifyEmails(),
       contactAdminNotificationSubject(input),
-      contactAdminNotificationHtml(input, receivedAt)
+      contactAdminNotificationHtml(input, receivedAt),
+      attachments.length > 0 ? { attachments } : undefined
     );
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);

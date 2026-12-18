@@ -27,6 +27,16 @@ const nextConfig = {
   // ビルド情報からバージョンを推測されないようにする
   poweredByHeader: false,
   /**
+   * 2026-12-18: メンター紹介依頼メールに添付するポートレートPDF
+   * （public/mentors/pdf/*.pdf）を /api/contact のサーバーバンドルに含める。
+   * これが無いと Vercel の関数から実ファイルを読めず、添付が落ちる。
+   */
+  experimental: {
+    outputFileTracingIncludes: {
+      '/api/contact': ['./public/mentors/pdf/**/*'],
+    },
+  },
+  /**
    * 恒久リダイレクト（2026-11-23）
    *
    * /award … 11/9に終了した KAMOファンディングアワードのLP。

@@ -15,7 +15,7 @@ import {
   validateContact,
 } from '@/lib/contact-shared';
 import {
-  ALL_MENTORS,
+  MENTORS,
   MENTOR_AREAS,
   type Mentor,
   type MentorArea,
@@ -30,9 +30,11 @@ import {
  *    （必須にはしない。取材の依頼は相手の都合で項目が変わるため）。
  *
  * 2026-12-03 t iku承認モックアップ: /contact?topic=mentor で来たときだけ、
- * 「どなたを紹介してほしいですか？」の選択UIを出す（メイン/サブをチェックで複数選択）。
- * 選んだメンター名は API → メール本文（控え・社内アラートの両方）に載る。
+ * 「どなたを紹介してほしいですか？」の選択UIを出す（分野で絞り込んで複数選択）。
+ * 選んだメンター名は API → メール本文（控え・社内アラートの両方）と添付PDFに載る。
  * topic の無い通常のお問い合わせでは、このUIは出さない（既存の見た目を変えない）。
+ * 2026-12-18 t iku指示: 各メンターの「名前・肩書・専門領域・私がお役に立てること（3行）」を
+ * PDFポートレートと同じ内容で表示する。
  */
 interface ContactFormProps {
   /** /contact?topic=mentor のとき true */
@@ -55,10 +57,10 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
   const [mentorNone, setMentorNone] = useState(false);
   const [mentorArea, setMentorArea] = useState<MentorArea | 'all'>('all');
   const selectedMentorList = useMemo<Mentor[]>(() => {
-    return ALL_MENTORS.filter((m) => selectedMentors.includes(m.name));
+    return MENTORS.filter((m) => selectedMentors.includes(m.name));
   }, [selectedMentors]);
   const visibleMentors = useMemo<Mentor[]>(() => {
-    return mentorArea === 'all' ? ALL_MENTORS : ALL_MENTORS.filter((m) => m.area === mentorArea);
+    return mentorArea === 'all' ? MENTORS : MENTORS.filter((m) => m.area === mentorArea);
   }, [mentorArea]);
 
   const toggleMentor = (name: string) => {
@@ -287,7 +289,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                             aria-pressed={mentorArea === 'all'}
                             onClick={() => setMentorArea('all')}
                           >
-                            すべて <span>{ALL_MENTORS.length}</span>
+                            すべて <span>{MENTORS.length}</span>
                           </button>
                           {MENTOR_AREAS.map((area) => (
                             <button
@@ -298,7 +300,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                               onClick={() => setMentorArea(area)}
                             >
                               {area}{' '}
-                              <span>{ALL_MENTORS.filter((m) => m.area === area).length}</span>
+                              <span>{MENTORS.filter((m) => m.area === area).length}</span>
                             </button>
                           ))}
                         </div>
@@ -329,6 +331,20 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                                     </span>
                                     <span className="contact-mentor-affiliation">
                                       {mentor.affiliation}
+                                    </span>
+                                    <span className="contact-mentor-area">
+                                      <span className="contact-mentor-area-label">専門領域</span>
+                                      {mentor.area}
+                                    </span>
+                                    <span className="contact-mentor-help">
+                                      <span className="contact-mentor-help-title">
+                                        私がお役に立てること
+                                      </span>
+                                      <span className="contact-mentor-help-list">
+                                        {mentor.help.map((line) => (
+                                          <span key={line}>{line}</span>
+                                        ))}
+                                      </span>
                                     </span>
                                   </span>
                                 </label>

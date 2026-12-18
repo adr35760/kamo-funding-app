@@ -64,7 +64,7 @@
   text-align: center;
 }
 
-/* ---- グループ見出し（MAIN MENTORS メインメンター 8名 ───） ---- */
+/* ---- グループ見出し（MENTORS 挑戦者サポートメンター 18名 ───） ---- */
 .tlp-mentors-group {
   margin-top: 64px;
 }
@@ -102,8 +102,8 @@
   background: linear-gradient(90deg, rgba(232, 179, 58, 0.5), rgba(232, 179, 58, 0.05));
 }
 
-/* ---- メイン：4列×2段 ---- */
-.tlp-mentors-main {
+/* ---- 挑戦者サポートメンター：4列（18名） ---- */
+.tlp-mentors-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 22px;
@@ -174,82 +174,68 @@
   line-height: 1.75;
 }
 
-/* ---- サブ：5列×2段（丸写真＋肩書＋名前＋一言） ---- */
-ul.tlp-mentors-sub {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+/* 専門領域（肩書・所属の下） */
+.tlp-mentor-area {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 0;
+  color: #0b1d3a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.tlp-mentor-area-label {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  background: #eef3fb;
+  border: 1px solid #d5e0f0;
+  border-radius: 2px;
+  color: #44536a;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* 私がお役に立てること（3行） — PDFポートレートと同じ内容 */
+.tlp-mentor-help {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e6ebf3;
+}
+.tlp-mentor-help-title {
+  margin: 0 0 6px;
+  color: #8a6212;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.tlp-mentor-help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.tlp-submentor {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px;
-  background: var(--mentor-navy-soft);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 4px;
-  min-width: 0;
-}
-.tlp-submentor-photo {
-  /* 2026-12-04 t iku指示: 顔写真を少し大きく */
-  flex: 0 0 54px;
-  width: 54px;
-  height: 54px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #e8ecf3;
-}
-.tlp-submentor-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 22%;
-}
-.tlp-submentor-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.tlp-submentor-chip {
-  align-self: flex-start;
-  padding: 0 6px;
-  background: rgba(232, 179, 58, 0.14);
-  border: 1px solid rgba(232, 179, 58, 0.4);
-  border-radius: 2px;
-  color: var(--mentor-gold-light);
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.7;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.tlp-submentor-affiliation {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 9.5px;
-  line-height: 1.5;
+.tlp-mentor-help-list li {
+  position: relative;
+  padding-left: 13px;
+  color: #44536a;
+  font-size: 11.5px;
+  line-height: 1.65;
   overflow-wrap: anywhere;
 }
-.tlp-submentor-name {
-  margin: 0;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.tlp-submentor-note {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 10px;
-  line-height: 1.55;
+.tlp-mentor-help-list li::before {
+  content: '';
+  position: absolute;
+  top: 0.68em;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  background: var(--mentor-gold);
+  border-radius: 50%;
 }
 
 /* ---- 3ステップ＋CTA ---- */
@@ -349,15 +335,13 @@ ul.tlp-mentors-sub {
 /* ---- レスポンシブ ----
    1440/1133: 4列・5列のまま。1023以下: 3列→2列。767以下: 1列。 */
 @media (max-width: 1099px) {
-  .tlp-mentors-main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  ul.tlp-mentors-sub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tlp-mentors-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 1023px) {
   .tlp-page .tlp-mentors { padding: 72px 0 60px; }
 }
 @media (max-width: 899px) {
-  .tlp-mentors-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  ul.tlp-mentors-sub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tlp-mentors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .tlp-page .tlp-mentors-h2 { font-size: 30px; }
   .tlp-mentors-br { display: none; }
 }
@@ -371,13 +355,11 @@ ul.tlp-mentors-sub {
   .tlp-mentors-group-head { gap: 10px; margin-bottom: 16px; }
   .tlp-mentors-group-label { font-size: 9.5px; letter-spacing: 0.14em; }
   .tlp-mentors-group-title { font-size: 13px; }
-  .tlp-mentors-main,
-  ul.tlp-mentors-sub { grid-template-columns: 1fr; }
+  .tlp-mentors-grid { grid-template-columns: 1fr; }
   .tlp-mentor { flex-direction: column; }
   .tlp-mentor-photo { aspect-ratio: 4 / 5; }
   .tlp-mentor-name { font-size: 20px; }
   .tlp-mentor-body { padding: 14px 16px 18px; }
-  .tlp-submentor { padding: 11px 12px; }
   .tlp-mentors-footer { margin-top: 48px; }
   .tlp-mentors-steps { flex-direction: column; align-items: flex-start; gap: 12px; width: max-content; margin: 0 auto; }
   .tlp-mentors-step + .tlp-mentors-step::before { display: none; }
@@ -640,6 +622,66 @@ ul.tlp-mentors-sub {
   font-size: 11px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+.contact-mentor-area {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  color: #0b1d3a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.contact-mentor-area-label {
+  padding: 0 5px;
+  background: #eef3fb;
+  border: 1px solid #d5e0f0;
+  border-radius: 2px;
+  color: #44536a;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.contact-mentor-help {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid #e8edf4;
+  width: 100%;
+}
+.contact-mentor-help-title {
+  color: #8a6212;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+}
+.contact-mentor-help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.contact-mentor-help-list > span {
+  position: relative;
+  padding-left: 10px;
+  color: #44536a;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.contact-mentor-help-list > span::before {
+  content: '';
+  position: absolute;
+  top: 0.64em;
+  left: 1px;
+  width: 4px;
+  height: 4px;
+  background: #c8901a;
+  border-radius: 50%;
 }
 
 /* ---- 右：選択中パネル ---- */
@@ -1045,7 +1087,7 @@ ul.tlp-mentors-sub {
   font-weight: 800;
 }
 
-/* カード内の「ダミー」バッジ（メイン＝写真の左上／サブ＝チップ横） */
+/* カード内の「ダミー」バッジ（写真の左上） */
 .tlp-mentor-photo {
   position: relative;
 }
@@ -1063,31 +1105,6 @@ ul.tlp-mentors-sub {
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.7;
-}
-.tlp-submentor-tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-width: 0;
-}
-.tlp-submentor-tags .tlp-submentor-chip {
-  align-self: center;
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.tlp-submentor-dummy {
-  flex: 0 0 auto;
-  padding: 0 5px;
-  background: rgba(230, 0, 18, 0.2);
-  border: 1px solid rgba(255, 190, 190, 0.55);
-  border-radius: 2px;
-  color: #ffd7d7;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.7;
-  white-space: nowrap;
 }
 
 /* 紹介依頼ページ（/contact?topic=mentor）の注意書きと選択肢の「ダミー」 */
