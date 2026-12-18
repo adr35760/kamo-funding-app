@@ -10,6 +10,7 @@ import { CONSULT_PAID_STATUS } from '@/lib/consult-booking-shared';
 import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/referral-message';
 import { MENTORS, formatMentorList } from '@/lib/mentors';
 import { buildConsultMail, type ConsultMailTemplateId } from '@/lib/consult-mail';
+import { buildMentorOrderPdf } from '@/lib/mentor-order-pdf';
 import {
   AI_SEMINAR,
   REAL_SEMINAR,
@@ -1825,6 +1826,23 @@ export async function contactMentorAttachments(input: ContactMailInput): Promise
   if (input.mentorMode !== 'selected' || !input.mentors || input.mentors.length === 0) return [];
   const set = new Set(input.mentors);
   const selected = MENTORS.filter((m) => set.has(m.name));
+  if (selected.length === 0) return [];
+
+  // 2026-12-18 t iku指示: チェックしたメンバーをA4 1枚にまとめたPDFを1つ添付する
+  try {
+    const combined = await buildMentorOrderPdf(selected);
+    return [
+      {
+        filename: '挑戦者サポートメンターご紹介.pdf',
+        content: Buffer.from(combined),
+        contentType: 'application/pdf',
+      },
+    ];
+  } catch (e) {
+    console.error('注文PDFを作成できませんでした。個別ポートレートPDFで代替します:', e);
+  }
+
+  // フォールバック: 1名1ページの個別ポートレートPDFを人数分添付する
   const attachments: EmailAttachment[] = [];
   for (const mentor of selected) {
     let content: Buffer | null = null;
