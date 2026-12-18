@@ -138,17 +138,6 @@ export default function MentorsSection() {
           </span>
         </a>
 
-        {/* 2026-12-18 t iku指示: メンター応募の導線。目立つけどメインの紹介ボタンより小さめに */}
-        <div className="tlp-mentors-recruit">
-          <p className="tlp-mentors-recruit-label">RECRUIT</p>
-          <p className="tlp-mentors-recruit-title">★メンターでお役立ちできる方の応募お待ちしております！</p>
-          <a className="tlp-mentors-recruit-cta" href="/contact?topic=mentor-recruit">
-            お問い合わせはこちら
-            <span className="tlp-mentors-recruit-arrow" aria-hidden="true">→</span>
-          </a>
-          <p className="tlp-mentors-recruit-note">※具体的な座組についてお伝えします。</p>
-        </div>
-
         <div className="tlp-mentors-footer">
           <ol className="tlp-mentors-steps">
             <li className="tlp-mentors-step">
@@ -176,6 +165,17 @@ export default function MentorsSection() {
             <span className="tlp-mentors-cta-arrow" aria-hidden="true">→</span>
           </a>
           <p className="tlp-mentors-cta-note">お問い合わせページが開きます ／ 無料・オンライン45分</p>
+
+          {/* 2026-12-18 t iku指示: メンター応募の導線。上（紹介CTA）と入れ替えて下に、控えめに */}
+          <div className="tlp-mentors-recruit">
+            <p className="tlp-mentors-recruit-label">RECRUIT</p>
+            <p className="tlp-mentors-recruit-title">★メンターでお役立ちできる方の応募お待ちしております！</p>
+            <a className="tlp-mentors-recruit-cta" href="/contact?topic=mentor-recruit">
+              お問い合わせはこちら
+              <span className="tlp-mentors-recruit-arrow" aria-hidden="true">→</span>
+            </a>
+            <p className="tlp-mentors-recruit-note">※具体的な座組についてお伝えします。</p>
+          </div>
 
           <p className="tlp-mentors-disclaimer">
             ※ 掲載の写真・氏名・プロフィールはサンプルです。実在の人物ではありません。

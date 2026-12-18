@@ -306,20 +306,20 @@ ul.tlp-mentors-sub {
   line-height: 1.9;
 }
 
-/* 2026-12-18 t iku指示: メンターご紹介のメインCTAを大きく見やすく */
+/* 2026-12-18 t iku指示: メンターご紹介のメインCTA。上に出すにあわせて少し控えめに */
 .tlp-page .tlp-mentors-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  min-width: 620px;
+  gap: 12px;
+  min-width: 540px;
   max-width: 100%;
   margin-top: 26px;
-  padding: 24px 48px;
+  padding: 20px 38px;
   background: linear-gradient(180deg, #f0182a 0%, #e60012 52%, #c20010 100%);
   border-radius: 4px;
   color: #fff !important;
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.03em;
   box-shadow: 0 16px 34px -18px rgba(230, 0, 18, 0.9);
@@ -331,7 +331,7 @@ ul.tlp-mentors-sub {
   box-shadow: 0 20px 40px -18px rgba(230, 0, 18, 0.95);
 }
 .tlp-mentors-cta-arrow {
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1;
 }
 .tlp-mentors-cta-note {
