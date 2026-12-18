@@ -6,7 +6,7 @@ import { referralShareUrl, siteOrigin } from '@/lib/referral-link';
 import { CONSULT_CALENDAR_URL, CONSULT_MINUTES } from '@/lib/seminar-info-content';
 import { CONSULT_PAID_STATUS } from '@/lib/consult-booking-shared';
 import { buildReferralShareMessage, buildReferralShortMessage } from '@/lib/referral-message';
-import { formatMentorList } from '@/lib/mentors';
+import { ALL_MENTORS, formatMentorList } from '@/lib/mentors';
 import { buildConsultMail, type ConsultMailTemplateId } from '@/lib/consult-mail';
 import {
   AI_SEMINAR,
@@ -1764,6 +1764,44 @@ function contactMessageHtml(message: string): string {
   return escapeHtml(message).replace(/\r?\n/g, '<br />');
 }
 
+/** メールに埋め込む画像のURL。www が本番ホスト（SITE_ORIGIN は 308 リダイレクトになるため画像には使わない） */
+const MAIL_IMAGE_ORIGIN = SITE_ORIGIN.replace('://', '://www.');
+
+/**
+ * 選択されたメンターの顔写真つきカード（HTML）。
+ * 2026-12-18 t iku指示: 紹介依頼のメールに、選んだメンターのポートレートも載せる。
+ * 画像は public/mentors/portrait/ のメール用軽量版（240×300）。顔写真を差し替えるときは
+ * public/mentors/ と同じファイル名で portrait/ にも同じ画像を置く。
+ */
+function contactMentorPortraitsHtml(input: ContactMailInput): string {
+  if (input.mentorMode !== 'selected' || !input.mentors || input.mentors.length === 0) return '';
+  const set = new Set(input.mentors);
+  const selected = ALL_MENTORS.filter((m) => set.has(m.name));
+  if (selected.length === 0) return '';
+  const rows = selected
+    .map((m) => {
+      const src = `${MAIL_IMAGE_ORIGIN}${m.photo.replace('/mentors/', '/mentors/portrait/')}`;
+      return `
+        <tr>
+          <td style="padding:0 12px 10px 0;vertical-align:top;width:60px;">
+            <img src="${src}" width="60" height="75" alt="${escapeHtml(m.name)}" style="display:block;width:60px;height:75px;border-radius:6px;border:1px solid #dbe1ea;object-fit:cover;" />
+          </td>
+          <td style="padding:0 0 10px;vertical-align:top;">
+            <p style="margin:0;font-size:14px;font-weight:700;color:#0b1d3a;line-height:1.5;">${escapeHtml(m.name)}</p>
+            <p style="margin:2px 0 0;font-size:11.5px;color:#6b7789;line-height:1.6;">${escapeHtml(m.affiliation)}</p>
+          </td>
+        </tr>`;
+    })
+    .join('');
+  return `
+      <div style="margin:16px 0;padding:14px 16px;background:#ffffff;border:1px solid #e3e8f1;border-radius:10px;">
+        <p style="margin:0 0 10px;font-size:11.5px;color:#8a6212;font-weight:700;letter-spacing:0.06em;">選択されたメンター</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;">
+          ${rows}
+        </table>
+      </div>`;
+}
+
 /** 取材依頼かどうか（件名の接頭辞を分けるためだけに使う） */
 function isPressKind(kind: string): boolean {
   return kind.includes('取材');
@@ -1784,6 +1822,8 @@ export function contactConfirmationHtml(input: ContactMailInput): string {
         ${contactMentorsValue(input) ? `<p style="margin:0 0 6px;">希望メンター：${contactMentorsValue(input)}</p>` : ''}
         <p style="margin:0;">お問い合わせ内容：<br />${contactMessageHtml(input.message)}</p>
       </div>
+
+      ${contactMentorPortraitsHtml(input)}
 
       <p>お急ぎの場合は、このメールに返信いただくか、下記までご連絡ください。<br />
       info@local-creation.com</p>
@@ -1826,6 +1866,7 @@ export function contactAdminNotificationHtml(input: ContactMailInput, receivedAt
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">電話</th><td>${input.phone ? escapeHtml(input.phone) : '（未入力）'}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">受信</th><td>${escapeHtml(receivedAt)}</td></tr>
       </table>
+      ${contactMentorPortraitsHtml(input)}
       <div style="margin:16px 0;padding:16px;background:#f3f5f9;border-radius:10px;">
         ${contactMessageHtml(input.message)}
       </div>
