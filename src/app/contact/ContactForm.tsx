@@ -43,7 +43,7 @@ interface ContactFormProps {
 
 export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
   const [kind, setKind] = useState<string>(mentorTopic ? CONTACT_MENTOR_KIND : '');
-  // 2026-12-07 t iku指示: アドバイザー応募／メンター立候補のチェック（任意）
+  // 2026-12-07 t iku指示: 該当する方（クラウドファンディングアドバイザー／挑戦者サポートメンター立候補）のチェック（任意）
   const [wantsAdvisor, setWantsAdvisor] = useState(false);
   const [wantsMentor, setWantsMentor] = useState(false);
   const [messageLength, setMessageLength] = useState(0);
@@ -462,7 +462,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                   </div>
                   )}
 
-                  {/* 2026-12-07 t iku指示: アドバイザー応募・メンター立候補のチェック */}
+                  {/* 2026-12-07 t iku指示: 該当する方チェック。2026-12-18 t iku指示で表記と注記を変更 */}
                   <div className="form-group">
                     <label>該当する方（任意）</label>
                     <div className="contact-checks">
@@ -473,7 +473,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                           checked={wantsAdvisor}
                           onChange={(e) => setWantsAdvisor(e.target.checked)}
                         />
-                        アドバイザーに応募する
+                        クラウドファンディングアドバイザー
                       </label>
                       <label>
                         <input
@@ -482,9 +482,12 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                           checked={wantsMentor}
                           onChange={(e) => setWantsMentor(e.target.checked)}
                         />
-                        メンターに立候補する
+                        挑戦者サポートメンターに立候補する
                       </label>
                     </div>
+                    <p className="contact-checks-note">
+                      ※（内容に専門分野・実績・経験年数を記載ください）
+                    </p>
                   </div>
 
                   <div className="form-group">

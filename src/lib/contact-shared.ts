@@ -54,9 +54,9 @@ export interface ContactInput {
   mentors?: string[];
   /** メンターの選び方（topic=mentor のときだけ送られる） */
   mentorMode?: string;
-  /** アドバイザーに応募する（任意のチェック） */
+  /** クラウドファンディングアドバイザー（該当する方の任意チェック） */
   wantsAdvisor?: boolean;
-  /** メンターに立候補する（任意のチェック） */
+  /** 挑戦者サポートメンターに立候補する（該当する方の任意チェック） */
   wantsMentor?: boolean;
 }
 
@@ -72,9 +72,9 @@ export interface ContactValue {
   mentors: string[];
   /** topic=mentor のときだけ入る */
   mentorMode?: MentorMode;
-  /** アドバイザーに応募する（2026-12-07 t iku指示） */
+  /** クラウドファンディングアドバイザー（2026-12-07 t iku指示・2026-12-18 表記変更） */
   wantsAdvisor: boolean;
-  /** メンターに立候補する（2026-12-07 t iku指示） */
+  /** 挑戦者サポートメンターに立候補する（2026-12-07 t iku指示・2026-12-18 表記変更） */
   wantsMentor: boolean;
 }
 

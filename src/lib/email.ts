@@ -1915,7 +1915,7 @@ export function contactAdminNotificationHtml(input: ContactMailInput, receivedAt
       <table style="border-collapse:collapse;font-size:14px;">
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">種類</th><td><strong>${escapeHtml(input.kind)}</strong></td></tr>
         ${contactMentorsValue(input) ? `<tr><th style="text-align:left;padding:4px 16px 4px 0;">希望メンター</th><td>${contactMentorsValue(input)}</td></tr>` : ''}
-        ${input.wantsAdvisor || input.wantsMentor ? `<tr><th style="text-align:left;padding:4px 16px 4px 0;">該当</th><td>${[input.wantsAdvisor ? 'アドバイザーに応募' : '', input.wantsMentor ? 'メンターに立候補' : ''].filter(Boolean).join('／')}</td></tr>` : ''}
+        ${input.wantsAdvisor || input.wantsMentor ? `<tr><th style="text-align:left;padding:4px 16px 4px 0;">該当する方</th><td>${[input.wantsAdvisor ? 'クラウドファンディングアドバイザー' : '', input.wantsMentor ? '挑戦者サポートメンターに立候補' : ''].filter(Boolean).join('／')}</td></tr>` : ''}
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">氏名</th><td>${escapeHtml(input.name)}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">会社・媒体</th><td>${input.organization ? escapeHtml(input.organization) : '（未入力）'}</td></tr>
         <tr><th style="text-align:left;padding:4px 16px 4px 0;">メール</th><td>${escapeHtml(input.email)}</td></tr>
