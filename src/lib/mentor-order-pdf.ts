@@ -17,8 +17,8 @@ import type { Mentor } from './mentors';
 const PUBLIC_ORIGIN = 'https://www.crowdfunding.co.jp';
 const MM_TO_PT = 72 / 25.4;
 
-/** order-template.pdf の行エリアの上端（mm）。スクリプトの .page padding + .topbar と一致させる */
-const ROWS_TOP_MM = 21;
+/** order-template.pdf の行エリアの上端（mm）。テンプレートのヘッダー帯の高さ（18mm）と一致させる */
+const ROWS_TOP_MM = 18;
 /** 行エリアの高さ（mm）。6名 × 38mm */
 const ROWS_HEIGHT_MM = 228;
 /** 1名分の行ブロックの高さ（mm）。blocks/*.pdf のページ高さ */

@@ -42,15 +42,17 @@ def load_mentors() -> list[dict]:
 
 
 def build_html(mentor: dict) -> str:
+    """1名分のポートレートPDF（A4 1ページ）。
+    2026-12-18 t iku「左に寄りすぎ・バランスとかっこよさ」→ 紺のヘッダー帯＋中央寄せの2カラム＋
+    お役に立てることパネルに再設計。"""
     photo_path = (ROOT / "public" / mentor["photo"].lstrip("/")).resolve()
-    # page.set_content（about:blank 起点）では file:// の画像が読めないため data URI で埋め込む
     photo_b64 = base64.b64encode(photo_path.read_bytes()).decode("ascii")
     photo_src = f"data:image/jpeg;base64,{photo_b64}"
 
     def e(value: str) -> str:
         return html.escape(value, quote=True)
 
-    help_items = "\n".join(
+    help_items = "".join(
         f'<li><span class="num">{i + 1:02d}</span><span class="text">{e(line)}</span></li>'
         for i, line in enumerate(mentor["help"])
     )
@@ -64,285 +66,122 @@ def build_html(mentor: dict) -> str:
   @page {{ size: A4; margin: 0; }}
   * {{ box-sizing: border-box; }}
   html, body {{
-    margin: 0;
-    padding: 0;
+    margin: 0; padding: 0; background: #ffffff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }}
+  body {{ font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; color: #0b1d3a; }}
+  .page {{ width: 210mm; height: 297mm; display: flex; flex-direction: column; background: #ffffff; overflow: hidden; }}
+  .header {{
+    flex: 0 0 auto; height: 24mm; padding: 0 16mm;
     background: #071528;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    display: flex; align-items: center; justify-content: space-between;
   }}
-  body {{
-    font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
-    color: #0b1d3a;
-  }}
-  .page {{
-    width: 210mm;
-    height: 297mm;
-    padding: 16mm 18mm 14mm;
-    display: flex;
-    flex-direction: column;
-    background: #ffffff;
-    overflow: hidden;
-  }}
-  .topbar {{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 5mm;
-    border-bottom: 1.5px solid #071528;
-  }}
-  .brand {{
-    color: #071528;
-    font-size: 12pt;
-    font-weight: 900;
-    letter-spacing: 0.18em;
-  }}
-  .brand span {{ color: #c8901a; }}
-  .doc-type {{
-    color: #6b7789;
-    font-size: 8.5pt;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-  }}
-  .main {{
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    gap: 8mm;
-    margin: 10mm 0 8mm;
-    padding: 12mm 6mm 11mm;
-    background: linear-gradient(135deg, #f7f9fd 0%, #ffffff 55%, #fbf7ea 100%);
-    border: 1px solid #e6ebf3;
-    border-radius: 3mm;
-  }}
-  .photo-wrap {{
-    position: relative;
-    flex: 0 0 auto;
-    width: 68mm;
-  }}
+  .brand {{ color: #ffffff; font-size: 12pt; font-weight: 900; letter-spacing: 0.18em; }}
+  .brand span {{ color: #e8b33a; }}
+  .doc-type {{ color: rgba(255, 255, 255, 0.75); font-size: 8.5pt; font-weight: 700; letter-spacing: 0.12em; }}
+  .main {{ flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 12mm 16mm 6mm; }}
+  .top-row {{ display: flex; gap: 12mm; align-items: flex-start; }}
+  .photo-wrap {{ position: relative; flex: 0 0 auto; width: 96mm; }}
   .photo-wrap img {{
-    display: block;
-    width: 68mm;
-    height: 85mm;
-    object-fit: cover;
-    object-position: center 22%;
-    border-radius: 2.5mm;
-    border: 1px solid #dbe1ea;
+    display: block; width: 96mm; height: 120mm; object-fit: cover; object-position: center 22%;
+    border-radius: 2.5mm; border: 1px solid #dbe1ea;
   }}
   .dummy-badge {{
-    position: absolute;
-    top: 3.5mm;
-    left: 3.5mm;
-    padding: 1mm 3mm;
-    background: rgba(7, 21, 40, 0.9);
-    border: 1px solid #e8b33a;
-    border-radius: 1mm;
-    color: #f4d27a;
-    font-size: 8.5pt;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    line-height: 1.5;
+    position: absolute; top: 3mm; left: 3mm; padding: 0.5mm 2.6mm;
+    background: rgba(7, 21, 40, 0.9); border: 1px solid #e8b33a; border-radius: 0.8mm;
+    color: #f4d27a; font-size: 8pt; font-weight: 800; letter-spacing: 0.08em; line-height: 1.5;
   }}
-  .info {{
-    flex: 1 1 auto;
-    min-width: 0;
-  }}
+  .info {{ flex: 1 1 auto; min-width: 0; padding-top: 1mm; }}
+  .eyebrow {{ margin: 0; color: #c8901a; font-size: 7.5pt; font-weight: 800; letter-spacing: 0.3em; }}
   .chip {{
-    display: inline-block;
-    padding: 1mm 3.5mm;
-    background: #fbf3df;
-    border: 1px solid rgba(200, 144, 26, 0.7);
-    border-radius: 1mm;
-    color: #8a6212;
-    font-size: 9.5pt;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    line-height: 1.5;
+    display: inline-block; margin-top: 4mm; padding: 0.7mm 3mm;
+    background: #fbf3df; border: 1px solid rgba(200, 144, 26, 0.7); border-radius: 1mm;
+    color: #8a6212; font-size: 9pt; font-weight: 800; letter-spacing: 0.04em; line-height: 1.5;
   }}
-  .affiliation {{
-    margin-top: 2mm;
-    color: #6b7789;
-    font-size: 9pt;
-    font-weight: 600;
-    line-height: 1.55;
-  }}
-  .name {{
-    margin: 3mm 0 0;
-    color: #0b1d3a;
-    font-size: 27pt;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    line-height: 1.3;
-  }}
+  .name {{ margin: 2.5mm 0 0; color: #0b1d3a; font-size: 29pt; font-weight: 900; letter-spacing: 0.06em; line-height: 1.25; }}
+  .rule {{ width: 30mm; height: 2px; margin: 4mm 0; background: #c8901a; }}
+  .aff {{ color: #5a6b80; font-size: 9pt; font-weight: 600; line-height: 1.55; }}
+  .aff .lbl {{ color: #8a6212; font-weight: 800; margin-right: 1.4mm; }}
   .area {{
-    display: flex;
-    align-items: center;
-    gap: 2.5mm;
-    margin-top: 4mm;
-    padding: 2.5mm 3mm;
-    background: #f4f7fb;
-    border: 1px solid #dfe7f2;
-    border-radius: 1.5mm;
-    color: #0b1d3a;
-    font-size: 10.5pt;
-    font-weight: 800;
-    line-height: 1.5;
+    display: flex; align-items: center; gap: 2mm; margin-top: 3mm; padding: 1.7mm 2.2mm;
+    background: #f4f7fb; border: 1px solid #dfe7f2; border-radius: 1.2mm;
+    color: #0b1d3a; font-size: 10pt; font-weight: 800; line-height: 1.5;
   }}
   .area-label {{
-    flex: 0 0 auto;
-    padding: 0.3mm 2mm;
-    background: #ffffff;
-    border: 1px solid #cfdcee;
-    border-radius: 1mm;
-    color: #44536a;
-    font-size: 7.5pt;
-    font-weight: 700;
-    letter-spacing: 0.05em;
+    flex: 0 0 auto; padding: 0.1mm 1.8mm; background: #ffffff;
+    border: 1px solid #cfdcee; border-radius: 0.8mm;
+    color: #44536a; font-size: 7pt; font-weight: 700; letter-spacing: 0.05em;
   }}
   .help {{
-    margin-top: 7mm;
-    padding-top: 5mm;
-    border-top: 1.5px solid #e3e8f1;
+    margin-top: 8mm; padding: 5mm 7mm 6mm;
+    background: linear-gradient(135deg, #f7f9fd 0%, #ffffff 60%, #fbf7ea 100%);
+    border: 1px solid #e3e9f2; border-radius: 2mm;
   }}
   .help-title {{
-    margin: 0 0 4mm;
-    color: #8a6212;
-    font-size: 10.5pt;
-    font-weight: 900;
-    letter-spacing: 0.08em;
+    margin: 0 0 4mm; display: flex; align-items: center; gap: 2.5mm;
+    color: #8a6212; font-size: 10pt; font-weight: 900; letter-spacing: 0.08em;
   }}
-  .help-title::before {{
-    content: '';
-    display: inline-block;
-    width: 2.5mm;
-    height: 2.5mm;
-    margin-right: 2.5mm;
-    background: #c8901a;
-    border-radius: 50%;
-    vertical-align: 1.5mm;
-  }}
-  .help-list {{
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3.5mm;
-  }}
-  .help-list li {{
-    display: flex;
-    align-items: flex-start;
-    gap: 3mm;
-    color: #1c2a3f;
-    font-size: 12pt;
-    font-weight: 600;
-    line-height: 1.55;
-  }}
+  .help-title::before {{ content: ''; width: 2.5mm; height: 2.5mm; background: #c8901a; border-radius: 50%; }}
+  .help-list {{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3mm; }}
+  .help-list li {{ display: flex; gap: 3mm; color: #1c2a3f; font-size: 12.5pt; font-weight: 600; line-height: 1.5; }}
   .help-list .num {{
-    flex: 0 0 auto;
-    color: #c8901a;
-    font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
-    font-size: 8.5pt;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    line-height: 1.9;
+    flex: 0 0 auto; color: #c8901a; font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt; font-weight: 800; letter-spacing: 0.06em; line-height: 2;
   }}
   .help-list .text {{ flex: 1 1 auto; }}
-  .footer {{
-    flex: 0 0 auto;
-    padding-top: 5mm;
-    border-top: 1px solid #e3e8f1;
+  .footer {{ flex: 0 0 auto; padding: 0 16mm 9mm; }}
+  .contact {{
+    display: flex; align-items: center; gap: 4mm; padding: 2.4mm 3.4mm;
+    background: #f4f7fb; border: 1px solid #dfe7f2; border-radius: 1.5mm;
   }}
+  .contact-title {{ flex: 0 0 auto; color: #0b1d3a; font-size: 8.5pt; font-weight: 900; letter-spacing: 0.05em; }}
+  .contact-body {{ flex: 1 1 auto; min-width: 0; color: #1c2a3f; font-size: 8pt; line-height: 1.55; }}
+  .contact-body .url {{ display: block; margin: 0.3mm 0; color: #0b1d3a; font-size: 8.5pt; font-weight: 800; overflow-wrap: anywhere; }}
+  .contact-body .mail {{ color: #44536a; }}
   .note {{
-    padding: 3mm 4mm;
-    background: #fbf3df;
-    border: 1px solid rgba(200, 144, 26, 0.55);
-    border-left: 1.2mm solid #c8901a;
-    border-radius: 1mm;
-    color: #5a420f;
-    font-size: 8pt;
-    line-height: 1.65;
+    margin-top: 2.6mm; padding: 2.2mm 3.2mm;
+    background: #fbf3df; border: 1px solid rgba(200, 144, 26, 0.55); border-left: 1.1mm solid #c8901a; border-radius: 1mm;
+    color: #5a420f; font-size: 7.5pt; line-height: 1.6;
   }}
   .note strong {{ color: #8a6212; font-weight: 800; }}
-  .contact {{
-    display: flex;
-    align-items: center;
-    gap: 4mm;
-    margin-top: 3mm;
-    padding: 2.6mm 3.5mm;
-    background: #f4f7fb;
-    border: 1px solid #dfe7f2;
-    border-radius: 1.5mm;
-  }}
-  .contact-title {{
-    flex: 0 0 auto;
-    color: #0b1d3a;
-    font-size: 8.5pt;
-    font-weight: 900;
-    letter-spacing: 0.05em;
-    line-height: 1.4;
-  }}
-  .contact-body {{
-    flex: 1 1 auto;
-    min-width: 0;
-    color: #1c2a3f;
-    font-size: 8pt;
-    line-height: 1.55;
-  }}
-  .contact-body .url {{
-    display: block;
-    margin: 0.4mm 0;
-    color: #0b1d3a;
-    font-size: 8.5pt;
-    font-weight: 800;
-    overflow-wrap: anywhere;
-  }}
-  .contact-body .mail {{ color: #44536a; }}
   .footer-bottom {{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6mm;
-    margin-top: 4mm;
-    color: #8993a3;
-    font-size: 7.5pt;
-    line-height: 1.5;
+    display: flex; align-items: center; justify-content: space-between; gap: 6mm;
+    margin-top: 2.5mm; color: #8993a3; font-size: 7pt; line-height: 1.5;
   }}
-  .footer-bottom .url {{ color: #c8901a; font-weight: 700; }}
 </style>
 </head>
 <body>
   <div class="page">
-    <div class="topbar">
+    <div class="header">
       <div class="brand">KAMO <span>FUNDING</span></div>
       <div class="doc-type">挑戦者サポートメンター ポートレート</div>
     </div>
 
     <div class="main">
-      <div class="photo-wrap">
-        <span class="dummy-badge">ダミー</span>
-        <img src="{photo_src}" alt="" />
+      <div class="top-row">
+        <div class="photo-wrap">
+          <span class="dummy-badge">ダミー</span>
+          <img src="{photo_src}" alt="" />
+        </div>
+        <div class="info">
+          <p class="eyebrow">MENTOR PROFILE</p>
+          <span class="chip">{e(mentor['title'])}</span>
+          <h1 class="name">{e(mentor['name'])}</h1>
+          <div class="rule"></div>
+          <div class="aff"><span class="lbl">肩書</span>{e(mentor['affiliation'])}</div>
+          <div class="area">
+            <span class="area-label">専門分野</span>
+            <span>{e(mentor['area'])}</span>
+          </div>
+        </div>
       </div>
-      <div class="info">
-        <span class="chip">{e(mentor['title'])}</span>
-        <div class="affiliation">{e(mentor['affiliation'])}</div>
-        <h1 class="name">{e(mentor['name'])}</h1>
-        <div class="area">
-          <span class="area-label">専門領域</span>
-          <span>{e(mentor['area'])}</span>
-        </div>
-        <div class="help">
-          <p class="help-title">私がお役に立てること</p>
-          <ol class="help-list">
-            {help_items}
-          </ol>
-        </div>
+      <div class="help">
+        <p class="help-title">お役に立てること</p>
+        <ol class="help-list">{help_items}</ol>
       </div>
     </div>
 
     <div class="footer">
-      <div class="note">
-        <strong>現在調整中</strong>：このポートレートはサンプルです。顔写真・氏名・肩書・プロフィールはダミー（仮データ）で、実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
-      </div>
       <div class="contact">
         <div class="contact-title">お問い合わせ方法</div>
         <div class="contact-body">
@@ -351,9 +190,12 @@ def build_html(mentor: dict) -> str:
           <span class="mail">メールでも受け付けています：info@local-creation.com</span>
         </div>
       </div>
+      <div class="note">
+        <strong>現在調整中</strong>：このポートレートはサンプルです。顔写真・氏名・肩書・プロフィールはダミー（仮データ）で、実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
+      </div>
       <div class="footer-bottom">
         <span>KAMOファンディング 挑戦者サポートメンター</span>
-        <span class="url">{e(SITE_URL)}</span>
+        <span>{e(SITE_URL)}</span>
       </div>
     </div>
   </div>
@@ -362,16 +204,15 @@ def build_html(mentor: dict) -> str:
 """
 
 
-
 ROW_BLOCK_HEIGHT_MM = 38
 ROWS_AREA_HEIGHT_MM = 228  # 6名 × 38mm
-ROWS_AREA_TOP_MM = 21        # .page の padding-top(11mm) + .topbar の高さ(10mm)
+ROWS_AREA_TOP_MM = 18        # テンプレートのヘッダー帯の高さ
 
 
 def build_row_block_html(mentor: dict) -> str:
     """選択メンバー1名分の「行」PDF（210mm × 38mm）。
-    左に写真、右に 名前・肩書・専門分野・お役に立てること を並べる。
-    実行時に pdf-lib で A4 1枚に縦に並べて注文PDFを作る（src/lib/mentor-order-pdf.ts）。
+    2026-12-18 t iku「左に寄りすぎ・バランス」→ 3カラム（写真｜情報｜専門分野）に再設計し、
+    右端まで使って左右のバランスを取る。実行時に pdf-lib で A4 1枚に縦に並べる。
     """
     photo_path = (ROOT / "public" / mentor["photo"].lstrip("/")).resolve()
     photo_b64 = base64.b64encode(photo_path.read_bytes()).decode("ascii")
@@ -393,23 +234,36 @@ def build_row_block_html(mentor: dict) -> str:
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
   body {{ font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; color: #0b1d3a; }}
-  .row {{ width: 210mm; height: {ROW_BLOCK_HEIGHT_MM}mm; display: flex; align-items: center; gap: 6mm; padding: 3mm 14mm; }}
+  .row {{
+    width: 210mm; height: {ROW_BLOCK_HEIGHT_MM}mm;
+    display: flex; align-items: center; gap: 6mm;
+    padding: 2.5mm 16mm;
+    border-bottom: 1px solid #e3e8f1;
+  }}
   .photo {{ position: relative; flex: 0 0 auto; width: 24mm; }}
   .photo img {{ display: block; width: 24mm; height: 30mm; object-fit: cover; object-position: center 22%; border-radius: 1.5mm; border: 1px solid #dbe1ea; }}
   .dummy {{ position: absolute; top: 1.4mm; left: 1.4mm; padding: 0.2mm 1.4mm; background: rgba(7, 21, 40, 0.9); border: 1px solid #e8b33a; border-radius: 0.6mm; color: #f4d27a; font-size: 6.5pt; font-weight: 800; line-height: 1.5; }}
   .info {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }}
-  .head {{ display: flex; align-items: center; flex-wrap: wrap; gap: 2mm; }}
-  .name {{ margin: 0; font-size: 14pt; font-weight: 900; letter-spacing: 0.05em; line-height: 1.2; color: #0b1d3a; }}
+  .head {{ display: flex; align-items: center; gap: 2mm; }}
+  .name {{ margin: 0; font-size: 14pt; font-weight: 900; letter-spacing: 0.05em; line-height: 1.25; color: #0b1d3a; }}
   .chip {{ padding: 0.1mm 2mm; background: #fbf3df; border: 1px solid rgba(200, 144, 26, 0.7); border-radius: 0.6mm; color: #8a6212; font-size: 7.5pt; font-weight: 800; line-height: 1.55; }}
-  .area {{ display: inline-flex; align-items: center; gap: 1.4mm; padding: 0.1mm 1.8mm; background: #f4f7fb; border: 1px solid #dfe7f2; border-radius: 0.7mm; color: #0b1d3a; font-size: 8pt; font-weight: 800; line-height: 1.5; }}
-  .area-lbl {{ padding: 0 1.2mm; background: #ffffff; border: 1px solid #cfdcee; border-radius: 0.4mm; color: #44536a; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.03em; }}
-  .aff {{ margin-top: 0.6mm; color: #5a6b80; font-size: 8pt; font-weight: 600; line-height: 1.4; }}
+  .aff {{ margin-top: 0.7mm; color: #5a6b80; font-size: 8pt; font-weight: 600; line-height: 1.4; }}
   .lbl {{ color: #8a6212; font-weight: 800; margin-right: 1.4mm; }}
   .help-title {{ margin-top: 1mm; color: #8a6212; font-size: 7.5pt; font-weight: 900; letter-spacing: 0.04em; line-height: 1.3; }}
   .help-list {{ list-style: none; margin: 0.6mm 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.4mm; }}
   .help-list li {{ display: flex; gap: 2mm; color: #1c2a3f; font-size: 8.5pt; font-weight: 600; line-height: 1.35; }}
   .help-list .num {{ flex: 0 0 auto; color: #c8901a; font-size: 7.5pt; font-weight: 800; letter-spacing: 0.04em; line-height: 1.6; }}
   .help-list .text {{ flex: 1 1 auto; }}
+  .side {{
+    flex: 0 0 auto; width: 40mm; padding-left: 5mm;
+    border-left: 1px solid #e6ebf3;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1.4mm;
+  }}
+  .side-label {{
+    padding: 0.1mm 2mm; background: #eef3fb; border: 1px solid #d5e0f0; border-radius: 0.6mm;
+    color: #44536a; font-size: 7pt; font-weight: 700; letter-spacing: 0.05em; line-height: 1.6;
+  }}
+  .side-value {{ color: #0b1d3a; font-size: 9.5pt; font-weight: 800; line-height: 1.4; }}
 </style>
 </head>
 <body>
@@ -422,11 +276,14 @@ def build_row_block_html(mentor: dict) -> str:
       <div class="head">
         <span class="name">{e(mentor['name'])}</span>
         <span class="chip">{e(mentor['title'])}</span>
-        <span class="area"><span class="area-lbl">専門分野</span>{e(mentor['area'])}</span>
       </div>
       <div class="aff"><span class="lbl">肩書</span>{e(mentor['affiliation'])}</div>
       <div class="help-title">お役に立てること</div>
       <ol class="help-list">{help_items}</ol>
+    </div>
+    <div class="side">
+      <span class="side-label">専門分野</span>
+      <span class="side-value">{e(mentor['area'])}</span>
     </div>
   </div>
 </body>
@@ -435,7 +292,7 @@ def build_row_block_html(mentor: dict) -> str:
 
 
 def build_order_template_html() -> str:
-    """A4 1枚の注文PDFのひな型。上にヘッダー、下に問い合わせ先。
+    """A4 1枚の注文PDFのひな型。紺のヘッダー帯＋下に問い合わせ先。
     中央の .rows（228mm）に、実行時にメンターの行PDFを重ねる。"""
     return f"""<!doctype html>
 <html lang="ja">
@@ -447,14 +304,18 @@ def build_order_template_html() -> str:
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
   body {{ font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; color: #0b1d3a; }}
-  .page {{ width: 210mm; height: 297mm; padding: 11mm 0 9mm; display: flex; flex-direction: column; background: #ffffff; overflow: hidden; }}
-  .topbar {{ height: 10mm; margin: 0 14mm; display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 3.5mm; border-bottom: 1.5px solid #071528; }}
-  .brand {{ color: #071528; font-size: 11.5pt; font-weight: 900; letter-spacing: 0.18em; }}
-  .brand span {{ color: #c8901a; }}
-  .doc-type {{ color: #6b7789; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.1em; }}
+  .page {{ width: 210mm; height: 297mm; display: flex; flex-direction: column; background: #ffffff; overflow: hidden; }}
+  .header {{
+    flex: 0 0 auto; height: 18mm; padding: 0 16mm;
+    background: #071528;
+    display: flex; align-items: center; justify-content: space-between;
+  }}
+  .brand {{ color: #ffffff; font-size: 11.5pt; font-weight: 900; letter-spacing: 0.18em; }}
+  .brand span {{ color: #e8b33a; }}
+  .doc-type {{ color: rgba(255, 255, 255, 0.75); font-size: 8.5pt; font-weight: 700; letter-spacing: 0.12em; }}
   .rows {{ height: {ROWS_AREA_HEIGHT_MM}mm; }}
-  .footer {{ flex: 1 1 auto; margin: 0 14mm; padding-top: 2mm; border-top: 1px solid #e3e8f1; display: flex; flex-direction: column; justify-content: flex-end; }}
-  .contact {{ display: flex; align-items: center; gap: 4mm; padding: 2mm 3.2mm; background: #f4f7fb; border: 1px solid #dfe7f2; border-radius: 1.5mm; }}
+  .footer {{ flex: 1 1 auto; padding: 2.5mm 16mm 9mm; display: flex; flex-direction: column; justify-content: flex-end; }}
+  .contact {{ display: flex; align-items: center; gap: 4mm; padding: 2.2mm 3.2mm; background: #f4f7fb; border: 1px solid #dfe7f2; border-radius: 1.5mm; }}
   .contact-title {{ flex: 0 0 auto; color: #0b1d3a; font-size: 8pt; font-weight: 900; letter-spacing: 0.05em; }}
   .contact-body {{ flex: 1 1 auto; min-width: 0; color: #1c2a3f; font-size: 7.5pt; line-height: 1.5; word-break: auto-phrase; }}
   .contact-body .url {{ display: block; margin: 0.2mm 0; color: #0b1d3a; font-size: 8pt; font-weight: 800; overflow-wrap: anywhere; }}
@@ -466,7 +327,7 @@ def build_order_template_html() -> str:
 </head>
 <body>
   <div class="page">
-    <div class="topbar">
+    <div class="header">
       <div class="brand">KAMO <span>FUNDING</span></div>
       <div class="doc-type">挑戦者サポートメンター ご紹介</div>
     </div>
