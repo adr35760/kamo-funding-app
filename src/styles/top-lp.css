@@ -3713,25 +3713,32 @@
    「事業資金づくり診断を予約」ボタン。トップページだけの指定なので .tlp-page 配下に限定
    （他ページのヘッダーは赤のまま）。
    🔴 文字は白のまま（site-header-cta の color: #fff !important を踏襲）。 */
-.tlp-page .site-header-cta {
-  background: linear-gradient(135deg, #2c64ea 0%, #2456d6 55%, #1c46b8 100%);
-  color: #fff !important;
-  box-shadow: 0 4px 14px -6px rgba(36, 86, 214, 0.75);
+.tlp-page .site-header-nav a.site-header-cta,
+.tlp-page .site-header-mobile a.site-header-cta {
+  background: linear-gradient(135deg, #3574ff 0%, #2359e0 55%, #1741b4 100%);
+  color: #ffffff !important;
+  box-shadow: 0 5px 16px -4px rgba(31, 85, 216, 0.8);
   /* 2026-12-01 t iku指示の文言は長いので、2行に折り返して収める */
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 232px;
-  min-height: 44px;
-  padding: 5px 10px;
-  font-size: 11px;
+  width: 236px;
+  min-height: 46px;
+  padding: 6px 12px;
+  /* 2026-12-22 t iku指示「無料相談の白抜きをもっと目立たせて」:
+     白文字を大きく・太くして、青地とのコントラストを強める */
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   line-height: 1.35;
   text-align: center;
+  text-shadow: 0 1px 2px rgba(10, 26, 78, 0.45);
   white-space: pre-line;
 }
-.tlp-page .site-header-cta:hover {
-  background: linear-gradient(135deg, #2456d6 0%, #1c46b8 100%);
+.tlp-page .site-header-nav a.site-header-cta:hover,
+.tlp-page .site-header-mobile a.site-header-cta:hover {
+  background: linear-gradient(135deg, #2c66ee 0%, #1a48c4 100%);
 }
 
 /* トップのヘッダーは文言が長いぶん、ナビ全体を少しだけ詰める（他ページはそのまま） */
@@ -3763,9 +3770,10 @@
   /* 長い文言は短縮版に切り替える（成功事例を見る →／成功事例） */
   .tlp-page .site-header-nav .nav-label-full { display: none; }
   .tlp-page .site-header-nav .nav-label-short { display: inline; }
-  .tlp-page .site-header-cta {
+  .tlp-page .site-header-nav a.site-header-cta {
     width: 214px;
-    font-size: 11px;
+    min-height: 44px;
+    font-size: 13px;
     padding: 4px 8px;
   }
   .tlp-page .site-header-nav a.is-banner {
