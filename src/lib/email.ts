@@ -528,6 +528,7 @@ export async function sendReminderEmail(
           <p style="margin: 0; font-size: 13px; color: #666;">${eventTitle}</p>
         </div>
         ${zoomBlockHtml()}
+        ${participationNotesHtml()}
         <p style="margin-top: 20px;">それでは、お会いできるのを楽しみにしています！</p>
         <p style="margin-top: 20px; font-size: 12px; color: #999;">
           KAMO FUNDING — 共犯者を集め、夢を叶える場所<br />
