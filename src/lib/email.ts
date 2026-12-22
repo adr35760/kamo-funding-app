@@ -52,6 +52,23 @@ function zoomBlockHtml(): string {
 }
 
 /**
+ * 参加にあたっての注意事項（オンライン開催の掲載説明会・申込完了メール）
+ * 2026-12-22 t iku指示（msg 23842873）: 参加無料にした掲載説明会の申込完了メールに挿入。
+ */
+function participationNotesHtml(): string {
+  return `
+    <div style="margin-top: 16px; padding: 16px; background: #FFFBF0; border: 1px solid #F2E2B6; border-radius: 8px; font-size: 14px;">
+      <p style="margin: 0 0 8px; font-weight: 700; color: #8A6A00;">⚠️ 参加にあたっての注意事項</p>
+      <p style="margin: 0; line-height: 1.9;">
+        ■ ビデオオンでの参加をお願いします。<br />
+        ■ 5分以上の遅刻及びカメラオフの場合は参加できません<br />
+        ■「撮影・転載禁止」お願いします
+      </p>
+    </div>
+  `;
+}
+
+/**
  * お支払い案内ブロック（有料セミナーのみ）
  *
  * 🔴 呼び出し側で pillar を判定し、paymentInfoFor() が null を返す
@@ -411,6 +428,7 @@ export function applyConfirmationHtml({
             // 受付開始と本編開始が別時刻なので、12/8の文（開始時刻のみ）とは分けている
             ? `当日は、${AWARD_EVENT.receptionTimeLabel.replace('受付 ', '').replace('〜', '')}の受付開始以降、${AWARD_EVENT.parts[0].timeLabel.split('〜')[0]}の開始時刻までに ${AWARD_EVENT.venue.main} へお越しください。`
             : '当日、指定の日時までにZoomへアクセスしてください。'}</p>
+        ${!isReal && !isAward && !isOnlineSeminar ? participationNotesHtml() : ''}
         <p style="margin-top: 20px; font-size: 12px; color: #999;">
           KAMO FUNDING — 共犯者を集め、夢を叶える場所<br />
           ${SITE_ORIGIN}/
