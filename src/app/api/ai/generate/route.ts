@@ -15,6 +15,7 @@ import {
   type CrowdfundingPage,
   type RewardCategory,
 } from '@/lib/ai-prompts';
+import { AI_IKUSHIIMA_BASIC_RULES } from '@/lib/ai-ikushiima';
 import { sendAiGenerationNotifyEmail } from '@/lib/email';
 import { logAiGenerationNotify } from '@/lib/email-log';
 import {
@@ -304,7 +305,9 @@ async function callLongTextLLM(args: {
               '段落に分け、段落のあいだは空行で区切ります。並列する要素は「・」の箇条書きにします。',
               '🔴 一人称は「私たち」で統一してください。起案者名を地の文の主語として繰り返さないでください。',
               '「弊社」「当社」「私」は使いません。',
-            ].join(''),
+              '',
+              AI_IKUSHIIMA_BASIC_RULES,
+            ].join('\n'),
           },
           { role: 'user', content: args.userPrompt },
         ],
