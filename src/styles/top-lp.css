@@ -3901,12 +3901,19 @@
   }
 }
 .tlp-page .tlp-hero-cta-note {
-  margin-top: 10px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 13px;
-  font-weight: 600;
+  display: block;
+  width: fit-content;
+  margin: 10px auto 0;
+  padding: 6px 20px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe08a 0%, #e8b33a 55%, #d49b22 100%);
+  box-shadow: 0 8px 20px -8px rgba(232, 179, 58, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #12213f;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   text-align: center;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 /* ---- 1024px以上：KVの上に重ねる（高さは中身に合わせ、画像はcoverで追従） ---- */
@@ -4035,7 +4042,8 @@
   }
   .tlp-page .tlp-hero-cta-note {
     margin-top: 7px;
-    font-size: 12px;
+    padding: 5px 16px 6px;
+    font-size: 14px;
   }
   .tlp-page .tlp-hero-note {
     margin-top: 10px;
