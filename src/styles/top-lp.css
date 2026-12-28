@@ -3310,7 +3310,8 @@
     margin-bottom: 9px;
   }
   .tlp-page .tlp-hero-h2 {
-    font-size: clamp(14px, 1.2vw, 17px);
+    /* 2026-12-28: 新サブコピー（1行40字）が1024px幅で折り返さないよう下限を13.5pxに */
+    font-size: clamp(13.5px, 1.2vw, 17px);
     margin-top: 10px;
   }
   .tlp-page .tlp-hero-body {
@@ -3948,7 +3949,8 @@
   }
   .tlp-page .tlp-hero-h2 {
     margin-top: 14px;
-    font-size: clamp(14px, 1.15vw, 17px);
+    /* 2026-12-28: 新サブコピー（1行40字）が1024px幅で折り返さないよう下限を13.5pxに */
+    font-size: clamp(13.5px, 1.15vw, 17px);
     line-height: 1.7;
   }
   .tlp-page .tlp-hero-stats {

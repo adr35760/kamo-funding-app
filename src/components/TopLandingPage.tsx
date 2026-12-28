@@ -323,7 +323,9 @@ export default function TopLandingPage() {
               fetchPriority="high"
             />
             <div className="tlp-hero-copy2">
-              <p className="tlp-hero-eyebrow">{LP_HERO.eyebrow}</p>
+              <p className="tlp-hero-eyebrow">
+                <SpBrText text={LP_HERO.eyebrow} />
+              </p>
               {/* 2026-12-03 t iku指示: 見出しは2行固定（改行位置をJSXで明示＝Safariの語中折れ回避） */}
               <h1 className="tlp-hero-h1">
                 {LP_HERO.titleLines.map((line) => (
@@ -335,16 +337,11 @@ export default function TopLandingPage() {
               <p className="tlp-hero-h2">
                 {LP_HERO.subLines.map((line) => (
                   <span className="tlp-hero-h2-line" key={line}>
-                    {line}
+                    <SpBrText text={line} />
                   </span>
                 ))}
-                {/* 2026-12-13 t iku指示: ★の行は「工夫」＝金のバッジで見せる */}
-                <span className="tlp-hero-badge">
-                  <span className="tlp-hero-badge-star" aria-hidden="true">
-                    ★
-                  </span>
-                  {LP_HERO.subBadge}
-                </span>
+                {/* 2026-12-28 t iku指示: FVリードの差し替えで★バッジ（subBadge）は外した。
+                    戻す場合は top-lp-content.ts に subBadge を足してここに描画する */}
               </p>
               {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記）
                   2026-12-05 t iku指示: 実績は枠で囲み、「弊社実績」の見出しを付ける */}
@@ -373,7 +370,9 @@ export default function TopLandingPage() {
                     onClick={trackCta('fv')}
                   >
                     {/* 2026-12-01: 光のスイープを文字の下に敷くためラベルを1つの箱にまとめる */}
-                    <span className="tlp-hero-cta-label">{LP_HERO.cta}</span>
+                    <span className="tlp-hero-cta-label">
+                      <SpBrText text={LP_HERO.cta} />
+                    </span>
                     <span className="tlp-hero-cta-arrow" aria-hidden="true">
                       →
                     </span>
