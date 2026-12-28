@@ -340,8 +340,14 @@ export default function TopLandingPage() {
                     <SpBrText text={line} />
                   </span>
                 ))}
-                {/* 2026-12-28 t iku指示: FVリードの差し替えで★バッジ（subBadge）は外した。
-                    戻す場合は top-lp-content.ts に subBadge を足してここに描画する */}
+                {/* 2026-12-13 t iku指示: ★の行は「工夫」＝金のバッジで見せる
+                    （2026-12-28: 一度外したが t iku指示で戻した） */}
+                <span className="tlp-hero-badge">
+                  <span className="tlp-hero-badge-star" aria-hidden="true">
+                    ★
+                  </span>
+                  {LP_HERO.subBadge}
+                </span>
               </p>
               {/* 2026-12-03 t iku指示: 実績3つを数字を大きく横並びで見せる（基準の注記を必ず併記）
                   2026-12-05 t iku指示: 実績は枠で囲み、「弊社実績」の見出しを付ける */}
