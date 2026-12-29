@@ -49,12 +49,35 @@ export interface Mentor {
   photo: string;
   /** 1名1ページのポートレートPDF（public 配下） */
   pdf: string;
+  /**
+   * サンプル（ダミー）のメンバーか。true のとき「ダミー」バッジと
+   * 現在調整中の注記を出す（2026-12-29 実データのアイ子魔女さんを追加したため）。
+   * 実データのメンバーは省略（undefined）。
+   */
+  sample?: boolean;
 }
 
-/** 挑戦者サポートメンター18名（並び順は一覧・選択UI・メールで共通） */
+/** 挑戦者サポートメンター（並び順は一覧・選択UI・メールで共通。2026-12-29 時点 19名＝実データ1＋サンプル18） */
 export const MENTORS: Mentor[] = [
+  // 2026-12-29 t iku指示: 実データの1人目（アイ子魔女さん）を追加。
+  {
+    id: 'aiko-majo',
+    name: 'アイ子魔女',
+    title: '鑑定歴20年・2万人超の霊能占い師',
+    affiliation: '占い空間ウエストウィッチ',
+    area: '経営管理',
+    help: [
+      '霊視・チャネリングによる個人鑑定',
+      '仕事・人間関係・人生の悩みの整理',
+      'クラファン682％達成の経験共有',
+    ],
+    profile: '鑑定歴20年・2万人超の霊能占い師。クラファン682％達成の経験を共有します。',
+    photo: '/mentors/aiko-majo.jpg',
+    pdf: '/mentors/pdf/aiko-majo.pdf',
+  },
   {
     id: 'main-sato',
+    sample: true,
     name: '佐藤 健一',
     title: '弁護士',
     affiliation: '弁護士／かもめ総合法律事務所代表',
@@ -70,6 +93,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'main-takahashi',
+    sample: true,
     name: '高橋 美咲',
     title: '弁理士',
     affiliation: '弁理士／あおぞら特許事務所所長',
@@ -85,6 +109,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'main-suzuki',
+    sample: true,
     name: '鈴木 大輔',
     title: '補助金・助成金',
     affiliation: '補助金活用アドバイザー／中小企業診断士',
@@ -100,6 +125,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'main-tanaka',
+    sample: true,
     name: '田中 誠',
     title: '融資関連',
     affiliation: '融資コンサルタント／元地方銀行 融資担当',
@@ -115,6 +141,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'main-ito',
+    sample: true,
     name: '伊藤 彩',
     title: 'LPデザイン',
     affiliation: 'Webデザイナー／LPディレクター',
@@ -130,6 +157,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'main-watanabe',
+    sample: true,
     name: '渡辺 翔',
     title: 'AI導入',
     affiliation: 'AI活用コンサルタント',
@@ -145,6 +173,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'main-kobayashi',
+    sample: true,
     name: '小林 由紀',
     title: 'LINE構築',
     affiliation: 'LINE公式アカウント構築／ステップ配信認定',
@@ -160,6 +189,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'main-kato',
+    sample: true,
     name: '加藤 直樹',
     title: 'WEB導線設計',
     affiliation: 'Webマーケター／導線設計',
@@ -175,6 +205,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-yamaguchi',
+    sample: true,
     name: '山口 恵子',
     title: '司法書士',
     affiliation: '司法書士／会社設立支援',
@@ -190,6 +221,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-morita',
+    sample: true,
     name: '森田 隆',
     title: '税理士',
     affiliation: '税理士／みなと税理士事務所',
@@ -205,6 +237,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-okada',
+    sample: true,
     name: '岡田 修',
     title: '中小企業診断士',
     affiliation: '中小企業診断士',
@@ -220,6 +253,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-ishii',
+    sample: true,
     name: '石井 香織',
     title: '社会保険労務士',
     affiliation: '社会保険労務士',
@@ -235,6 +269,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-fujita',
+    sample: true,
     name: '藤田 亮',
     title: '公認会計士',
     affiliation: '公認会計士',
@@ -250,6 +285,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-maeda',
+    sample: true,
     name: '前田 拓也',
     title: '行政書士',
     affiliation: '行政書士',
@@ -265,6 +301,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-nakamura',
+    sample: true,
     name: '中村 彩花',
     title: 'Web広告運用',
     affiliation: 'Web広告運用',
@@ -280,6 +317,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-kimura',
+    sample: true,
     name: '木村 悠',
     title: '写真・動画制作',
     affiliation: '写真・動画制作',
@@ -295,6 +333,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-saito',
+    sample: true,
     name: '斎藤 真理',
     title: 'プレスリリース・広報',
     affiliation: 'プレスリリース・広報',
@@ -310,6 +349,7 @@ export const MENTORS: Mentor[] = [
   },
   {
     id: 'sub-shimizu',
+    sample: true,
     name: '清水 和也',
     title: '商品開発・食品表示',
     affiliation: '商品開発・食品表示',

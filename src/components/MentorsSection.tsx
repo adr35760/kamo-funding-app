@@ -17,7 +17,7 @@ function MentorCard({ mentor }: { mentor: Mentor }) {
   return (
     <li className="tlp-mentor">
       <div className="tlp-mentor-photo">
-        <span className="tlp-mentor-dummy">ダミー</span>
+        {mentor.sample && <span className="tlp-mentor-dummy">ダミー</span>}
         <img
           src={mentor.photo}
           alt=""
@@ -56,7 +56,7 @@ export default function MentorsSection() {
         <h2 className="tlp-h2 tlp-mentors-h2">挑戦者サポートメンター一覧</h2>
         <p className="tlp-mentors-status">
           <span className="tlp-mentors-status-label">現在調整中</span>
-          <span className="tlp-mentors-status-text">写真・氏名・プロフィールはダミーです</span>
+          <span className="tlp-mentors-status-text">「ダミー」表示のメンバーはサンプルです</span>
         </p>
         <p className="tlp-mentors-sub">
           <span className="tlp-mentors-sub-dot" aria-hidden="true">・</span>
@@ -85,7 +85,7 @@ export default function MentorsSection() {
 
         {/* 2026-12-17 t iku指示: ダミーと「現在調整中」がはっきりわかるようにする */}
         <p className="tlp-mentors-wip">
-          ※ <strong>現在調整中</strong>です。掲載メンバーの顔写真・氏名・プロフィールはダミー（サンプル）で、実在の人物ではありません。
+          ※ <strong>現在調整中</strong>です。「ダミー」表示のあるメンバーの顔写真・氏名・プロフィールはダミー（サンプル）で、実在の人物ではありません。
           <br className="tlp-mentors-br" />
           正式なメンバーが確定次第、順次更新します。
         </p>
@@ -152,7 +152,7 @@ export default function MentorsSection() {
           </div>
 
           <p className="tlp-mentors-disclaimer">
-            ※ 掲載の写真・氏名・プロフィールはサンプルです。実在の人物ではありません。
+            ※ 「ダミー」表示のあるメンバーの写真・氏名・プロフィールはサンプルです。実在の人物ではありません。
           </p>
         </div>
       </div>

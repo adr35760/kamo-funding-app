@@ -173,7 +173,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                 まだ決まっていない場合は、選ばずに送信していただいても大丈夫です。
               </p>
               <p className="mentor-status-notice" role="note">
-                <strong>現在調整中</strong>：下記のメンターは、顔写真・氏名・プロフィールがダミー（サンプル）です。実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
+                <strong>現在調整中</strong>：「ダミー」表示のメンバーは、顔写真・氏名・プロフィールがダミー（サンプル）です。実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
               </p>
             </>
           ) : (
@@ -278,7 +278,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                       ご希望のメンターをいくつでも選べます。分野で絞り込めます。まだ決まっていない場合は、そのまま送信していただければ担当がご提案します。
                     </p>
                     <p className="contact-mentors-notice" role="note">
-                      <strong>現在調整中</strong>：表示しているメンターはダミー（サンプル）です。実在の人物ではありません。
+                      <strong>現在調整中</strong>：「ダミー」表示のメンバーはダミー（サンプル）です。実在の人物ではありません。
                     </p>
 
                     <div className="contact-mentors-layout">
@@ -328,7 +328,7 @@ export default function ContactForm({ mentorTopic = false }: ContactFormProps) {
                                     <span className="contact-mentor-name-row">
                                       <strong>{mentor.name}</strong>
                                       <span className="contact-mentor-chip">{mentor.title}</span>
-                                      <span className="contact-mentor-dummy">ダミー</span>
+                                      {mentor.sample && <span className="contact-mentor-dummy">ダミー</span>}
                                     </span>
                                     <span className="contact-mentor-affiliation">
                                       {mentor.affiliation}

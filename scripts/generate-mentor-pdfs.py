@@ -56,6 +56,14 @@ def build_html(mentor: dict) -> str:
         f'<li><span class="num">{i + 1:02d}</span><span class="text">{e(line)}</span></li>'
         for i, line in enumerate(mentor["help"])
     )
+    is_sample = bool(mentor.get("sample"))
+    dummy_badge = '<span class="dummy-badge">ダミー</span>' if is_sample else ''
+    sample_note = (
+        '<div class="note"><strong>現在調整中</strong>：このポートレートはサンプルです。'
+        '顔写真・氏名・肩書・プロフィールはダミー（仮データ）で、実在の人物ではありません。'
+        '正式なメンバーが確定次第、順次更新します。</div>'
+        if is_sample else ''
+    )
 
     return f"""<!doctype html>
 <html lang="ja">
@@ -160,7 +168,7 @@ def build_html(mentor: dict) -> str:
     <div class="main">
       <div class="top-row">
         <div class="photo-wrap">
-          <span class="dummy-badge">ダミー</span>
+          {dummy_badge}
           <img src="{photo_src}" alt="" />
         </div>
         <div class="info">
@@ -190,9 +198,7 @@ def build_html(mentor: dict) -> str:
           <span class="mail">メールでも受け付けています：info@local-creation.com</span>
         </div>
       </div>
-      <div class="note">
-        <strong>現在調整中</strong>：このポートレートはサンプルです。顔写真・氏名・肩書・プロフィールはダミー（仮データ）で、実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
-      </div>
+      {sample_note}
       <div class="footer-bottom">
         <span>KAMOファンディング 挑戦者サポートメンター</span>
         <span>{e(SITE_URL)}</span>
@@ -224,6 +230,8 @@ def build_row_block_html(mentor: dict) -> str:
         f'<li><span class="num">{i + 1:02d}</span><span class="text">{e(line)}</span></li>'
         for i, line in enumerate(mentor["help"])
     )
+
+    dummy_badge = '<span class="dummy">ダミー</span>' if mentor.get("sample") else ""
 
     return f"""<!doctype html>
 <html lang="ja">
@@ -269,7 +277,7 @@ def build_row_block_html(mentor: dict) -> str:
 <body>
   <div class="row">
     <div class="photo">
-      <span class="dummy">ダミー</span>
+      {dummy_badge}
       <img src="data:image/jpeg;base64,{photo_b64}" alt="" />
     </div>
     <div class="info">
@@ -342,7 +350,7 @@ def build_order_template_html() -> str:
         </div>
       </div>
       <div class="note">
-        <strong>現在調整中</strong>：このポートレートはサンプルです。顔写真・氏名・肩書・プロフィールはダミー（仮データ）で、実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
+        <strong>現在調整中</strong>：「ダミー」表示のあるメンバーは、顔写真・氏名・肩書・プロフィールがダミー（仮データ）で、実在の人物ではありません。正式なメンバーが確定次第、順次更新します。
       </div>
       <div class="footer-bottom">
         <span>KAMOファンディング 挑戦者サポートメンター</span>
