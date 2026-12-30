@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import '@/styles/top-lp.css';
 import SiteHeader from '@/components/SiteHeader';
 import StatsBanner from '@/components/StatsBanner';
+import CountUpValue from '@/components/CountUpValue';
 import LegalFooter from '@/components/LegalFooter';
 import MentorsSection from '@/components/MentorsSection';
 
@@ -357,7 +358,7 @@ export default function TopLandingPage() {
                   {LP_HERO.stats.items.map(item => (
                     <div className="tlp-hero-stat" key={item.label}>
                       <p className="tlp-hero-stat-value">
-                        {item.value}
+                        <CountUpValue value={item.value} />
                         <span className="tlp-hero-stat-unit">{item.unit}</span>
                       </p>
                       <p className="tlp-hero-stat-label">{item.label}</p>
@@ -417,7 +418,7 @@ export default function TopLandingPage() {
               KAMOファンディング実績
               <span className="tlp-stats-label-arrow" aria-hidden="true">→</span>
             </a>
-            <StatsBanner className="tlp-stats-banner" />
+            <StatsBanner className="tlp-stats-banner" animate />
           </div>
         </section>
 

@@ -1,5 +1,6 @@
 import '@/styles/stats-banner.css';
 import { STATS_BANNER } from '@/lib/site-stats';
+import CountUpValue from '@/components/CountUpValue';
 
 /**
  * 実績バナー（3ページ共通・コンパクトな横長）。
@@ -18,10 +19,13 @@ import { STATS_BANNER } from '@/lib/site-stats';
 export default function StatsBanner({
   className = '',
   id,
+  animate = false,
 }: {
   /** ページ側で余白だけ足すためのフック（見た目は変えない） */
   className?: string;
   id?: string;
+  /** true のとき、数字を画面に入ったタイミングでカウントアップする（2026-12-30 t iku指示・トップのみ） */
+  animate?: boolean;
 }) {
   // 🔴 内訳（breakdown）は 2026-12-01 に廃止（KAMO単独表示になり不要）。
   const { heading, items, source } = STATS_BANNER;
@@ -37,7 +41,9 @@ export default function StatsBanner({
       <div className="kamo-stats-banner__grid">
         {items.map((item) => (
           <div className="kamo-stats-banner__item" key={item.value}>
-            <p className="kamo-stats-banner__value">{item.value}</p>
+            <p className="kamo-stats-banner__value">
+              {animate ? <CountUpValue value={item.value} /> : item.value}
+            </p>
             {/* label が無い項目（93.7%）は行の高さを揃えるため透明なプレースホルダを置く */}
             <p className={`kamo-stats-banner__label${item.label ? '' : ' is-empty'}`} aria-hidden={item.label ? undefined : true}>
               {item.label || '\u00a0'}
