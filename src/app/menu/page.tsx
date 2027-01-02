@@ -240,9 +240,36 @@ export default function MenuPage() {
               ))}
 
               <div className="paygroup" id="pay-bank">
-                <h4>{BANK_TRANSFER.title}</h4>
+                <h4>
+                  {BANK_TRANSFER.title}
+                  <span>{BANK_TRANSFER.sub}</span>
+                </h4>
+                <div className="bankinfo">
+                  <dl>
+                    <div>
+                      <dt>銀行名</dt>
+                      <dd>{BANK_TRANSFER.account.bank}</dd>
+                    </div>
+                    <div>
+                      <dt>支店</dt>
+                      <dd>{BANK_TRANSFER.account.branch}</dd>
+                    </div>
+                    <div>
+                      <dt>口座種別</dt>
+                      <dd>{BANK_TRANSFER.account.type}</dd>
+                    </div>
+                    <div>
+                      <dt>口座番号</dt>
+                      <dd>{BANK_TRANSFER.account.number}</dd>
+                    </div>
+                    <div>
+                      <dt>口座名義</dt>
+                      <dd>{BANK_TRANSFER.account.holder}</dd>
+                    </div>
+                  </dl>
+                </div>
                 <p className="paytext">
-                  {BANK_TRANSFER.text}
+                  {BANK_TRANSFER.note}
                   <a className="pay-inline-link" href="/contact">
                     お問い合わせはこちら
                   </a>

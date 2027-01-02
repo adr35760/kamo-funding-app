@@ -788,3 +788,39 @@
   color: var(--muted);
   left: 0;
 }
+
+/* ===== 2027-01-02 t iku指示(3): 銀行振り込みの口座情報を掲載 ===== */
+.pricing-page .bankinfo {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #faf9f8;
+  padding: 14px 18px;
+  margin: 0 0 12px;
+}
+.pricing-page .bankinfo dl {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.pricing-page .bankinfo dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+}
+.pricing-page .bankinfo dt {
+  flex: 0 0 72px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pricing-page .bankinfo dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  word-break: break-word;
+}
+@media (max-width: 600px) {
+  .pricing-page .bankinfo {
+    padding: 12px 14px;
+  }
+}
