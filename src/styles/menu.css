@@ -848,13 +848,16 @@
   font-size: 18px;
   line-height: 1.9;
   margin: 16px 0 10px;
+  /* 2027-01-02: 説明文が長くなったので、文節の切れ目で折り返す */
+  word-break: auto-phrase;
+  line-break: strict;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1280px) {
   .pricing-page .hero-block p {
     font-size: 17px;
   }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1237px) {
   .pricing-page .hero-block p {
     font-size: 16px;
   }
