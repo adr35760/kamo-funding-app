@@ -49,6 +49,22 @@
   align-items: center;
   gap: 45px;
 }
+/* 2027-01-02 t iku指示: ヒーローのブロックをページ左寄せに。
+   下のプラン一覧（#plans）と同じ本文幅（1360／1199px以下は1100）に揃える。 */
+.pricing-page .hero-block .wrap {
+  max-width: 1360px;
+}
+@media (min-width: 1200px) {
+  .pricing-page .hero-block .wrap {
+    /* 右の赤いカードは今の幅（396px）のまま、左の文字ブロックだけ伸ばす */
+    grid-template-columns: minmax(0, 1fr) 396px;
+  }
+}
+@media (max-width: 1199px) {
+  .pricing-page .hero-block .wrap {
+    max-width: 1100px;
+  }
+}
 .pricing-page .eyebrow {
   color: var(--red);
   font-weight: 800;
