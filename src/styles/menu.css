@@ -831,7 +831,7 @@
 .pricing-page .hero-block p {
   font-size: 18px;
   line-height: 1.9;
-  margin: 16px 0 24px;
+  margin: 16px 0 10px;
 }
 @media (max-width: 1150px) {
   .pricing-page .hero-block p {
@@ -857,16 +857,15 @@
   }
 }
 
-/* 2027-01-02 t iku指示(5): コンサルティングプラン見出し下の※2行 */
-.pricing-page .heading p.heading-note {
-  margin: 4px 0 0;
-  font-size: 17px;
-  line-height: 1.7;
-  font-weight: 700;
-  color: var(--ink);
+
+/* 2027-01-02 t iku指示(6): ※2行をヒーローの説明文の下に左寄せで置く */
+.pricing-page .hero-block p.hero-notes {
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.85;
 }
 @media (max-width: 600px) {
-  .pricing-page .heading p.heading-note {
-    font-size: 15px;
+  .pricing-page .hero-block p.hero-notes {
+    font-size: 14px;
   }
 }

@@ -15,7 +15,7 @@ import {
   PlanFeature,
   PAYMENT_GROUPS,
   BANK_TRANSFER,
-  CONSULT_LEAD_NOTES,
+  HERO_SUB_NOTES,
   MENTOR_REF_LABEL,
   MENTOR_REF_HREF,
   yen,
@@ -89,6 +89,15 @@ export default function MenuPage() {
                 <br />
                 あなたの事業に合ったクラウドファンディングの進め方をご提案します。
               </p>
+              {/* 2027-01-02 t iku指示: ※2行は「ご提案します」の下に左寄せ */}
+              <p className="hero-notes">
+                {HERO_SUB_NOTES.map((line, i) => (
+                  <span key={line}>
+                    {i > 0 ? <br /> : null}
+                    {line}
+                  </span>
+                ))}
+              </p>
               <a className="btn" href="#plans">
                 料金プランを見る　↓
               </a>
@@ -114,11 +123,6 @@ export default function MenuPage() {
               <div className="eyebrow">CONSULTING</div>
               <h2>コンサルティングプラン</h2>
               <p>取り組み方に合わせて、5つのプランからお選びください。</p>
-              {CONSULT_LEAD_NOTES.map((line) => (
-                <p className="heading-note" key={line}>
-                  {line}
-                </p>
-              ))}
             </div>
 
             <div className="grid five" id="consultCards">
