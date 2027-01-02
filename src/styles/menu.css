@@ -826,10 +826,22 @@
 }
 
 /* ===== 2027-01-02 t iku指示(4): サブの説明書きを大きく（見出しとのバランス調整） ===== */
+/* 2027-01-02: 説明文の2行の右端を見出しの2行（上）の右端に合わせる
+   （18pxで2行目が「挑戦に合わせて選べる。」の行末とほぼ一致。狭い画面では段階的に縮める） */
 .pricing-page .hero-block p {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.9;
-  margin: 14px 0 26px;
+  margin: 16px 0 24px;
+}
+@media (max-width: 1150px) {
+  .pricing-page .hero-block p {
+    font-size: 17px;
+  }
+}
+@media (max-width: 1000px) {
+  .pricing-page .hero-block p {
+    font-size: 16px;
+  }
 }
 .pricing-page .heading p {
   font-size: 18px;
