@@ -47,6 +47,8 @@ export interface ConsultPlan {
   creditNote?: string;
   /** カード内の注記（実施中のキャンペーンなど） */
   promoNote?: string;
+  /** 決済リンク（Stripe Payment Link・2027-01-02 t iku指示）／無いプランは個別相談 */
+  payUrl?: string;
 }
 
 export const CONSULT_PLANS: ConsultPlan[] = [
@@ -57,6 +59,7 @@ export const CONSULT_PLANS: ConsultPlan[] = [
     tagline: '課題をピンポイントで相談',
     features: ['クラファンページ作成AIツールを提供', 'オンライン面談', '企画・集客・VIP設計の助言'],
     creditNote: 'フルサポートプラン以上に変更の場合、33,000円を差し引き控除します。',
+    payUrl: 'https://buy.stripe.com/6oU9ATeGJ1dh1OG6mQfw400',
   },
   {
     name: 'セルフプラン',
@@ -64,6 +67,7 @@ export const CONSULT_PLANS: ConsultPlan[] = [
     sub: '掲載・決済費用20％別途',
     tagline: '自分で制作・拡散を進める方向け',
     features: ['関係者への説明', 'ページ下書き支援', 'リターン企画会議', '原則2回の面談', 'レポート拡散支援'],
+    payUrl: 'https://buy.stripe.com/bJe9ATdCF4pt8d44eIfw401',
   },
   {
     name: 'フルサポートプラン',
@@ -85,6 +89,7 @@ export const CONSULT_PLANS: ConsultPlan[] = [
     // 2026-12-07 t iku指示: 掲載説明会後の個別相談参加者向けの特別割引
     promoNote: '掲載説明会後の個別相談に参加された方は、特別割引を実施中です。',
     featured: true,
+    payUrl: 'https://buy.stripe.com/cNi3cv4253lpctk12wfw402',
   },
   {
     name: 'エンタープライズプラン',
@@ -126,7 +131,34 @@ export const ANYTIME_CONSULT = {
   cta: '日程の確認',
   href: LINE_URL,
   ctaHelp: '公式LINEで日程を調整します',
+  /** 決済リンク（Stripe Payment Link・2027-01-02 t iku指示） */
+  payUrl: 'https://buy.stripe.com/dRmbJ1fKNe0350S4eIfw403',
 } as const;
+
+/**
+ * メニュー表の下に並べる決済リンク（2027-01-02 t iku指示）。
+ * スポット／セルフ／フル／60分なんでも相談の4つ。エンタープライズは個別見積のため無し。
+ */
+export interface PaymentLink {
+  name: string;
+  price: number;
+  url: string;
+  note?: string;
+}
+
+export const PAYMENT_LINKS: PaymentLink[] = [
+  ...CONSULT_PLANS.filter((p) => p.payUrl).map((p) => ({
+    name: p.name,
+    price: p.price as number,
+    url: p.payUrl as string,
+  })),
+  {
+    name: ANYTIME_CONSULT.name,
+    price: ANYTIME_CONSULT.price,
+    url: ANYTIME_CONSULT.payUrl,
+    note: ANYTIME_CONSULT.note,
+  },
+];
 
 export interface OfficePlan {
   name: string;

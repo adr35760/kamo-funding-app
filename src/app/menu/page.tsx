@@ -12,6 +12,7 @@ import {
   OFFICE_PLANS,
   PRICING_FAQ,
   PRICING_OPTIONS,
+  PAYMENT_LINKS,
   MENTOR_REF_LABEL,
   MENTOR_REF_HREF,
   yen,
@@ -189,6 +190,42 @@ export default function MenuPage() {
             </div>
 
             <p className="note">{COMPARISON_NOTE}</p>
+
+            {/* ===== お申し込み・お支払い（2027-01-02 t iku指示: メニュー表の下に決済リンク） ===== */}
+            <div className="payblock" id="pay">
+              <h3>お申し込み・お支払い</h3>
+              <p className="paylead">
+                下記の決済ページ（クレジットカード）からお申し込みいただけます。
+              </p>
+              <div className="paylist">
+                {PAYMENT_LINKS.map((item) => (
+                  <div className="payitem" key={item.name}>
+                    <div className="paymeta">
+                      <strong>{item.name}</strong>
+                      <span>
+                        {yen(item.price)} <small>税込</small>
+                      </span>
+                      {item.note ? <em>{item.note}</em> : null}
+                    </div>
+                    <a
+                      className="btn"
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      決済ページへ
+                    </a>
+                  </div>
+                ))}
+              </div>
+              <p className="note">
+                エンタープライズプランは個別見積のため、決済ページはございません。
+                <a className="pay-inline-link" href="/consult">
+                  無料個別相談
+                </a>
+                よりご相談ください。
+              </p>
+            </div>
           </div>
         </section>
 

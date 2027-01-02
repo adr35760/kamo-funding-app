@@ -660,3 +660,89 @@
 .pricing-page .card li a.feature-mentor-link:hover {
   color: #c8901a;
 }
+
+/* ===== 2027-01-02 t iku指示: メニュー表の下に決済リンク（Stripe Payment Link） ===== */
+.pricing-page .payblock {
+  margin-top: 34px;
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.pricing-page .payblock h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.pricing-page .paylead {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 18px;
+}
+.pricing-page .paylist {
+  display: grid;
+  gap: 12px;
+}
+.pricing-page .payitem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #faf9f8;
+}
+.pricing-page .paymeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  min-width: 0;
+}
+.pricing-page .paymeta strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+.pricing-page .paymeta span {
+  color: var(--red);
+  font-size: 18px;
+  font-weight: 800;
+}
+.pricing-page .paymeta span small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.pricing-page .paymeta em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+}
+.pricing-page .payitem .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 11px 22px;
+  font-size: 14px;
+}
+.pricing-page .payblock .note {
+  margin: 16px 0 0;
+}
+.pricing-page .pay-inline-link {
+  color: var(--red);
+  font-weight: 700;
+  text-decoration: underline;
+  margin: 0 3px;
+}
+@media (max-width: 600px) {
+  .pricing-page .payblock {
+    padding: 20px 16px;
+  }
+  .pricing-page .payitem {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .pricing-page .payitem .btn {
+    text-align: center;
+  }
+}
