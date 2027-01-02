@@ -746,3 +746,26 @@
     text-align: center;
   }
 }
+
+/* 2027-01-02 t iku指示(2): 支払い方法を一括払い／分割払い／銀行振り込みの3つに整理 */
+.pricing-page .paygroup + .paygroup {
+  margin-top: 26px;
+}
+.pricing-page .paygroup h4 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.pricing-page .paygroup h4 span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.pricing-page .paytext {
+  margin: 0;
+  font-size: 14px;
+}

@@ -12,7 +12,8 @@ import {
   OFFICE_PLANS,
   PRICING_FAQ,
   PRICING_OPTIONS,
-  PAYMENT_LINKS,
+  PAYMENT_GROUPS,
+  BANK_TRANSFER,
   MENTOR_REF_LABEL,
   MENTOR_REF_HREF,
   yen,
@@ -194,30 +195,46 @@ export default function MenuPage() {
             {/* ===== お申し込み・お支払い（2027-01-02 t iku指示: メニュー表の下に決済リンク） ===== */}
             <div className="payblock" id="pay">
               <h3>お申し込み・お支払い</h3>
-              <p className="paylead">
-                下記の決済ページ（クレジットカード）からお申し込みいただけます。
-              </p>
-              <div className="paylist">
-                {PAYMENT_LINKS.map((item) => (
-                  <div className="payitem" key={item.name}>
-                    <div className="paymeta">
-                      <strong>{item.name}</strong>
-                      <span>
-                        {yen(item.price)} <small>税込</small>
-                      </span>
-                      {item.note ? <em>{item.note}</em> : null}
-                    </div>
-                    <a
-                      className="btn"
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      決済ページへ
-                    </a>
+              <p className="paylead">お支払い方法をお選びください。</p>
+
+              {PAYMENT_GROUPS.map((group) => (
+                <div className="paygroup" id={`pay-${group.id}`} key={group.id}>
+                  <h4>
+                    {group.title}
+                    {group.sub ? <span>{group.sub}</span> : null}
+                  </h4>
+                  <div className="paylist">
+                    {group.items.map((item) => (
+                      <div className="payitem" key={item.name}>
+                        <div className="paymeta">
+                          <strong>{item.name}</strong>
+                          <span>{item.priceLabel}</span>
+                          {item.note ? <em>{item.note}</em> : null}
+                        </div>
+                        <a
+                          className="btn"
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          決済ページへ
+                        </a>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+              ))}
+
+              <div className="paygroup" id="pay-bank">
+                <h4>{BANK_TRANSFER.title}</h4>
+                <p className="paytext">
+                  {BANK_TRANSFER.text}
+                  <a className="pay-inline-link" href="/contact">
+                    お問い合わせはこちら
+                  </a>
+                </p>
               </div>
+
               <p className="note">
                 エンタープライズプランは個別見積のため、決済ページはございません。
                 <a className="pay-inline-link" href="/consult">
