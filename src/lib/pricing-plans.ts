@@ -31,6 +31,12 @@ export const SPOT_PLAN_PRICE = 33000;
  */
 export const PLATFORM_FEE_RATE = 0.2;
 
+/**
+ * カードの機能1行分。文字列はそのまま1項目、オブジェクトは見出し＋小項目
+ * （例: 2027-01-02 t iku指示「AI設定（Muse）」＋ダッシュボード2つ）。
+ */
+export type PlanFeature = string | { label: string; sub: string[] };
+
 export interface ConsultPlan {
   name: string;
   /** null = 個別見積 */
@@ -39,7 +45,7 @@ export interface ConsultPlan {
   sub: string;
   /** 誰向けかのひとこと */
   tagline: string;
-  features: string[];
+  features: PlanFeature[];
   featured?: boolean;
   /** エンタープライズ（紺の枠・個別見積） */
   enterprise?: boolean;
@@ -81,9 +87,13 @@ export const CONSULT_PLANS: ConsultPlan[] = [
       // 2026-12-07 t iku指示: 終了後のメンター紹介（メンターはページ参照）
       '終了後、サポートメンター17名を紹介（＊メンターはページ参照）',
       '経営者との交流・専門家紹介',
+      // 2027-01-02 t iku指示: AI設定（Muse）とダッシュボード2つ
+      {
+        label: 'AI設定（Muse）',
+        sub: ['顧客追客ダッシュボード', '支援者リスト連絡ダッシュボード'],
+      },
     ],
-    // 2026-12-07 t iku指示: 掲載説明会後の個別相談参加者向けの特別割引
-    promoNote: '掲載説明会後の個別相談に参加された方は、特別割引を実施中です。',
+    // 2027-01-02 t iku指示: 特別割引の一文（promoNote）は削除
     featured: true,
   },
   {

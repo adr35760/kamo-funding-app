@@ -769,3 +769,22 @@
   margin: 0;
   font-size: 14px;
 }
+
+/* ===== 2027-01-02 t iku指示: フルサポートの「AI設定（Muse）」＋小項目 ===== */
+.pricing-page .card li ul.plan-subfeatures {
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 0;
+  list-style: none;
+}
+.pricing-page .card li ul.plan-subfeatures li {
+  padding: 2px 0 2px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.pricing-page .card li ul.plan-subfeatures li::before {
+  content: '・';
+  color: var(--muted);
+  left: 0;
+}

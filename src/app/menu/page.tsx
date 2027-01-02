@@ -12,6 +12,7 @@ import {
   OFFICE_PLANS,
   PRICING_FAQ,
   PRICING_OPTIONS,
+  PlanFeature,
   PAYMENT_GROUPS,
   BANK_TRANSFER,
   MENTOR_REF_LABEL,
@@ -28,8 +29,21 @@ export const metadata: Metadata = {
 /**
  * 機能リストの中の「（＊メンターはページ参照）」だけを、紹介依頼ページへのリンクにする
  * （2026-12-18 t iku指示）。
+ * 2027-01-02 t iku指示: 見出し＋小項目（AI設定（Muse））にも対応。
  */
-function renderFeature(feature: string) {
+function renderFeature(feature: PlanFeature) {
+  if (typeof feature !== 'string') {
+    return (
+      <>
+        {feature.label}
+        <ul className="plan-subfeatures">
+          {feature.sub.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      </>
+    );
+  }
   const idx = feature.indexOf(MENTOR_REF_LABEL);
   if (idx < 0) return feature;
   return (
@@ -124,7 +138,7 @@ export default function MenuPage() {
                     <div className="sub">{plan.sub}</div>
                     <ul>
                       {plan.features.map((f) => (
-                        <li key={f}>{renderFeature(f)}</li>
+                        <li key={typeof f === 'string' ? f : f.label}>{renderFeature(f)}</li>
                       ))}
                     </ul>
                     {plan.creditNote ? <p className="credit">{plan.creditNote}</p> : null}
