@@ -15,6 +15,7 @@ import {
   PlanFeature,
   PAYMENT_GROUPS,
   BANK_TRANSFER,
+  CONSULT_LEAD_NOTES,
   MENTOR_REF_LABEL,
   MENTOR_REF_HREF,
   yen,
@@ -113,6 +114,11 @@ export default function MenuPage() {
               <div className="eyebrow">CONSULTING</div>
               <h2>コンサルティングプラン</h2>
               <p>取り組み方に合わせて、5つのプランからお選びください。</p>
+              {CONSULT_LEAD_NOTES.map((line) => (
+                <p className="heading-note" key={line}>
+                  {line}
+                </p>
+              ))}
             </div>
 
             <div className="grid five" id="consultCards">

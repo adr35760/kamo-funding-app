@@ -824,3 +824,37 @@
     padding: 12px 14px;
   }
 }
+
+/* ===== 2027-01-02 t iku指示(4): サブの説明書きを大きく（見出しとのバランス調整） ===== */
+.pricing-page .hero-block p {
+  font-size: 19px;
+  line-height: 1.9;
+  margin: 14px 0 26px;
+}
+.pricing-page .heading p {
+  font-size: 18px;
+  line-height: 1.8;
+}
+@media (max-width: 600px) {
+  .pricing-page .hero-block p {
+    font-size: 17px;
+    line-height: 1.8;
+  }
+  .pricing-page .heading p {
+    font-size: 16px;
+  }
+}
+
+/* 2027-01-02 t iku指示(5): コンサルティングプラン見出し下の※2行 */
+.pricing-page .heading p.heading-note {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.7;
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .pricing-page .heading p.heading-note {
+    font-size: 15px;
+  }
+}
